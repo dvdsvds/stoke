@@ -12,7 +12,7 @@
 
 stoke lets C/C++ developers focus on code instead of project setup.
 
-> **Work in progress.** `main` is now C/C++ only. Library installation is being rebuilt as stoke's own package manager and is **not available yet**. Releases up to 3.0.0 are the older multi-language tool, and the [documentation site](https://dvdsvds.github.io/stoke/) still describes them.
+> **Work in progress.** stoke is C/C++ only since 4.0.0, and its own package manager is new: only a few libraries are available so far. Releases up to 3.0.0 are the older multi-language tool, and the [documentation site](https://dvdsvds.github.io/stoke/) still describes them.
 
 ## Installation
 
@@ -56,6 +56,19 @@ stoke run
 ```
 
 `stoke init [name] [standard]` — the standard can be `20`, `c++23`, `c17`, and so on. Without a name it initializes the current directory; with no arguments at all it asks interactively.
+
+## Libraries
+
+```bash
+stoke add fmt           # latest version
+stoke add fmt@11.2.0    # exact version
+stoke add fmt@^11       # any compatible 11.x
+stoke remove fmt
+```
+
+`stoke add` writes the version to `[dependencies]` in `stoke.toml`: `"1.2.3"` (exact), `"^1.2"`, `">=1.2, <2"` or `"*"`. Without a version it picks the newest one that works with your other dependencies. The next build downloads the source, checks its SHA-256, compiles it with your compiler and options, and reuses the result across projects (under `~/.stoke`, or `STOKE_HOME`). `stoke.lock` records the version and checksum.
+
+Recipes live in [`packages/`](packages/), one TOML file per library (currently `fmt` and `spdlog`). A recipe's dependencies are added automatically: stoke picks one version of each package that satisfies every requirement, preferring what `stoke.lock` records, and stops with an explanation if none exists. Not supported yet: C targets using packages, and `build_system = "cmake"` / `"meson"`.
 
 ## Configuration
 

@@ -41,6 +41,7 @@ class LockFile:
     cpp: CppLock | None
     created_at: str
     stoke_version: str
+    packages: dict[str, dict[str, str]]  # 이름 -> {"version", "sha256"}
 
 def _lock_path(project_root: Path, lock_mode: str) -> Path:
     """lock_mode에 따라 lock 파일 경로 결정."""
@@ -77,6 +78,7 @@ def load_lock(project_root: Path, lock_mode: str) -> LockFile | None:
         cpp=cpp_lock,
         created_at=meta.get("created_at", ""),
         stoke_version=meta.get("stoke_version", ""),
+        packages=data.get("dependencies", {}),
     )
 
 def save_lock(
@@ -84,6 +86,7 @@ def save_lock(
     lock_mode: str,
     c: CLock | None = None,
     cpp: CppLock | None = None,
+    packages: dict[str, dict[str, str]] | None = None,
 ) -> tuple[Path, bool]:
     """lock 파일 쓰기. 반환: (저장된 경로, 실제로 내용이 바뀌어서 썼는지)."""
     path = _lock_path(project_root, lock_mode)
@@ -95,12 +98,16 @@ def save_lock(
     if existing is not None:
         c = c or existing.c
         cpp = cpp or existing.cpp
+        if packages is None:
+            packages = existing.packages
 
     content = ""
     if c is not None:
         content += c.to_toml_section()
     if cpp is not None:
         content += cpp.to_toml_section()
+    for name, info in sorted((packages or {}).items()):
+        content += f'[dependencies.{name}]\nversion = "{info["version"]}"\nsha256 = "{info["sha256"]}"\n\n'
     content += f'[meta]\nstoke_version = "{__version__}"\n'
 
     # 기존 내용이랑 같으면 write 스킵

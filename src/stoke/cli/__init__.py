@@ -5,6 +5,7 @@ import shutil
 import sys
 
 from stoke import __version__
+from stoke.cli.packages import cmd_add, cmd_remove
 from stoke.cli.messages import get_message as _
 
 from stoke.cli.utils import resolve_profile_from_args, add_debug_release_profile_args, load_config_or_exit
@@ -94,6 +95,12 @@ def _build_parser():
     uninstall_parser = subparsers.add_parser("uninstall", help=_("uninstall.help"), formatter_class=_help_formatter)
     uninstall_parser.add_argument("tool", choices=list(SUPPORTED_LANGUAGES), metavar="<tool>", help=_("uninstall.tool"))
     uninstall_parser.add_argument("--version", help="Version to uninstall (optional)")
+
+    # stoke add <name>[@version] / remove <name>
+    add_parser = subparsers.add_parser("add", help=_("add.help"), formatter_class=_help_formatter)
+    add_parser.add_argument("package", help=_("add.package"), metavar="<name>[@version]")
+    remove_parser = subparsers.add_parser("remove", help=_("remove.help"), formatter_class=_help_formatter)
+    remove_parser.add_argument("package", help=_("remove.package"), metavar="<name>")
 
     # stoke clean
     clean_parser = subparsers.add_parser("clean", help=_("clean.help"), formatter_class=_help_formatter)
@@ -215,6 +222,10 @@ def _dispatch(args):
             run_across_workspace(config, lambda: cmd_build(None, force=args.force, profile=profile_name, verbose=args.verbose))
         else:
             cmd_build(args.target, force=args.force, profile=profile_name, verbose=args.verbose)
+    elif args.command == "add":
+        cmd_add(args.package)
+    elif args.command == "remove":
+        cmd_remove(args.package)
     elif args.command == "clean":
         cmd_clean(target_name=args.target, delete_lock=args.all)
     elif args.command == "c":

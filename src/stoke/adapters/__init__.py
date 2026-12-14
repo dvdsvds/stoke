@@ -11,6 +11,11 @@ def make_adapter(
     verbose: bool = False,
 ) -> BaseAdapter:
     """target 설정에 맞는 C/C++ 어댑터를 생성해서 반환."""
+    if project.dependencies and target.build_system:
+        raise RuntimeError(
+            f"[dependencies] is not supported for build_system = \"{target.build_system}\" yet "
+            f"(target '{target.name}')"
+        )
     if target.build_system == "cmake":
         from stoke.languages.cmake_adapter import CMakeAdapter
         return CMakeAdapter(target, project, project_root, profile=profile, verbose=verbose)

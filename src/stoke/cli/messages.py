@@ -24,6 +24,10 @@ MESSAGES = {
         "cpp.list.help": "List installed C++ compilers",
 
         # install/uninstall
+        "add.help": "Add a library to [dependencies]",
+        "add.package": "Package name, optionally with a version requirement (fmt, fmt@11.2.0 or fmt@^11)",
+        "remove.help": "Remove a library from [dependencies]",
+        "remove.package": "Package name",
         "install.help": "Install a gcc toolchain into the project",
         "install.tool": "'c' or 'cpp'",
         "uninstall.help": "Uninstall a project-local gcc toolchain",
@@ -140,6 +144,10 @@ MESSAGES = {
         "cpp.list.help": "설치된 C++ 컴파일러 목록",
 
         # install/uninstall
+        "add.help": "[dependencies]에 라이브러리 추가",
+        "add.package": "패키지 이름, 필요하면 버전 조건까지 (fmt, fmt@11.2.0, fmt@^11)",
+        "remove.help": "[dependencies]에서 라이브러리 제거",
+        "remove.package": "패키지 이름",
         "install.help": "프로젝트에 gcc 툴체인 설치",
         "install.tool": "'c' 또는 'cpp'",
         "uninstall.help": "프로젝트 로컬 gcc 툴체인 제거",

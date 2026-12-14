@@ -2,6 +2,8 @@ import tomllib
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from stoke.packages import validate_name, validate_constraint
+
 @dataclass
 class ProjectInfo:
     name: str
@@ -9,6 +11,7 @@ class ProjectInfo:
     lock_mode: str = "commit"  # "commit" 또는 "local"
     jobs: int | None = None    # 병렬 컴파일 워커 수 (None이면 자동)
     ide: str = "vscode"        # "vscode" | "none" -- stoke build가 자동 생성하는 IDE 통합 파일 종류
+    dependencies: dict[str, str] = field(default_factory=dict)  # [dependencies]: 패키지 이름 -> 버전 조건
 
 @dataclass
 class Target:
@@ -100,6 +103,13 @@ def load_config(config_path: Path | None = None) -> Config:
             f"Must be one of: vscode, none."
         )
 
+    for dep_name, dep_version in data.get("dependencies", {}).items():
+        validate_name(dep_name)
+        if not isinstance(dep_version, str):
+            raise ValueError(f"[dependencies] {dep_name} must be a version string like \"12.2.1\"")
+        validate_constraint(dep_version)
+        project.dependencies[dep_name] = dep_version
+
     # [targets.*] 섹션들 파싱
     targets = {}
     targets_data = data.get("targets", {})
@@ -115,8 +125,8 @@ def load_config(config_path: Path | None = None) -> Config:
             )
         if target_config.get("deps"):
             raise ValueError(
-                f"[targets.{target_name}.deps] is not supported: vcpkg support was removed "
-                f"and stoke's own package manager isn't available yet."
+                f"[targets.{target_name}.deps] is not supported: vcpkg support was removed. "
+                f"Use a top-level [dependencies] section instead (stoke add <package>)."
             )
 
         build_system = target_config.get("build_system")

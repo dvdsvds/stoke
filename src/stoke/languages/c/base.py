@@ -16,7 +16,7 @@ from stoke.cache import (
     get_file_stat,
     is_unchanged,
 )
-from stoke import remote_cache
+from stoke import packages, remote_cache
 from stoke.languages.c.versions import CompilerInstall, find_compiler
 from stoke.config import Target, ProjectInfo, Profile
 from stoke.lock import load_lock, save_lock, CLock, CppLock
@@ -79,6 +79,60 @@ class CBaseAdapter(BaseAdapter):
         self.lang_dir = project_root / ".stoke" / self.compiler_kind / target.name / profile_name
         self.objects_dir = self.lang_dir / "objects"
         self.output_path = self.lang_dir / self._executable_name()
+        self._resolved_packages: list | None = None
+
+    def _packages(self) -> list:
+        """[dependencies]를 (패키지, 소스 폴더) 목록으로. lock의 해시와 다르면 에러."""
+        if self._resolved_packages is None:
+            lock = load_lock(self.project_root, self.project.lock_mode)
+            locked = lock.packages if lock else {}
+            resolved = []
+            preferred = {name: entry.get("version") for name, entry in locked.items()}
+            for package in packages.resolve(self.project.dependencies, preferred=preferred):
+                name, version = package.name, package.version
+                if package.language != self.compiler_kind:
+                    raise RuntimeError(
+                        f"Package '{name}' is a {package.language} library and can't be used "
+                        f"by {self.compiler_kind} target '{self.target.name}'"
+                    )
+                entry = locked.get(name)
+                if entry and entry.get("version") == version and entry.get("sha256") != package.sha256:
+                    raise RuntimeError(
+                        f"Checksum of '{name} {version}' differs from stoke.lock: the recipe changed.\n"
+                        f"  If that is expected, delete the lock file and build again."
+                    )
+                resolved.append((package, packages.fetch_source(package)))
+            self._resolved_packages = resolved
+        return self._resolved_packages
+
+    def _package_lock(self) -> dict:
+        return {p.name: {"version": p.version, "sha256": p.sha256} for p, _ in self._packages()}
+
+    def _package_stamp(self) -> str:
+        return ";".join(f"{p.name}={p.version}:{p.sha256}" for p, _ in self._packages())
+
+    def _profile_flags(self, compiler: CompilerInstall) -> list[str]:
+        if not self.profile:
+            return []
+        is_msvc = compiler.family == "msvc"
+        define_prefix = "/D" if is_msvc else "-D"
+        flags = _translate_flags_for_msvc(self.profile.compile_flags) if is_msvc else list(self.profile.compile_flags)
+        return flags + [f"{define_prefix}{define}" for define in self.profile.defines]
+
+    def _package_defines(self, compiler: CompilerInstall) -> list[str]:
+        prefix = "/D" if compiler.family == "msvc" else "-D"
+        return [f"{prefix}{d}" for package, _ in self._packages() for d in package.defines]
+
+    def _package_objects(self, compiler: CompilerInstall) -> list[Path]:
+        flags = self._profile_flags(compiler) + self._package_defines(compiler)
+        include_dirs = [root / d for package, root in self._packages() for d in package.include_dirs]
+        objects = []
+        for package, _ in self._packages():
+            objects += packages.build_objects(
+                package, compiler, self._get_standard(), flags,
+                env=self._tool_env(compiler), include_dirs=include_dirs,
+            )
+        return objects
 
     def _executable_name(self) -> str:
         """실행 파일 이름. Windows는 .exe 추가."""
@@ -119,12 +173,12 @@ class CBaseAdapter(BaseAdapter):
             )
         return install
 
-    def _msvc_env(self, compiler: CompilerInstall) -> dict | None:
-        """MSVC는 vcvarsall 환경변수(INCLUDE/LIB)가 있어야 표준 헤더/라이브러리를 찾음."""
+    def _tool_env(self, compiler: CompilerInstall) -> dict | None:
+        """컴파일/링크 환경. MSVC는 vcvarsall, Windows gcc/clang은 자기 bin을 PATH 맨 앞에."""
         if compiler.family == "msvc" and compiler.vcvars_bat:
             from stoke.languages.c.msvc_env import get_msvc_env
             return get_msvc_env(compiler.vcvars_bat)
-        return None
+        return compiler_runtime_env(compiler.executable.parent)
 
     def run_env(self, compiler: CompilerInstall | None = None) -> dict | None:
         if compiler is None:
@@ -212,6 +266,10 @@ class CBaseAdapter(BaseAdapter):
             if path.is_dir():
                 includes.append(path)
 
+        # [dependencies] 패키지의 헤더
+        for package, source_root in self._packages():
+            includes.extend(source_root / d for d in package.include_dirs)
+
         # 중복 제거하고 정렬
         seen = set()
         unique = []
@@ -250,25 +308,20 @@ class CBaseAdapter(BaseAdapter):
         # 프로파일별 컴파일 옵션 (오브젝트 결과물에 영향을 주는 플래그만 —
         # -I 인클루드 경로는 절대경로라 머신마다 달라서 fingerprint에서 제외;
         # 대신 실제 include된 헤더 내용을 아래에서 직접 검증함)
-        define_prefix = "/D" if is_msvc else "-D"
-        profile_flags = []
-        if self.profile:
-            raw_flags = _translate_flags_for_msvc(self.profile.compile_flags) if is_msvc else self.profile.compile_flags
-            profile_flags.extend(raw_flags)
-            profile_flags.extend(f"{define_prefix}{define}" for define in self.profile.defines)
+        profile_flags = self._profile_flags(compiler) + self._package_defines(compiler)
 
         remote_dir = remote_cache.get_remote_cache_backend()
         if remote_dir is not None:
             source_hash = get_file_stat(file).content_hash
             compiler_id = f"{compiler.kind}-{compiler.family}-{compiler.version}"
             fingerprint = remote_cache.compute_fingerprint(
-                source_hash, compiler_id, standard_flags + profile_flags
+                source_hash, compiler_id, standard_flags + profile_flags + [self._package_stamp()]
             )
             header_stats = remote_cache.try_fetch(remote_dir, fingerprint, obj_path, self.project_root)
             if header_stats is not None:
                 return file, CompileResult(ok=True, from_remote_cache=True), header_stats
 
-        env = self._msvc_env(compiler)
+        env = self._tool_env(compiler)
 
         if is_msvc:
             # /utf-8: gcc/clang assume UTF-8 source/execution charset by
@@ -424,11 +477,13 @@ class CBaseAdapter(BaseAdapter):
         if is_msvc:
             cmd = [str(compiler.executable), "/nologo"]
             cmd.extend(str(o) for o in object_files)
+            cmd.extend(str(o) for o in self._package_objects(compiler))
             cmd.append(f"/Fe{self.output_path}")
             cmd.append("/link")
         else:
             cmd = [str(compiler.executable)]
             cmd.extend(str(o) for o in object_files)
+            cmd.extend(str(o) for o in self._package_objects(compiler))
             cmd.extend(["-o", str(self.output_path)])
 
         self.output_path.parent.mkdir(parents=True, exist_ok=True)
@@ -438,7 +493,7 @@ class CBaseAdapter(BaseAdapter):
             text=True,
             encoding=_output_encoding(is_msvc),
             errors="replace",
-            env=self._msvc_env(compiler),
+            env=self._tool_env(compiler),
         )
         if proc.returncode != 0:
             error_msg = proc.stderr.strip() or proc.stdout.strip()
@@ -496,6 +551,9 @@ class CBaseAdapter(BaseAdapter):
         if lock is None:
             return True
 
+        if lock.packages != self._package_lock():
+            return True
+
         # 컴파일러 정보 비교
         current_lock = lock.c if self.compiler_kind == "c" else lock.cpp
         if current_lock is None:
@@ -516,7 +574,7 @@ class CBaseAdapter(BaseAdapter):
         lock_cls = CLock if self.compiler_kind == "c" else CppLock
         entry = lock_cls(compiler=label, version=compiler.version, executable=str(compiler.executable), standard=standard)
         lock_path, lock_changed = save_lock(
-            self.project_root, self.project.lock_mode, **{self.compiler_kind: entry}
+            self.project_root, self.project.lock_mode, packages=self._package_lock(), **{self.compiler_kind: entry}
         )
         if lock_changed:
             print(f"Lock file saved: {lock_path}")
@@ -546,6 +604,13 @@ class CBaseAdapter(BaseAdapter):
         # 컴파일
         if self.verbose:
             print("\n--- Compiling ---")
+
+        # 패키지 구성이 바뀌면 전체 재컴파일 (이전 버전 헤더가 남아 있어도 다시 빌드)
+        stamp = self._package_stamp()
+        stamp_path = self.lang_dir / "packages.txt"
+        previous = stamp_path.read_text(encoding="utf-8") if stamp_path.exists() else ""
+        if stamp != previous:
+            force = True
 
         results, skipped = self.compile_all(compiler, source_files, cache, force=force)
         failed = [r for r in results if not r.ok]
@@ -585,6 +650,8 @@ class CBaseAdapter(BaseAdapter):
             self._ensure_gitignore()
             raise
 
+        stamp_path.parent.mkdir(parents=True, exist_ok=True)
+        stamp_path.write_text(stamp, encoding="utf-8")
         # 캐시 저장
         save_cache(self.project_root, cache)
         # lock 파일 저장 (변경 시에만)
@@ -689,23 +756,25 @@ class CBaseAdapter(BaseAdapter):
         print(f"Compiling {len(test_files)} test file(s) with doctest...")
         standard = self._get_standard()
         if is_msvc:
-            cmd = [str(compiler.executable), "/nologo", "/utf-8", "/EHsc"]
+            cmd = [str(compiler.executable), "/nologo", "/utf-8", "/EHsc", *self._package_defines(compiler)]
             if standard:
                 cmd.append(f"/std:{standard}")
             cmd.append(f"/I{doctest_include}")
             for inc in self._include_dirs():
                 cmd.append(f"/I{inc}")
             cmd.extend(str(f) for f in all_sources)
+            cmd.extend(str(o) for o in self._package_objects(compiler))
             cmd.append(f"/Fe{exe_path}")
             cmd.append("/link")
         else:
-            cmd = [str(compiler.executable)]
+            cmd = [str(compiler.executable), *self._package_defines(compiler)]
             if standard:
                 cmd.append(f"-std={standard}")
             cmd.extend(["-I", str(doctest_include)])
             for inc in self._include_dirs():
                 cmd.extend(["-I", str(inc)])
             cmd.extend(str(f) for f in all_sources)
+            cmd.extend(str(o) for o in self._package_objects(compiler))
             cmd.extend(["-o", str(exe_path)])
 
         proc = subprocess.run(
@@ -714,7 +783,7 @@ class CBaseAdapter(BaseAdapter):
             text=True,
             encoding=_output_encoding(is_msvc),
             errors="replace",
-            env=self._msvc_env(compiler),
+            env=self._tool_env(compiler),
         )
         if proc.returncode != 0:
             raise RuntimeError(f"Test build failed:\n{proc.stderr.strip() or proc.stdout.strip()}")
