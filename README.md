@@ -22,7 +22,7 @@ stoke build
 stoke run
 ```
 
-> **Early stage.** stoke has been C/C++ only since 4.0.0. The package manager (`stoke add`) is new in 4.1.0, and only `fmt` and `spdlog` are available so far. Releases up to 3.0.0 are the older multi-language tool, and the [documentation site](https://dvdsvds.github.io/stoke/) still describes them.
+> **Early stage.** stoke has been C/C++ only since 4.0.0. The package manager (`stoke add`) is new in 4.1.0, and only `fmt` and `spdlog` are available so far. Releases up to 3.0.0 are the older multi-language tool. See the [documentation site](https://dvdsvds.github.io/stoke/).
 
 ## Installation
 
@@ -73,9 +73,9 @@ stoke add fmt@^11       # any compatible 11.x
 stoke remove fmt
 ```
 
-- `stoke add` writes the version to `[dependencies]` in `stoke.toml`: `"1.2.3"` (exact), `"^1.2"`, `">=1.2, <2"` or `"*"`.
+- `stoke add` writes to `[dependencies]` in `stoke.toml`: the exact version it picked, or the requirement you gave (`"^1.2"`, `">=1.2, <2"`, `"*"`).
 - Dependencies of a library are added automatically. stoke picks one version of each package that satisfies every requirement, and explains the conflict if none exists.
-- The next build downloads the source, checks its SHA-256, and compiles it with your compiler and options. The result is reused across projects (under `~/.stoke`, or `STOKE_HOME`).
+- `stoke add` downloads the source and checks its SHA-256. The next build compiles it with your compiler and options. The result is reused across projects (under `~/.stoke`, or `STOKE_HOME`).
 - `stoke.lock` records the versions and checksums, and later builds keep using them.
 
 Recipes live in [`packages/`](packages/), one TOML file per library. To propose a new one, run `python scripts/recipes.py new <owner>/<repo>`, fill in the draft and open a pull request.

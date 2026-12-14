@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>stoke install — stoke</title>
+<link rel="icon" href="../../../assets/favicon-src.png">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../../assets/home.css">
+<link rel="stylesheet" href="../../../assets/docs.css">
+</head>
+<body data-root="../../../" data-lang="ko">
+<nav class="nav">
+  <div class="wrap">
+    <a class="nav-brand" href="../../"><img src="../../../assets/logo-mark.png" alt="stoke">stoke</a>
+    <div class="nav-search">
+      <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+      <input type="search" id="site-search" placeholder="문서 검색..." autocomplete="off" spellcheck="false">
+      <div id="search-results" class="search-results" hidden></div>
+    </div>
+    <div class="nav-links">
+      <div class="lang-switch"><a href="../../../commands/install/">영어</a><span class="sep">|</span><a class="active" href="../../../ko/commands/install/">한국어</a></div>
+      <a class="nav-gh" href="https://github.com/dvdsvds/stoke"><svg viewBox="0 0 16 16"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>dvdsvds/stoke</a>
+    </div>
+  </div>
+</nav>
+<div class="doc-layout">
+  <div class="doc-sidebar-col"><nav class="side-nav">
+<div class="side-group">
+<button class="side-group-toggle" type="button">시작하기<svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></button>
+<ul class="side-group-list">
+<li><a class="" href="../../getting-started/installation/">설치</a></li>
+<li><a class="" href="../../getting-started/quick-start/">빠른 시작</a></li>
+</ul></div>
+<div class="side-group">
+<button class="side-group-toggle" type="button">라이브러리<svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></button>
+<ul class="side-group-list">
+<li><a class="" href="../../libraries/using/">라이브러리 사용</a></li>
+<li><a class="" href="../../libraries/recipes/">라이브러리 추가하기</a></li>
+</ul></div>
+<div class="side-group expanded">
+<button class="side-group-toggle" type="button">명령어<svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></button>
+<ul class="side-group-list">
+<li><a class="" href="../../commands/overview/">개요</a></li>
+<li><a class="" href="../../commands/init/">init</a></li>
+<li><a class="" href="../../commands/add/">add / remove</a></li>
+<li><a class="" href="../../commands/build/">build</a></li>
+<li><a class="" href="../../commands/run/">run</a></li>
+<li><a class="" href="../../commands/test/">test</a></li>
+<li><a class="" href="../../commands/watch/">watch</a></li>
+<li><a class="" href="../../commands/hot-reload/">hot-reload</a></li>
+<li><a class="" href="../../commands/clean/">clean</a></li>
+<li><a class="active" href="../../commands/install/">install</a></li>
+<li><a class="" href="../../commands/ide-sync/">ide-sync</a></li>
+</ul></div>
+<div class="side-group">
+<button class="side-group-toggle" type="button">설정<svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></button>
+<ul class="side-group-list">
+<li><a class="" href="../../configuration/stoke-toml/">stoke.toml</a></li>
+<li><a class="" href="../../configuration/profiles/">프로파일</a></li>
+<li><a class="" href="../../configuration/lock-file/">lock 파일</a></li>
+</ul></div>
+<div class="side-group">
+<button class="side-group-toggle" type="button">고급<svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></button>
+<ul class="side-group-list">
+<li><a class="" href="../../advanced/compilers/">컴파일러</a></li>
+<li><a class="" href="../../advanced/workspaces/">워크스페이스</a></li>
+<li><a class="" href="../../advanced/cmake/">CMake, Meson</a></li>
+<li><a class="" href="../../advanced/cache/">빌드 캐시 공유</a></li>
+<li><a class="" href="../../advanced/ide-integration/">IDE 연동</a></li>
+</ul></div>
+<div class="side-group"><a class="side-top" href="../../troubleshooting/">문제 해결</a></div>
+<div class="side-group"><a class="side-top" href="../../faq/">FAQ</a></div>
+</nav></div>
+  <main class="doc-content">
+    <article>
+<h1 id="stoke-install">stoke install</h1>
+<p>프로젝트 전용 GCC를 <code>.stoke/toolchains/</code>에 설치합니다. 시스템 <code>PATH</code>는 변경하지 않습니다.</p>
+<p>다운로드는 <strong>Windows만</strong> 지원합니다. Linux와 macOS에서는 패키지 관리자로 GCC를 설치합니다.</p>
+<h2 id="사용법">사용법</h2>
+<p>프로젝트 폴더에서 다음 명령어를 실행합니다.</p>
+<div class="highlight"><pre><span></span><code>stoke<span class="w"> </span>install<span class="w"> </span>cpp<span class="w"> </span>--list<span class="w">              </span><span class="c1"># 버전 목록</span>
+stoke<span class="w"> </span>install<span class="w"> </span>cpp<span class="w"> </span>--version<span class="o">=</span><span class="m">15</span>.2.0
+stoke<span class="w"> </span>uninstall<span class="w"> </span>cpp<span class="w"> </span>--version<span class="o">=</span><span class="m">15</span>.2.0
+</code></pre></div>
+
+<p><code>stoke install c</code>는 같은 GCC를 설치합니다.</p>
+<h2 id="터미널에서-사용">터미널에서 사용</h2>
+<p><code>stoke build</code>와 <code>stoke run</code>은 프로젝트 전용 GCC를 자동으로 사용합니다.</p>
+<p>다른 명령어에서 사용하려면 다음 명령어를 실행합니다.</p>
+<div class="highlight"><pre><span></span><code>stoke<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>--<span class="w"> </span>g++<span class="w"> </span>--version<span class="w">                       </span><span class="c1"># 한 번 실행</span>
+stoke<span class="w"> </span>env<span class="w"> </span><span class="p">|</span><span class="w"> </span>Out-String<span class="w"> </span><span class="p">|</span><span class="w"> </span>Invoke-Expression<span class="w">        </span><span class="c1"># PowerShell 현재 셸에 적용</span>
+<span class="nb">eval</span><span class="w"> </span><span class="s2">"</span><span class="k">$(</span>stoke<span class="w"> </span>env<span class="k">)</span><span class="s2">"</span><span class="w">                               </span><span class="c1"># bash, zsh 현재 셸에 적용</span>
+</code></pre></div>
+
+<p>적용을 해제하려면 <code>stoke env --off</code>의 출력을 같은 방식으로 적용합니다.</p>
+    </article>
+  </main>
+  <div class="doc-toc-col"><nav class="page-toc"><div class="page-toc-title">이 페이지</div><ul>
+<li class=""><a href="#사용법">사용법</a></li>
+<li class=""><a href="#터미널에서-사용">터미널에서 사용</a></li>
+</ul></nav></div>
+</div>
+<footer class="footer doc-footer">
+  <div class="wrap">
+    <span>© stoke — MIT License</span>
+    <div class="footer-links">
+      <a href="../../getting-started/installation/">Docs</a>
+      <a href="https://github.com/dvdsvds/stoke">GitHub</a>
+      <a href="https://github.com/dvdsvds/stoke/releases">Releases</a>
+      <a href="../../faq/">FAQ</a>
+    </div>
+  </div>
+</footer>
+<script src="../../../assets/site.js" defer></script>
+</body>
+</html>

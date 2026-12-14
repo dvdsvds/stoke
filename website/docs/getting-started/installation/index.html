@@ -15,12 +15,12 @@
   <div class="wrap">
     <a class="nav-brand" href="../../"><img src="../../assets/logo-mark.png" alt="stoke">stoke</a>
     <div class="nav-search">
-        <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
-        <input type="search" id="site-search" placeholder="Search docs..." autocomplete="off" spellcheck="false">
-        <div id="search-results" class="search-results" hidden></div>
-      </div>
+      <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+      <input type="search" id="site-search" placeholder="Search docs..." autocomplete="off" spellcheck="false">
+      <div id="search-results" class="search-results" hidden></div>
+    </div>
     <div class="nav-links">
-      <div class="lang-switch"><a class="active" href=".">영어</a><span class="sep">|</span><a href="../../ko/getting-started/installation/">한국어</a></div>
+      <div class="lang-switch"><a class="active" href="../../getting-started/installation/">영어</a><span class="sep">|</span><a href="../../ko/getting-started/installation/">한국어</a></div>
       <a class="nav-gh" href="https://github.com/dvdsvds/stoke"><svg viewBox="0 0 16 16"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>dvdsvds/stoke</a>
     </div>
   </div>
@@ -34,31 +34,25 @@
 <li><a class="" href="../../getting-started/quick-start/">Quick Start</a></li>
 </ul></div>
 <div class="side-group">
+<button class="side-group-toggle" type="button">Libraries<svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></button>
+<ul class="side-group-list">
+<li><a class="" href="../../libraries/using/">Using libraries</a></li>
+<li><a class="" href="../../libraries/recipes/">Adding a library</a></li>
+</ul></div>
+<div class="side-group">
 <button class="side-group-toggle" type="button">Commands<svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></button>
 <ul class="side-group-list">
 <li><a class="" href="../../commands/overview/">Overview</a></li>
+<li><a class="" href="../../commands/init/">init</a></li>
+<li><a class="" href="../../commands/add/">add / remove</a></li>
 <li><a class="" href="../../commands/build/">build</a></li>
 <li><a class="" href="../../commands/run/">run</a></li>
+<li><a class="" href="../../commands/test/">test</a></li>
 <li><a class="" href="../../commands/watch/">watch</a></li>
 <li><a class="" href="../../commands/hot-reload/">hot-reload</a></li>
 <li><a class="" href="../../commands/clean/">clean</a></li>
-<li><a class="" href="../../commands/init/">init</a></li>
+<li><a class="" href="../../commands/install/">install</a></li>
 <li><a class="" href="../../commands/ide-sync/">ide-sync</a></li>
-</ul></div>
-<div class="side-group">
-<button class="side-group-toggle" type="button">Languages<svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></button>
-<ul class="side-group-list">
-<li><a class="" href="../../languages/python/">Python</a></li>
-<li><a class="" href="../../languages/java/">Java</a></li>
-<li><a class="" href="../../languages/cpp/">C/C++</a></li>
-<li><a class="" href="../../languages/go/">Go</a></li>
-<li><a class="" href="../../languages/rust/">Rust</a></li>
-<li><a class="" href="../../languages/kotlin/">Kotlin</a></li>
-<li><a class="" href="../../languages/csharp/">C#</a></li>
-<li><a class="" href="../../languages/ruby/">Ruby</a></li>
-<li><a class="" href="../../languages/php/">PHP</a></li>
-<li><a class="" href="../../languages/javascript/">JavaScript</a></li>
-<li><a class="" href="../../languages/typescript/">TypeScript</a></li>
 </ul></div>
 <div class="side-group">
 <button class="side-group-toggle" type="button">Configuration<svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></button>
@@ -70,37 +64,11 @@
 <div class="side-group">
 <button class="side-group-toggle" type="button">Advanced<svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></button>
 <ul class="side-group-list">
-<li><a class="" href="../../advanced/vcpkg/">vcpkg</a></li>
-<li><a class="" href="../../advanced/ide-integration/">IDE Integration</a></li>
-</ul></div>
-<div class="side-group">
-<button class="side-group-toggle" type="button">Frameworks<svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></button>
-<ul class="side-group-list">
-<li><a class="" href="../../frameworks/overview/">Overview</a></li>
-<li><a class="" href="../../frameworks/spring-boot/">Spring Boot</a></li>
-<li><a class="" href="../../frameworks/fastapi/">FastAPI</a></li>
-<li><a class="" href="../../frameworks/flask/">Flask</a></li>
-<li><a class="" href="../../frameworks/django/">Django</a></li>
-<li><a class="" href="../../frameworks/gin/">Gin</a></li>
-<li><a class="" href="../../frameworks/echo/">Echo</a></li>
-<li><a class="" href="../../frameworks/fiber/">Fiber</a></li>
-<li><a class="" href="../../frameworks/chi/">Chi</a></li>
-<li><a class="" href="../../frameworks/express/">Express</a></li>
-<li><a class="" href="../../frameworks/fastify/">Fastify</a></li>
-<li><a class="" href="../../frameworks/nextjs/">Next.js</a></li>
-<li><a class="" href="../../frameworks/nestjs/">NestJS</a></li>
-<li><a class="" href="../../frameworks/vite/">Vite</a></li>
-<li><a class="" href="../../frameworks/nuxt/">Nuxt</a></li>
-<li><a class="" href="../../frameworks/sveltekit/">SvelteKit</a></li>
-<li><a class="" href="../../frameworks/hono/">Hono</a></li>
-<li><a class="" href="../../frameworks/actix-web/">Actix-web</a></li>
-<li><a class="" href="../../frameworks/axum/">Axum</a></li>
-<li><a class="" href="../../frameworks/rocket/">Rocket</a></li>
-<li><a class="" href="../../frameworks/ktor/">Ktor</a></li>
-<li><a class="" href="../../frameworks/spring-boot-kotlin/">Spring Boot (Kotlin)</a></li>
-<li><a class="" href="../../frameworks/aspnet-core/">ASP.NET Core</a></li>
-<li><a class="" href="../../frameworks/sinatra/">Sinatra</a></li>
-<li><a class="" href="../../frameworks/slim/">Slim</a></li>
+<li><a class="" href="../../advanced/compilers/">Compilers</a></li>
+<li><a class="" href="../../advanced/workspaces/">Workspaces</a></li>
+<li><a class="" href="../../advanced/cmake/">CMake and Meson</a></li>
+<li><a class="" href="../../advanced/cache/">Shared build cache</a></li>
+<li><a class="" href="../../advanced/ide-integration/">IDE integration</a></li>
 </ul></div>
 <div class="side-group"><a class="side-top" href="../../troubleshooting/">Troubleshooting</a></div>
 <div class="side-group"><a class="side-top" href="../../faq/">FAQ</a></div>
@@ -108,68 +76,53 @@
   <main class="doc-content">
     <article>
 <h1 id="installation">Installation</h1>
-<p>stoke is available for Windows, Linux, and macOS. Choose your platform:</p>
+<p>stoke runs on Windows, macOS and Linux. Release builds include Python, so you do not install Python separately.</p>
 <h2 id="windows">Windows</h2>
-<h3 id="option-1-windows-installer-recommended">Option 1: Windows installer (recommended)</h3>
-<p>Download the latest installer from <a href="https://github.com/dvdsvds/stoke/releases/latest">GitHub Releases</a>:</p>
-<ul>
-<li>File: <code>stoke-setup-X.Y.Z.exe</code></li>
-<li>Install location: <code>%LOCALAPPDATA%\Programs\stoke</code></li>
-<li><strong>No prerequisites</strong> — Python is bundled with the installer</li>
-<li>No admin privileges required</li>
-<li>Option to add to PATH during installation</li>
-</ul>
-<p>After installation, verify:</p>
+<p>Download the installer from <a href="https://github.com/dvdsvds/stoke/releases/latest">Releases</a> and run it. Select <strong>Add stoke to PATH environment variable</strong>. No admin rights are needed.</p>
+<h2 id="macos-and-linux">macOS and Linux</h2>
+<p>Download <code>stoke-X.Y.Z-macos-&lt;arch&gt;.tar.gz</code> or <code>stoke-X.Y.Z-linux-&lt;arch&gt;.tar.gz</code> from <a href="https://github.com/dvdsvds/stoke/releases/latest">Releases</a>, extract it to a fixed location and add that folder to your <code>PATH</code>.</p>
+<div class="highlight"><pre><span></span><code>mkdir<span class="w"> </span>-p<span class="w"> </span>~/.local/share
+tar<span class="w"> </span>xzf<span class="w"> </span>stoke-*.tar.gz<span class="w"> </span>-C<span class="w"> </span>~/.local/share
+<span class="nb">echo</span><span class="w"> </span><span class="s1">'export PATH="$HOME/.local/share/stoke:$PATH"'</span><span class="w"> </span>&gt;&gt;<span class="w"> </span>~/.bashrc<span class="w">   </span><span class="c1"># zsh: ~/.zshrc</span>
+</code></pre></div>
+
+<p>The binaries are not code-signed. On macOS, Gatekeeper blocks the first run: Ctrl-click the <code>stoke</code> binary, choose <strong>Open</strong> and confirm once.</p>
+<h2 id="a-cc-compiler">A C/C++ compiler</h2>
+<p>You also need gcc, clang or MSVC. On Windows, stoke can download a project-local gcc with <a href="../../commands/install/"><code>stoke install cpp</code></a>. Run it inside a project folder.</p>
+<h2 id="check-the-installation">Check the installation</h2>
+<p>Open a new terminal:</p>
 <div class="highlight"><pre><span></span><code>stoke<span class="w"> </span>--version
 </code></pre></div>
 
-<h2 id="linux-macos">Linux / macOS</h2>
-<p>Download the tarball for your platform from <a href="https://github.com/dvdsvds/stoke/releases/latest">GitHub Releases</a>:</p>
-<ul>
-<li>File: <code>stoke-X.Y.Z-macos-&lt;arch&gt;.tar.gz</code> or <code>stoke-X.Y.Z-linux-&lt;arch&gt;.tar.gz</code></li>
-<li><strong>No prerequisites</strong> — Python is bundled with the binary</li>
-</ul>
-<p>Extract it and add it to your <code>PATH</code>:</p>
-<div class="highlight"><pre><span></span><code>tar<span class="w"> </span>xzf<span class="w"> </span>stoke-*.tar.gz
-<span class="nb">export</span><span class="w"> </span><span class="nv">PATH</span><span class="o">=</span><span class="s2">"</span><span class="nv">$PWD</span><span class="s2">/stoke:</span><span class="nv">$PATH</span><span class="s2">"</span><span class="w">   </span><span class="c1"># add to your shell profile to persist</span>
+<p>If an older version answers, another <code>stoke</code> comes first on your <code>PATH</code>. On Windows, <code>where.exe stoke</code> shows which file runs.</p>
+<h2 id="verify-a-download-optional">Verify a download (optional)</h2>
+<p>Release assets are built by GitHub Actions and carry a build provenance attestation.</p>
+<div class="highlight"><pre><span></span><code>gh<span class="w"> </span>attestation<span class="w"> </span>verify<span class="w"> </span>&lt;downloaded<span class="w"> </span>file&gt;<span class="w"> </span>--owner<span class="w"> </span>dvdsvds
 </code></pre></div>
 
-<p>Not code-signed: on macOS, Gatekeeper blocks the first run. Right-click (or Ctrl-click) the <code>stoke</code> binary, choose "Open", and confirm once — only needed the first time.</p>
-<h2 id="verify-installation">Verify installation</h2>
-<div class="highlight"><pre><span></span><code>stoke<span class="w"> </span>--version
+<h2 id="from-source">From source</h2>
+<p>Requires Python 3.11+.</p>
+<div class="highlight"><pre><span></span><code>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/dvdsvds/stoke.git
+<span class="nb">cd</span><span class="w"> </span>stoke
+pip<span class="w"> </span>install<span class="w"> </span>-e<span class="w"> </span>.
 </code></pre></div>
 
-<p>Should output the installed version.</p>
-<h2 id="requirements">Requirements</h2>
-<p><strong>stoke itself</strong>: no prerequisites — Python is bundled in every installer/tarball.</p>
-<p><strong>Language toolchains</strong> (auto-installable via <code>stoke install --language=X</code>):
-- <strong>Python projects</strong>: Python 3.8+ (any version stoke can detect)
-- <strong>Java projects</strong>: JDK 17 or higher (Adoptium/OpenJDK/Zulu recommended)
-- <strong>C/C++ projects</strong>: gcc, g++, or clang
-- <strong>C/C++ libraries</strong>: vcpkg (auto-installable via <code>stoke install vcpkg</code>)</p>
-<h2 id="checking-installed-toolchains">Checking installed toolchains</h2>
-<p>After installation, check what languages stoke can build:</p>
-<div class="highlight"><pre><span></span><code>stoke<span class="w"> </span>python<span class="w"> </span>list<span class="w">      </span><span class="c1"># Show detected Python installations</span>
-stoke<span class="w"> </span>java<span class="w"> </span>list<span class="w">        </span><span class="c1"># Show detected JDKs</span>
-stoke<span class="w"> </span>c<span class="w"> </span>list<span class="w">           </span><span class="c1"># Show detected C compilers</span>
-stoke<span class="w"> </span>cpp<span class="w"> </span>list<span class="w">         </span><span class="c1"># Show detected C++ compilers</span>
+<h2 id="updating">Updating</h2>
+<div class="highlight"><pre><span></span><code>stoke<span class="w"> </span>self-update<span class="w"> </span>--check<span class="w">   </span><span class="c1"># only check</span>
+stoke<span class="w"> </span>self-update<span class="w">           </span><span class="c1"># update</span>
 </code></pre></div>
 
-<h2 id="next-steps">Next steps</h2>
-<ul>
-<li><a href="../../getting-started/quick-start/">Quick Start</a> — build your first project</li>
-<li><a href="../../configuration/stoke-toml/">Configuration</a> — <code>stoke.toml</code> reference</li>
-</ul>
+<p>stoke tells you about a new version after a command, at most once a day. Set <code>STOKE_NO_UPDATE_CHECK=1</code> to turn that off.</p>
     </article>
   </main>
   <div class="doc-toc-col"><nav class="page-toc"><div class="page-toc-title">On this page</div><ul>
 <li class=""><a href="#windows">Windows</a></li>
-<li class="sub"><a href="#option-1-windows-installer-recommended">Option 1: Windows installer (recommended)</a></li>
-<li class=""><a href="#linux-macos">Linux / macOS</a></li>
-<li class=""><a href="#verify-installation">Verify installation</a></li>
-<li class=""><a href="#requirements">Requirements</a></li>
-<li class=""><a href="#checking-installed-toolchains">Checking installed toolchains</a></li>
-<li class=""><a href="#next-steps">Next steps</a></li>
+<li class=""><a href="#macos-and-linux">macOS and Linux</a></li>
+<li class=""><a href="#a-cc-compiler">A C/C++ compiler</a></li>
+<li class=""><a href="#check-the-installation">Check the installation</a></li>
+<li class=""><a href="#verify-a-download-optional">Verify a download (optional)</a></li>
+<li class=""><a href="#from-source">From source</a></li>
+<li class=""><a href="#updating">Updating</a></li>
 </ul></nav></div>
 </div>
 <footer class="footer doc-footer">
@@ -178,6 +131,7 @@ stoke<span class="w"> </span>cpp<span class="w"> </span>list<span class="w">    
     <div class="footer-links">
       <a href="../../getting-started/installation/">Docs</a>
       <a href="https://github.com/dvdsvds/stoke">GitHub</a>
+      <a href="https://github.com/dvdsvds/stoke/releases">Releases</a>
       <a href="../../faq/">FAQ</a>
     </div>
   </div>

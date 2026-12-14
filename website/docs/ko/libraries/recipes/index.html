@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>라이브러리 추가하기 — stoke</title>
+<link rel="icon" href="../../../assets/favicon-src.png">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../../assets/home.css">
+<link rel="stylesheet" href="../../../assets/docs.css">
+</head>
+<body data-root="../../../" data-lang="ko">
+<nav class="nav">
+  <div class="wrap">
+    <a class="nav-brand" href="../../"><img src="../../../assets/logo-mark.png" alt="stoke">stoke</a>
+    <div class="nav-search">
+      <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+      <input type="search" id="site-search" placeholder="문서 검색..." autocomplete="off" spellcheck="false">
+      <div id="search-results" class="search-results" hidden></div>
+    </div>
+    <div class="nav-links">
+      <div class="lang-switch"><a href="../../../libraries/recipes/">영어</a><span class="sep">|</span><a class="active" href="../../../ko/libraries/recipes/">한국어</a></div>
+      <a class="nav-gh" href="https://github.com/dvdsvds/stoke"><svg viewBox="0 0 16 16"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>dvdsvds/stoke</a>
+    </div>
+  </div>
+</nav>
+<div class="doc-layout">
+  <div class="doc-sidebar-col"><nav class="side-nav">
+<div class="side-group">
+<button class="side-group-toggle" type="button">시작하기<svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></button>
+<ul class="side-group-list">
+<li><a class="" href="../../getting-started/installation/">설치</a></li>
+<li><a class="" href="../../getting-started/quick-start/">빠른 시작</a></li>
+</ul></div>
+<div class="side-group expanded">
+<button class="side-group-toggle" type="button">라이브러리<svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></button>
+<ul class="side-group-list">
+<li><a class="" href="../../libraries/using/">라이브러리 사용</a></li>
+<li><a class="active" href="../../libraries/recipes/">라이브러리 추가하기</a></li>
+</ul></div>
+<div class="side-group">
+<button class="side-group-toggle" type="button">명령어<svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></button>
+<ul class="side-group-list">
+<li><a class="" href="../../commands/overview/">개요</a></li>
+<li><a class="" href="../../commands/init/">init</a></li>
+<li><a class="" href="../../commands/add/">add / remove</a></li>
+<li><a class="" href="../../commands/build/">build</a></li>
+<li><a class="" href="../../commands/run/">run</a></li>
+<li><a class="" href="../../commands/test/">test</a></li>
+<li><a class="" href="../../commands/watch/">watch</a></li>
+<li><a class="" href="../../commands/hot-reload/">hot-reload</a></li>
+<li><a class="" href="../../commands/clean/">clean</a></li>
+<li><a class="" href="../../commands/install/">install</a></li>
+<li><a class="" href="../../commands/ide-sync/">ide-sync</a></li>
+</ul></div>
+<div class="side-group">
+<button class="side-group-toggle" type="button">설정<svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></button>
+<ul class="side-group-list">
+<li><a class="" href="../../configuration/stoke-toml/">stoke.toml</a></li>
+<li><a class="" href="../../configuration/profiles/">프로파일</a></li>
+<li><a class="" href="../../configuration/lock-file/">lock 파일</a></li>
+</ul></div>
+<div class="side-group">
+<button class="side-group-toggle" type="button">고급<svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></button>
+<ul class="side-group-list">
+<li><a class="" href="../../advanced/compilers/">컴파일러</a></li>
+<li><a class="" href="../../advanced/workspaces/">워크스페이스</a></li>
+<li><a class="" href="../../advanced/cmake/">CMake, Meson</a></li>
+<li><a class="" href="../../advanced/cache/">빌드 캐시 공유</a></li>
+<li><a class="" href="../../advanced/ide-integration/">IDE 연동</a></li>
+</ul></div>
+<div class="side-group"><a class="side-top" href="../../troubleshooting/">문제 해결</a></div>
+<div class="side-group"><a class="side-top" href="../../faq/">FAQ</a></div>
+</nav></div>
+  <main class="doc-content">
+    <article>
+<h1 id="라이브러리-추가하기">라이브러리 추가하기</h1>
+<p>라이브러리는 <a href="https://github.com/dvdsvds/stoke/tree/main/packages"><code>packages/</code></a>의 TOML 파일(레시피)로 정의합니다.</p>
+<p>stoke는 <code>main</code> 브랜치의 레시피를 읽습니다. 병합된 레시피는 stoke 새 릴리스 없이 사용할 수 있습니다.</p>
+<h2 id="레시피-형식">레시피 형식</h2>
+<div class="highlight"><pre><span></span><code><span class="n">name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"spdlog"</span>
+<span class="n">description</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"Fast C++ logging library (used header-only)"</span>
+<span class="n">homepage</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"https://github.com/gabime/spdlog"</span>
+<span class="n">license</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"MIT"</span>
+<span class="n">language</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"cpp"</span>
+<span class="n">include_dirs</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">"include"</span><span class="p">]</span>
+<span class="n">defines</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">"SPDLOG_FMT_EXTERNAL"</span><span class="p">]</span>
+<span class="n">test</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"""</span>
+<span class="s2">#include &lt;spdlog/spdlog.h&gt;</span>
+<span class="s2">int main() { spdlog::info("{}", 42); }</span>
+<span class="s2">"""</span>
+
+<span class="k">[versions.</span><span class="s2">"1.17.0"</span><span class="k">]</span>
+<span class="n">url</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"https://github.com/gabime/spdlog/archive/refs/tags/v1.17.0.zip"</span>
+<span class="n">sha256</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"b11912a82d149792fef33fabd0503b13d54aeac25c1464755461d4108ea71fc2"</span>
+<span class="n">root</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"spdlog-1.17.0"</span>
+<span class="n">dependencies</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">fmt</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"^12.0.0"</span><span class="w"> </span><span class="p">}</span>
+</code></pre></div>
+
+<p>다운로드 파일은 https로 제공되는 <code>.zip</code> 파일이어야 합니다. 버전마다 SHA-256이 필요합니다.</p>
+<h2 id="라이브러리-제안">라이브러리 제안</h2>
+<p>다음 명령어를 실행합니다.</p>
+<div class="highlight"><pre><span></span><code>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/dvdsvds/stoke.git
+<span class="nb">cd</span><span class="w"> </span>stoke
+python<span class="w"> </span>scripts/recipes.py<span class="w"> </span>new<span class="w"> </span>&lt;owner&gt;/&lt;repo&gt;
+</code></pre></div>
+
+<p>GitHub 저장소 정보로 레시피 초안이 생성됩니다. 초안의 빈 항목을 작성한 뒤 pull request를 생성합니다.</p>
+<h2 id="버전-갱신">버전 갱신</h2>
+<p>GitHub Actions가 매주 <code>python scripts/recipes.py update</code>를 실행합니다. 새 릴리스가 있으면 pull request를 생성합니다.</p>
+<h2 id="다른-레시피-저장소">다른 레시피 저장소</h2>
+<p>환경 변수 <code>STOKE_REGISTRY</code>에 레시피 폴더 경로 또는 https 주소를 설정합니다.</p>
+    </article>
+  </main>
+  <div class="doc-toc-col"><nav class="page-toc"><div class="page-toc-title">이 페이지</div><ul>
+<li class=""><a href="#레시피-형식">레시피 형식</a></li>
+<li class=""><a href="#라이브러리-제안">라이브러리 제안</a></li>
+<li class=""><a href="#버전-갱신">버전 갱신</a></li>
+<li class=""><a href="#다른-레시피-저장소">다른 레시피 저장소</a></li>
+</ul></nav></div>
+</div>
+<footer class="footer doc-footer">
+  <div class="wrap">
+    <span>© stoke — MIT License</span>
+    <div class="footer-links">
+      <a href="../../getting-started/installation/">Docs</a>
+      <a href="https://github.com/dvdsvds/stoke">GitHub</a>
+      <a href="https://github.com/dvdsvds/stoke/releases">Releases</a>
+      <a href="../../faq/">FAQ</a>
+    </div>
+  </div>
+</footer>
+<script src="../../../assets/site.js" defer></script>
+</body>
+</html>
