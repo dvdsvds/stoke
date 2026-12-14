@@ -1,0 +1,60 @@
+name: Cut a release
+
+# Actions 탭에서 버튼으로 실행: 버전 올리기 -> 빌드 확인 -> 커밋/태그 -> 릴리스 -> 설치 파일 빌드
+on:
+  workflow_dispatch:
+    inputs:
+      part:
+        description: 'Version part to raise'
+        type: choice
+        options: [patch, minor, major]
+        default: patch
+
+permissions:
+  contents: write
+  actions: write   # to start release.yml for the new tag
+
+concurrency: cut-release
+
+jobs:
+  cut:
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - run: pip install -e .
+
+      - name: Smoke test
+        run: |
+          export STOKE_NO_UPDATE_CHECK=1 STOKE_REGISTRY="$PWD/packages" STOKE_HOME="$RUNNER_TEMP/stoke-home"
+          cd "$RUNNER_TEMP"
+          stoke init smoke --yes
+          cd smoke
+          stoke add fmt
+          stoke build
+          stoke run
+
+      - name: Raise the version and write notes
+        id: version
+        run: echo "version=$(python scripts/release.py '${{ inputs.part }}' --notes "$RUNNER_TEMP/notes.md")" >> "$GITHUB_OUTPUT"
+
+      - name: Commit, tag, create the release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: v${{ steps.version.outputs.version }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "Bump version to ${TAG#v}"
+          git tag "$TAG"
+          git push --atomic origin main "$TAG"
+          gh release create "$TAG" --title "$TAG" --notes-file "$RUNNER_TEMP/notes.md"
+          # GITHUB_TOKEN으로 push한 태그는 release.yml을 자동으로 시작시키지 않음
+          gh workflow run release.yml --ref "$TAG"
