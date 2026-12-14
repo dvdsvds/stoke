@@ -143,6 +143,9 @@ class CBaseAdapter(BaseAdapter):
         excluded_paths = set()
         for pattern in exclude_patterns:
             excluded_paths.update(p.resolve() for p in self.project_root.glob(pattern))
+        # test_sources는 stoke test에서만 컴파일 (기본 sources "**/*.cpp"에 걸려도 앱에는 안 넣음)
+        for pattern in self.target.test_sources:
+            excluded_paths.update(p.resolve() for p in self.project_root.glob(pattern))
 
         collected = []
         seen = set()
