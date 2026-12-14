@@ -22,7 +22,7 @@ stoke build
 stoke run
 ```
 
-> **Early stage.** stoke has been C/C++ only since 4.0.0. The package manager (`stoke add`) ships with 4.1.0, and only `fmt` and `spdlog` are available so far. Releases up to 3.0.0 are the older multi-language tool, and the [documentation site](https://dvdsvds.github.io/stoke/) still describes them.
+> **Early stage.** stoke has been C/C++ only since 4.0.0. The package manager (`stoke add`) is new in 4.1.0, and only `fmt` and `spdlog` are available so far. Releases up to 3.0.0 are the older multi-language tool, and the [documentation site](https://dvdsvds.github.io/stoke/) still describes them.
 
 ## Installation
 

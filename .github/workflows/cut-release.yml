@@ -43,7 +43,9 @@ jobs:
 
       - name: Raise the version and write notes
         id: version
-        run: echo "version=$(python scripts/release.py '${{ inputs.part }}' --notes "$RUNNER_TEMP/notes.md")" >> "$GITHUB_OUTPUT"
+        run: |
+          version=$(python scripts/release.py '${{ inputs.part }}' --notes "$RUNNER_TEMP/notes.md")
+          echo "version=$version" >> "$GITHUB_OUTPUT"
 
       - name: Commit, tag, create the release
         env:
