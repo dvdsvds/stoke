@@ -18,10 +18,11 @@ GRACEFUL_TIMEOUT_SECONDS = 5
 class ProcessManager:
     """빌드된 타겟을 서브프로세스로 실행하고 재시작을 관리."""
 
-    def __init__(self, project_root: Path, get_command):
+    def __init__(self, project_root: Path, get_command, get_env=lambda: None):
         """get_command: 실행할 명령어 리스트를 반환하는 콜러블 (매 시작마다 새로 호출)."""
         self.project_root = project_root
         self._get_command = get_command
+        self._get_env = get_env
         self._process: subprocess.Popen | None = None
         self._lock = threading.Lock()
 
@@ -45,6 +46,7 @@ class ProcessManager:
                 self._process = subprocess.Popen(
                     cmd,
                     cwd=str(self.project_root),
+                    env=self._get_env(),
                 )
             except OSError as e:
                 print(f"[hot-reload] Failed to start process: {e}", file=sys.stderr)
@@ -127,8 +129,12 @@ def hot_reload(target: Target, config: Config, project_root: Path, profile=None,
         adapter = make_adapter(target, config.project, project_root, profile=profile, verbose=verbose)
         return adapter.get_run_command()
 
+    def get_run_env() -> dict | None:
+        adapter = make_adapter(target, config.project, project_root, profile=profile, verbose=verbose)
+        return adapter.run_env()
+
     # 프로세스 매니저 초기화
-    manager = ProcessManager(project_root, get_run_command)
+    manager = ProcessManager(project_root, get_run_command, get_run_env)
 
     # 첫 빌드 성공하면 프로세스 시작
     if build_ok:

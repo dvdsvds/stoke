@@ -8,6 +8,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from stoke.adapters.base import BaseAdapter
+from stoke.runtime_env import compiler_runtime_env
 from stoke.cache import (
     BuildCache,
     load_cache,
@@ -124,6 +125,16 @@ class CBaseAdapter(BaseAdapter):
             from stoke.languages.c.msvc_env import get_msvc_env
             return get_msvc_env(compiler.vcvars_bat)
         return None
+
+    def run_env(self, compiler: CompilerInstall | None = None) -> dict | None:
+        if compiler is None:
+            try:
+                compiler = self.resolve_compiler()
+            except RuntimeError:
+                return None
+        if compiler.family == "msvc":
+            return None
+        return compiler_runtime_env(compiler.executable.parent)
 
     def collect_source_files(self) -> list[Path]:
         """sources 패턴에서 소스 파일 목록 수집. "!"로 시작하는 패턴은 제외 규칙."""
@@ -592,7 +603,7 @@ class CBaseAdapter(BaseAdapter):
 
         print(f"Running: {self.output_path}\n")
         try:
-            result = subprocess.run([str(self.output_path)])
+            result = subprocess.run([str(self.output_path)], env=self.run_env())
             return result.returncode
         except KeyboardInterrupt:
             return 130
@@ -711,7 +722,7 @@ class CBaseAdapter(BaseAdapter):
 
         print(f"Running: {exe_path}\n")
         try:
-            result = subprocess.run(run_cmd)
+            result = subprocess.run(run_cmd, env=self.run_env(compiler))
             return result.returncode
         except KeyboardInterrupt:
             return 130

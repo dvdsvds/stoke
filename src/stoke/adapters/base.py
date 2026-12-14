@@ -35,6 +35,10 @@ class BaseAdapter(ABC):
             f"Running as subprocess is not supported for language '{self.target.language}'"
         )
 
+    def run_env(self) -> dict | None:
+        """빌드 결과물을 실행할 때 쓸 환경변수 (None이면 현재 환경 그대로)."""
+        return None
+
     def test(self, verbose: bool = False) -> int:
         """타겟의 테스트 실행. 반환: 종료 코드 (기본 구현은 미지원 에러)."""
         raise RuntimeError(
