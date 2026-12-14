@@ -10,30 +10,44 @@
   <a href="https://github.com/dvdsvds/stoke/blob/main/LICENSE"><img src="https://img.shields.io/github/license/dvdsvds/stoke" alt="License"></a>
 </p>
 
-stoke lets C/C++ developers focus on code instead of project setup.
+<p align="center"><b>English</b> · <a href="docs/README_ko.md">한국어</a></p>
 
-> **Work in progress.** stoke is C/C++ only since 4.0.0, and its own package manager is new: only a few libraries are available so far. Releases up to 3.0.0 are the older multi-language tool, and the [documentation site](https://dvdsvds.github.io/stoke/) still describes them.
+Add a library with one command and build with the compiler you already have. No build script to write, no include or link paths to set up.
+
+```bash
+stoke init myapp      # new C++20 project
+cd myapp
+stoke add spdlog      # downloads spdlog and the fmt version it needs
+stoke build
+stoke run
+```
+
+> **Early stage.** stoke has been C/C++ only since 4.0.0. The package manager (`stoke add`) ships with 4.1.0, and only `fmt` and `spdlog` are available so far. Releases up to 3.0.0 are the older multi-language tool, and the [documentation site](https://dvdsvds.github.io/stoke/) still describes them.
 
 ## Installation
 
 ### Windows
-Download the installer from [Releases](https://github.com/dvdsvds/stoke/releases/latest). Python is bundled — no prerequisites.
+Download the installer from [Releases](https://github.com/dvdsvds/stoke/releases/latest). Python is bundled, so there are no prerequisites.
 
 ### macOS / Linux
-Download `stoke-X.Y.Z-macos-<arch>.tar.gz` or `stoke-X.Y.Z-linux-<arch>.tar.gz` from [Releases](https://github.com/dvdsvds/stoke/releases/latest), extract it to a fixed location, and add that to your `PATH` permanently. Python is bundled — no prerequisites.
+Download `stoke-X.Y.Z-macos-<arch>.tar.gz` or `stoke-X.Y.Z-linux-<arch>.tar.gz` from [Releases](https://github.com/dvdsvds/stoke/releases/latest), extract it to a fixed location, and add that to your `PATH` permanently. Python is bundled.
+
 ```bash
 mkdir -p ~/.local/share
 tar xzf stoke-*.tar.gz -C ~/.local/share
 echo 'export PATH="$HOME/.local/share/stoke:$PATH"' >> ~/.bashrc   # zsh: ~/.zshrc
 ```
-Open a new terminal (or `source ~/.bashrc`) and `stoke --version` should work. A bare `export PATH=...` only lasts for the current shell session.
-Not code-signed: on macOS, Gatekeeper will block the first run. Right-click (or Ctrl-click) the `stoke` binary, choose "Open", and confirm once.
+
+Open a new terminal (or `source ~/.bashrc`) and `stoke --version` should work. The binaries are not code-signed: on macOS, Gatekeeper blocks the first run. Right-click (or Ctrl-click) the `stoke` binary, choose "Open", and confirm once.
+
+You also need a C/C++ compiler: gcc, clang or MSVC.
 
 ### Verifying a download (optional)
 
-Every release asset (the Windows installer and the macOS/Linux tarballs) is built by GitHub Actions and has a [build provenance attestation](https://docs.github.com/en/actions/security-guides/using-artifact-attestations-to-establish-provenance-for-builds) proving it was built from this repo's source by this repo's release workflow, not tampered with in between. Verify a downloaded file with the [GitHub CLI](https://cli.github.com):
+Every release asset is built by GitHub Actions and has a [build provenance attestation](https://docs.github.com/en/actions/security-guides/using-artifact-attestations-to-establish-provenance-for-builds). Verify a downloaded file with the [GitHub CLI](https://cli.github.com):
+
 ```bash
-gh attestation verify stoke-4.0.0-linux-x86_64.tar.gz --owner dvdsvds
+gh attestation verify stoke-4.0.1-linux-x86_64.tar.gz --owner dvdsvds
 ```
 
 ### From source
@@ -46,29 +60,27 @@ cd stoke
 pip install -e .
 ```
 
-## Quick start
+## Projects
 
-```bash
-stoke init myapp        # C++20 by default
-cd myapp
-stoke build
-stoke run
-```
-
-`stoke init [name] [standard]` — the standard can be `20`, `c++23`, `c17`, and so on. Without a name it initializes the current directory; with no arguments at all it asks interactively.
+`stoke init [name] [standard]` creates a project. The standard can be `20`, `c++23`, `c17`, and so on. Without a name it initializes the current directory, and with no arguments at all it asks interactively.
 
 ## Libraries
 
 ```bash
-stoke add fmt           # latest version
+stoke add fmt           # newest version that fits your other dependencies
 stoke add fmt@11.2.0    # exact version
 stoke add fmt@^11       # any compatible 11.x
 stoke remove fmt
 ```
 
-`stoke add` writes the version to `[dependencies]` in `stoke.toml`: `"1.2.3"` (exact), `"^1.2"`, `">=1.2, <2"` or `"*"`. Without a version it picks the newest one that works with your other dependencies. The next build downloads the source, checks its SHA-256, compiles it with your compiler and options, and reuses the result across projects (under `~/.stoke`, or `STOKE_HOME`). `stoke.lock` records the version and checksum.
+- `stoke add` writes the version to `[dependencies]` in `stoke.toml`: `"1.2.3"` (exact), `"^1.2"`, `">=1.2, <2"` or `"*"`.
+- Dependencies of a library are added automatically. stoke picks one version of each package that satisfies every requirement, and explains the conflict if none exists.
+- The next build downloads the source, checks its SHA-256, and compiles it with your compiler and options. The result is reused across projects (under `~/.stoke`, or `STOKE_HOME`).
+- `stoke.lock` records the versions and checksums, and later builds keep using them.
 
-Recipes live in [`packages/`](packages/), one TOML file per library (currently `fmt` and `spdlog`). A recipe's dependencies are added automatically: stoke picks one version of each package that satisfies every requirement, preferring what `stoke.lock` records, and stops with an explanation if none exists. Not supported yet: C targets using packages, and `build_system = "cmake"` / `"meson"`.
+Recipes live in [`packages/`](packages/), one TOML file per library. To propose a new one, run `python scripts/recipes.py new <owner>/<repo>`, fill in the draft and open a pull request.
+
+Not supported yet: C targets using packages, and `build_system = "cmake"` / `"meson"`.
 
 ## Configuration
 
@@ -85,29 +97,40 @@ sources = ["src/**/*.cpp"]    # "!pattern" excludes
 include_dirs = ["include"]
 test_sources = ["tests/*.cpp"]
 
+[dependencies]
+spdlog = "1.17.0"
+
 [profiles.asan]
 compile_flags = ["-O1", "-g"]
 compiler = "clang"            # "gcc" (default), "clang" or "msvc"
 ```
 
+## Commands
+
+| Command | What it does |
+| --- | --- |
+| `stoke init` / `stoke new` | Create a project, or add one to a workspace |
+| `stoke add` / `stoke remove` | Manage libraries |
+| `stoke build` / `stoke run` / `stoke test` | Build, run, and test |
+| `stoke watch` / `stoke hot-reload` | Rebuild or restart on file changes |
+| `stoke install cpp` | Install a project-local gcc (Windows downloads only for now) |
+| `stoke doctor` | Check the compiler and project setup |
+| `stoke self-update` | Update stoke |
+
+Run `stoke --help` for the full list.
+
 ## Features
 
 - Parallel, incremental builds with header dependency tracking
 - gcc, clang and MSVC (gcc is used unless a profile picks another)
-- Debug/release and custom build profiles
-- Project-local gcc: `stoke install cpp --version=15.2.0` (Windows downloads only for now)
-- Delegation to existing CMake or Meson projects with `build_system = "cmake"` / `"meson"`
-- `stoke test` with a bundled [doctest](https://github.com/doctest/doctest) (C++), ctest or meson test
-- `stoke watch` and `stoke hot-reload`
+- Debug, release and custom build profiles
+- Existing CMake or Meson projects with `build_system = "cmake"` / `"meson"`
+- Tests with a bundled [doctest](https://github.com/doctest/doctest) (C++), ctest or meson test
 - Build cache, shareable through a directory (`STOKE_REMOTE_CACHE_DIR`) or HTTP (`STOKE_REMOTE_CACHE_URL`, see `stoke cache-server`)
-- Lock file recording the compiler used
 - VSCode settings and `compile_commands.json` generation
-- Workspaces: `stoke init --workspace`, `stoke new <name>`, `stoke build --all`
-- `pre_build` / `post_build` hooks
+- Workspaces and `pre_build` / `post_build` hooks
 
-Run `stoke --help` for the full command list.
-
-**Security note:** `pre_build`/`post_build` run through the shell exactly as written in `stoke.toml`. Check them before building a project you don't trust.
+**Security note:** `pre_build` and `post_build` run through the shell exactly as written in `stoke.toml`. Check them before building a project you don't trust.
 
 ## License
 
