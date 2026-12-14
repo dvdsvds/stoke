@@ -6,6 +6,15 @@ from stoke.cli.utils import load_config_or_exit, resolve_target_or_exit
 from stoke.doctor import run_checks
 
 _ICON = {"ok": "✓", "warn": "!", "error": "✗"}
+_ASCII_ICON = {"ok": "OK", "warn": "!", "error": "X"}
+
+def _icons() -> dict:
+    """콘솔 인코딩(예: cp949)이 기호를 못 쓰면 ASCII로."""
+    try:
+        "".join(_ICON.values()).encode(sys.stdout.encoding or "ascii")
+    except (UnicodeEncodeError, LookupError):
+        return _ASCII_ICON
+    return _ICON
 
 def cmd_doctor(target_name: str | None, json_output: bool = False) -> None:
     """stoke doctor [--target=X] [--json] -- stoke build처럼 실제로 뭘 하진 않고, 빠르게 환경만 점검."""
@@ -28,8 +37,9 @@ def cmd_doctor(target_name: str | None, json_output: bool = False) -> None:
         sys.exit(1 if error_count else 0)
 
     print(f"Checking '{target_name}' ({target.language})...\n")
+    icons = _icons()
     for result in results:
-        print(f"  [{_ICON[result.level]}] {result.message}")
+        print(f"  [{icons[result.level]}] {result.message}")
 
     print()
     if error_count == 0 and warn_count == 0:

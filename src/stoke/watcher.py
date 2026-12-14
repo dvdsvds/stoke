@@ -11,30 +11,12 @@ from stoke.config import Config, Target
 from stoke.hooks import run_hooks
 
 DEBOUNCE_SECONDS = 0.3
-# 언어별 소스 파일 확장자
+# 감시 대상 확장자 (C/C++ 타겟 모두 헤더 변경에도 반응)
+_HEADER_EXTENSIONS = {".h", ".hpp", ".hh", ".hxx", ".inl"}
 LANGUAGE_EXTENSIONS = {
-    "python": {".py"},
-    "java": {".java"},
-    "c": {".c", ".h"},
-    "cpp": {".cpp", ".hpp", ".cc", ".hh"},
-    "go": {".go"},
-    "rust": {".rs"},
-    "kotlin": {".kt"},
-    "csharp": {".cs"},
-    "ruby": {".rb"},
-    "php": {".php"},
-    "javascript": {".js"},
-    "typescript": {".ts"},
+    "c": {".c"} | _HEADER_EXTENSIONS,
+    "cpp": {".cpp", ".cc", ".cxx"} | _HEADER_EXTENSIONS,
 }
-
-def source_extensions_for(language: str) -> set[str] | None:
-    """언어의 watch용 소스 확장자. 내장 언어에 없으면 플러그인에서 찾음."""
-    extensions = LANGUAGE_EXTENSIONS.get(language)
-    if extensions is not None:
-        return extensions
-    from stoke.plugins import get_language_plugin
-    plugin = get_language_plugin(language)
-    return plugin.source_extensions if plugin is not None else None
 
 class _DebouncedHandler(FileSystemEventHandler):
     """파일 변경 이벤트를 받아서 디바운싱 후 콜백 실행 (에디터 저장 시 다중 이벤트 방지)."""
@@ -48,13 +30,13 @@ class _DebouncedHandler(FileSystemEventHandler):
         self._pending_paths: set[str] = set()
 
     def _should_react(self, path: str) -> bool:
-        """이 경로 변경에 반응할지 결정. .py 등 소스 확장자만."""
+        """이 경로 변경에 반응할지 결정. 소스/헤더 확장자만."""
         p = Path(path)
         if p.suffix not in self._source_extensions:
             return False
-        # __pycache__, .stoke 안의 파일은 무시
+        # .stoke 안의 파일은 무시
         parts = p.parts
-        if "__pycache__" in parts or ".stoke" in parts:
+        if ".stoke" in parts:
             return False
         return True
 
@@ -151,13 +133,7 @@ def watch(target: Target, config: Config, project_root: Path, profile=None, verb
             f"No watchable directories found for target '{target.name}'. "
             f"Check the 'sources' patterns in stoke.toml."
         )
-    # 언어별 소스 확장자 결정 (내장 언어 또는 플러그인)
-    source_extensions = source_extensions_for(target.language)
-    if not source_extensions:
-        raise RuntimeError(
-            f"Watch mode not supported for language '{target.language}'.\n"
-            f"  Supported: {', '.join(sorted(LANGUAGE_EXTENSIONS.keys()))}"
-        )
+    source_extensions = LANGUAGE_EXTENSIONS[target.language]
     # 첫 빌드
     _run_build(target, config, project_root, profile=profile, verbose=verbose)
     # 파일 변경 콜백

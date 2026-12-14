@@ -1,7 +1,7 @@
 """C 프로젝트 초기화 로직."""
 from pathlib import Path
 
-from stoke.prompts import _prompt_choice, _prompt_yes_no
+from stoke.prompts import _prompt_choice
 
 def _select_c_standard() -> str:
     """C 표준 선택."""
@@ -13,25 +13,6 @@ def _select_c_standard() -> str:
         default_index=0,
     )
     return standards[selected]
-
-def _prompt_vcpkg_install() -> None:
-    """C/C++ 프로젝트 생성 시 vcpkg 설치 여부 프롬프트 (이미 설치됐으면 스킵)."""
-    from stoke.vcpkg import is_vcpkg_installed, install_vcpkg
-
-    if is_vcpkg_installed():
-        return
-
-    print("\nvcpkg is not installed.")
-    print("vcpkg is required for C/C++ dependency management.")
-    if not _prompt_yes_no("Install vcpkg now?", default=True):
-        print("Skipped. You can install later with 'stoke install vcpkg'.")
-        return
-
-    try:
-        install_vcpkg()
-    except RuntimeError as e:
-        print(f"Warning: vcpkg installation failed: {e}")
-        print("You can retry later with 'stoke install vcpkg'.")
 
 def _write_stoke_toml_c(
     path: Path,

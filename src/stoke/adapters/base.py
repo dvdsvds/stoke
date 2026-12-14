@@ -78,14 +78,7 @@ class BaseAdapter(ABC):
         """이 어댑터가 .gitignore에 넣고 싶은 항목들 (서브클래스가 오버라이드)."""
         entries = [".stoke/"]
         ide = self.project.ide
-        if self.target.language == "java":
-            if ide == "eclipse":
-                entries.extend([".classpath", ".project"])
-            elif ide == "intellij":
-                entries.append("pom.xml")
-        elif self.target.language in ("c", "cpp"):
-            if ide in ("vscode", "intellij"):
-                entries.append("compile_commands.json")
-            if ide == "vscode":
-                entries.append(".vscode/c_cpp_properties.json")
+        if ide == "vscode":
+            entries.append("compile_commands.json")
+            entries.append(".vscode/c_cpp_properties.json")
         return entries

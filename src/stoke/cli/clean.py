@@ -27,96 +27,24 @@ def cmd_clean(target_name: str | None = None, delete_lock: bool = False):
 
     deleted_count = 0
 
-    # 1. 언어별 타겟 폴더 삭제
+    # 1. 타겟별 빌드 폴더 삭제
     for name in targets_to_clean:
-        target = config.targets.get(name)
-        if target is None:
-            continue
-
-        if target.language == "python":
-            lang_target_dir = project_root / ".stoke" / "python" / name
-            if lang_target_dir.exists():
-                shutil.rmtree(lang_target_dir)
-                print(f"Deleted Python target dir: {lang_target_dir}")
-                deleted_count += 1
-        elif target.language == "java":
-            lang_target_dir = project_root / ".stoke" / "java" / name
-            if lang_target_dir.exists():
-                shutil.rmtree(lang_target_dir)
-                print(f"Deleted Java target dir: {lang_target_dir}")
-                deleted_count += 1
-        elif target.language in ("c", "cpp") and target.build_system == "cmake":
-            lang_target_dir = project_root / ".stoke" / "cmake" / name
-            if lang_target_dir.exists():
-                shutil.rmtree(lang_target_dir)
-                print(f"Deleted CMake build dir: {lang_target_dir}")
-                deleted_count += 1
-        elif target.language in ("c", "cpp") and target.build_system == "meson":
-            lang_target_dir = project_root / ".stoke" / "meson" / name
-            if lang_target_dir.exists():
-                shutil.rmtree(lang_target_dir)
-                print(f"Deleted Meson build dir: {lang_target_dir}")
-                deleted_count += 1
-        elif target.language == "c":
-            lang_target_dir = project_root / ".stoke" / "c" / name
-            if lang_target_dir.exists():
-                shutil.rmtree(lang_target_dir)
-                print(f"Deleted C target dir: {lang_target_dir}")
-                deleted_count += 1
-        elif target.language == "cpp":
-            lang_target_dir = project_root / ".stoke" / "cpp" / name
-            if lang_target_dir.exists():
-                shutil.rmtree(lang_target_dir)
-                print(f"Deleted C++ target dir: {lang_target_dir}")
-                deleted_count += 1
-        elif target.language == "go":
-            lang_target_dir = project_root / ".stoke" / "go" / name
-            if lang_target_dir.exists():
-                shutil.rmtree(lang_target_dir)
-                print(f"Deleted Go target dir: {lang_target_dir}")
-                deleted_count += 1
-        elif target.language == "rust":
-            lang_target_dir = project_root / ".stoke" / "rust" / name
-            if lang_target_dir.exists():
-                shutil.rmtree(lang_target_dir)
-                print(f"Deleted Rust target dir: {lang_target_dir}")
-                deleted_count += 1
-        elif target.language == "kotlin":
-            # Kotlin은 Gradle 기본 빌드 폴더(build/)를 씀 (.stoke/kotlin/<target> 아님)
-            gradle_build_dir = project_root / "build"
-            if gradle_build_dir.exists():
-                shutil.rmtree(gradle_build_dir)
-                print(f"Deleted Gradle build dir: {gradle_build_dir}")
-                deleted_count += 1
-        elif target.language == "csharp":
-            lang_target_dir = project_root / ".stoke" / "csharp" / name
-            if lang_target_dir.exists():
-                shutil.rmtree(lang_target_dir)
-                print(f"Deleted C# target dir: {lang_target_dir}")
+        target = config.targets[name]
+        kind = target.build_system or target.language
+        build_dirs = [project_root / ".stoke" / kind / name]
+        if target.language == "cpp":
+            build_dirs.append(project_root / ".stoke" / "cpp-tests" / name)
+        for build_dir in build_dirs:
+            if build_dir.exists():
+                shutil.rmtree(build_dir)
+                print(f"Deleted build dir: {build_dir}")
                 deleted_count += 1
 
-    # 1.5. .stoke/python, .stoke/java 등 언어 폴더가 비었으면 삭제
-    for lang in ["python", "java", "c", "cpp", "go", "rust", "csharp", "cmake", "meson"]:
-        lang_parent = project_root / ".stoke" / lang
-        if lang_parent.exists() and not any(lang_parent.iterdir()):
-            lang_parent.rmdir()
-
-    # 2. __pycache__ 삭제 (프로젝트 루트 하위 전체, .stoke 제외)
-    pycache_count = 0
-    for pycache in project_root.rglob("__pycache__"):
-        try:
-            pycache.relative_to(project_root / ".stoke")
-            continue
-        except ValueError:
-            pass
-
-        if pycache.is_dir():
-            shutil.rmtree(pycache)
-            pycache_count += 1
-
-    if pycache_count > 0:
-        print(f"Deleted {pycache_count} __pycache__ folder(s)")
-        deleted_count += pycache_count
+    # 1.5. 비게 된 상위 폴더 삭제
+    for kind in ["c", "cpp", "cpp-tests", "cmake", "meson"]:
+        parent = project_root / ".stoke" / kind
+        if parent.exists() and not any(parent.iterdir()):
+            parent.rmdir()
 
     # 2.5. cache.json 삭제 (타겟 지정 안 됐을 때만)
     if target_name is None:

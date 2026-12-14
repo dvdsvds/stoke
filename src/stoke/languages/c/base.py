@@ -18,7 +18,7 @@ from stoke.cache import (
 from stoke import remote_cache
 from stoke.languages.c.versions import CompilerInstall, find_compiler
 from stoke.config import Target, ProjectInfo, Profile
-from stoke.lock import load_lock, save_lock, CDep, CLock, CppDep, CppLock
+from stoke.lock import load_lock, save_lock, CLock, CppLock
 from stoke.languages.c.dep_parser import parse_dep_file, parse_msvc_source_deps
 
 @dataclass
@@ -118,10 +118,6 @@ class CBaseAdapter(BaseAdapter):
             )
         return install
 
-    def _triplet_kind(self, compiler: CompilerInstall) -> str:
-        """vcpkg triplet 조회용 (get_triplet()이 받는 값): msvc면 x64-windows, 그 외엔 mingw 계열."""
-        return "msvc" if compiler.family == "msvc" else "gcc"
-
     def _msvc_env(self, compiler: CompilerInstall) -> dict | None:
         """MSVC는 vcvarsall 환경변수(INCLUDE/LIB)가 있어야 표준 헤더/라이브러리를 찾음."""
         if compiler.family == "msvc" and compiler.vcvars_bat:
@@ -183,7 +179,7 @@ class CBaseAdapter(BaseAdapter):
 
         return sorted(r for r in roots if r.exists())
 
-    def _include_dirs(self, compiler: CompilerInstall | None = None) -> list[Path]:
+    def _include_dirs(self) -> list[Path]:
         """Include 경로 자동 수집: 프로젝트 루트, 소스 폴더, include/, stoke.toml의 includes."""
         includes = [self.project_root]
 
@@ -201,15 +197,6 @@ class CBaseAdapter(BaseAdapter):
             path = self.project_root / path_str
             if path.is_dir():
                 includes.append(path)
-
-        # vcpkg include 경로 (deps 있으면)
-        if self.target.deps:
-            from stoke.vcpkg import get_include_dir, get_triplet, is_vcpkg_installed
-            if is_vcpkg_installed():
-                triplet_kind = self._triplet_kind(compiler) if compiler else "gcc"
-                vcpkg_include = get_include_dir(get_triplet(triplet_kind))
-                if vcpkg_include.is_dir():
-                    includes.append(vcpkg_include)
 
         # 중복 제거하고 정렬
         seen = set()
@@ -277,7 +264,7 @@ class CBaseAdapter(BaseAdapter):
             cmd = [str(compiler.executable), "/nologo", "/utf-8"]
             cmd.extend(standard_flags)
             cmd.extend(profile_flags)
-            for include_dir in self._include_dirs(compiler):
+            for include_dir in self._include_dirs():
                 cmd.append(f"/I{include_dir}")
             # 헤더 의존성 JSON 자동 생성 (/sourceDependencies)
             dep_path = obj_path.with_suffix(".json")
@@ -289,7 +276,7 @@ class CBaseAdapter(BaseAdapter):
             cmd.extend(standard_flags)
             cmd.extend(profile_flags)
             # Include 경로
-            for include_dir in self._include_dirs(compiler):
+            for include_dir in self._include_dirs():
                 cmd.extend(["-I", str(include_dir)])
             # 헤더 의존성 파일 (.d) 자동 생성
             dep_path = obj_path.with_suffix(".d")
@@ -430,35 +417,6 @@ class CBaseAdapter(BaseAdapter):
             cmd.extend(str(o) for o in object_files)
             cmd.extend(["-o", str(self.output_path)])
 
-        # vcpkg 라이브러리 링크 (deps 있으면)
-        if self.target.deps:
-            from stoke.vcpkg import get_lib_dir, get_transitive_system_libs, get_triplet, is_vcpkg_installed
-            if is_vcpkg_installed():
-                triplet = get_triplet(self._triplet_kind(compiler))
-                lib_dir = get_lib_dir(triplet)
-                if lib_dir.is_dir():
-                    if is_msvc:
-                        cmd.append(f"/LIBPATH:{lib_dir}")
-                        for lib_name in self.target.deps:
-                            cmd.append(f"{lib_name}.lib")
-                    else:
-                        cmd.append(f"-L{lib_dir}")
-                        for lib_name in self.target.deps:
-                            cmd.append(f"-l{lib_name}")
-
-                        # 정적 링크(mingw 계열)에서는 vcpkg 라이브러리가 내부적으로 의존하는
-                        # OS 시스템 라이브러리(예: SDL2 -> user32/gdi32/winmm/...)를 따로
-                        # 링크해줘야 함. ld는 명령줄을 왼쪽->오른쪽으로 훑으면서 아직 안 풀린
-                        # 심볼만 archive에서 채워가므로, 이 라이브러리들은 반드시 방금 추가한
-                        # -l<dep> 뒤쪽에 와야 한다(앞에 두면 ld가 이미 지나친 뒤라 못 찾음).
-                        seen = set(self.target.deps.keys())
-                        for lib_name in self.target.deps:
-                            for sys_lib in get_transitive_system_libs(lib_name, triplet):
-                                if sys_lib in seen:
-                                    continue
-                                seen.add(sys_lib)
-                                cmd.append(f"-l{sys_lib}")
-
         self.output_path.parent.mkdir(parents=True, exist_ok=True)
         proc = subprocess.run(
             cmd,
@@ -472,35 +430,20 @@ class CBaseAdapter(BaseAdapter):
             error_msg = proc.stderr.strip() or proc.stdout.strip()
             raise RuntimeError(f"Link failed:\n{error_msg}")
 
-        # x64-windows(MSVC) triplet은 동적 링크라 실행에 DLL이 필요함 (x64-mingw-static은
-        # 정적 링크라 해당 없음). vcpkg의 공유 설치 경로는 PATH에 없으므로 실행 파일
-        # 옆으로 복사해야 실제로 실행됨 (fmt.dll 누락으로 STATUS_DLL_NOT_FOUND 재현 후 확인).
-        if is_msvc and self.target.deps:
-            from stoke.vcpkg import get_bin_dir, get_triplet, is_vcpkg_installed
-            if is_vcpkg_installed():
-                bin_dir = get_bin_dir(get_triplet(self._triplet_kind(compiler)))
-                if bin_dir.is_dir():
-                    import shutil
-                    for lib_name in self.target.deps:
-                        dll = bin_dir / f"{lib_name}.dll"
-                        if dll.is_file():
-                            shutil.copy2(dll, self.output_path.parent / dll.name)
-
     def _generate_ide_files(self, compiler: CompilerInstall, source_files: list[Path]) -> None:
-        """project.ide 설정에 맞는 IDE 통합 파일 생성 (compile_commands.json은 vscode/intellij 공통)."""
         ide = self.project.ide
-        if ide not in ("vscode", "intellij"):
+        if ide != "vscode":
             return
 
         from stoke.ide.c_compile_commands import write_compile_commands
 
-        # compile_commands.json (vscode/intellij 공통)
+        # compile_commands.json
         _, cc_changed = write_compile_commands(
             project_root=self.project_root,
             compiler_path=compiler.executable,
             source_files=source_files,
             objects_dir=self.objects_dir,
-            include_dirs=self._include_dirs(compiler),
+            include_dirs=self._include_dirs(),
             standard=self._get_standard(),
             standard_flag_prefix="/std:" if compiler.family == "msvc" else self.standard_flag_prefix,
         )
@@ -534,55 +477,6 @@ class CBaseAdapter(BaseAdapter):
         if changed_files:
             print(f"IDE files updated: {', '.join(changed_files)}")
 
-    def _ensure_deps_installed(self, compiler: CompilerInstall) -> None:
-        """stoke.toml의 deps 라이브러리가 vcpkg에 설치돼있는지 확인, 없으면 자동 설치."""
-        if not self.target.deps:
-            return
-
-        from stoke.vcpkg import (
-            is_vcpkg_installed,
-            is_library_installed,
-            install_library,
-            get_triplet,
-        )
-
-        if not is_vcpkg_installed():
-            raise RuntimeError(
-                "vcpkg is not installed but target has deps.\n"
-                "  Run 'stoke install vcpkg' first"
-            )
-
-        # 언어별 호환성 재검증 (사용자가 stoke.toml 직접 수정한 경우)
-        if self.compiler_kind == "c":
-            from stoke.languages.c.libraries import can_use_in_c_project
-            for lib_name in self.target.deps:
-                if not can_use_in_c_project(lib_name):
-                    raise RuntimeError(
-                        f"'{lib_name}' is not a C library.\n"
-                        f"  Cannot use in C project '{self.target.name}'"
-                    )
-
-        triplet = get_triplet(self._triplet_kind(compiler))
-
-        # 설치 여부 확인 + 필요 시 설치
-        needs_install = []
-        for lib_name, version in self.target.deps.items():
-            if not is_library_installed(lib_name, triplet):
-                needs_install.append((lib_name, version))
-
-        if not needs_install:
-            return
-
-        print(f"\n--- Installing dependencies ---")
-        for lib_name, version in needs_install:
-            actual_version = None if version == "latest" else version
-            try:
-                install_library(lib_name, actual_version, triplet)
-            except RuntimeError as e:
-                raise RuntimeError(
-                    f"Failed to install dependency '{lib_name}':\n  {e}"
-                )
-
     def _lock_changed(self, lock, compiler: CompilerInstall) -> bool:
         """lock 파일의 컴파일러/라이브러리 정보가 현재랑 다르면 True (저장 필요)."""
         if lock is None:
@@ -599,78 +493,20 @@ class CBaseAdapter(BaseAdapter):
                 or current_lock.standard != standard):
             return True
 
-        # 라이브러리 정보 비교
-        current_deps = lock.c_deps if self.compiler_kind == "c" else lock.cpp_deps
-        installed_deps = self._collect_deps_for_lock(compiler)
-
-        # 라이브러리 이름 목록 비교
-        if set(current_deps.keys()) != set(installed_deps.keys()):
-            return True
-
-        # 각 라이브러리 버전/트리플렛 비교
-        for name, info in installed_deps.items():
-            lock_dep = current_deps[name]
-            if lock_dep.version != info["version"]:
-                return True
-            if lock_dep.triplet != info["triplet"]:
-                return True
-
         return False
 
     def _save_lock(self, compiler: CompilerInstall) -> None:
-        """lock 파일에 현재 컴파일러 정보와 vcpkg 라이브러리 정보 저장."""
+        """lock 파일에 현재 컴파일러 정보 저장."""
         standard = self._get_standard() or ""
-
-        # vcpkg 라이브러리 정보 수집
-        deps_for_lock = self._collect_deps_for_lock(compiler)
-        compiler_label = "cl" if compiler.family == "msvc" else ("gcc" if self.compiler_kind == "c" else "g++")
-
-        if self.compiler_kind == "c":
-            from stoke.lock import CDep
-            c_deps_for_lock = {name: CDep(**info) for name, info in deps_for_lock.items()}
-            lock_path, lock_changed = save_lock(
-                self.project_root,
-                self.project.lock_mode,
-                c=CLock(compiler=compiler_label, version=compiler.version, executable=str(compiler.executable), standard=standard),
-                c_deps=c_deps_for_lock if c_deps_for_lock else None,
-            )
-        else:  # cpp
-            from stoke.lock import CppDep
-            cpp_deps_for_lock = {name: CppDep(**info) for name, info in deps_for_lock.items()}
-            lock_path, lock_changed = save_lock(
-                self.project_root,
-                self.project.lock_mode,
-                cpp=CppLock(compiler=compiler_label, version=compiler.version, executable=str(compiler.executable), standard=standard),
-                cpp_deps=cpp_deps_for_lock if cpp_deps_for_lock else None,
-            )
+        label = "cl" if compiler.family == "msvc" else ("gcc" if self.compiler_kind == "c" else "g++")
+        lock_cls = CLock if self.compiler_kind == "c" else CppLock
+        entry = lock_cls(compiler=label, version=compiler.version, executable=str(compiler.executable), standard=standard)
+        lock_path, lock_changed = save_lock(
+            self.project_root, self.project.lock_mode, **{self.compiler_kind: entry}
+        )
         if lock_changed:
             print(f"Lock file saved: {lock_path}")
 
-    def _collect_deps_for_lock(self, compiler: CompilerInstall) -> dict[str, dict]:
-        """stoke.toml의 deps 라이브러리들의 실제 vcpkg 정보 수집."""
-        if not self.target.deps:
-            return {}
-
-        from stoke.vcpkg import (
-            is_vcpkg_installed,
-            get_triplet,
-            get_installed_library_version,
-        )
-
-        if not is_vcpkg_installed():
-            return {}
-
-        triplet = get_triplet(self._triplet_kind(compiler))
-        result = {}
-        for name in self.target.deps:
-            version = get_installed_library_version(name, triplet)
-            if version is not None:
-                result[name] = {
-                    "version": version,
-                    "triplet": triplet,
-                }
-        return result
-        
     def build(self, force: bool = False) -> None:
         compiler = self.resolve_compiler()
         cache = load_cache(self.project_root)
@@ -678,9 +514,6 @@ class CBaseAdapter(BaseAdapter):
         print(f"Using {self.compiler_kind} compiler {compiler.version}")
         if self.verbose:
             print(f"  executable: {compiler.executable}")
-
-        # 의존성 확인/설치
-        self._ensure_deps_installed(compiler)
 
         # 소스 수집
         if self.verbose:
@@ -846,7 +679,7 @@ class CBaseAdapter(BaseAdapter):
             if standard:
                 cmd.append(f"/std:{standard}")
             cmd.append(f"/I{doctest_include}")
-            for inc in self._include_dirs(compiler):
+            for inc in self._include_dirs():
                 cmd.append(f"/I{inc}")
             cmd.extend(str(f) for f in all_sources)
             cmd.append(f"/Fe{exe_path}")
@@ -856,7 +689,7 @@ class CBaseAdapter(BaseAdapter):
             if standard:
                 cmd.append(f"-std={standard}")
             cmd.extend(["-I", str(doctest_include)])
-            for inc in self._include_dirs(compiler):
+            for inc in self._include_dirs():
                 cmd.extend(["-I", str(inc)])
             cmd.extend(str(f) for f in all_sources)
             cmd.extend(["-o", str(exe_path)])

@@ -9,7 +9,7 @@ from pathlib import Path
 
 # target 이름을 동적으로 완성해야 하는 서브커맨드 (positional target 또는 --target 플래그)
 _TARGET_POSITIONAL_COMMANDS = {"build", "clean", "watch", "run", "test", "hot-reload"}
-_TARGET_FLAG_COMMANDS = {"add", "remove", "exec", "audit", "outdated", "sbom", "doctor"}
+_TARGET_FLAG_COMMANDS = {"exec", "doctor"}
 
 _HIDDEN_COMMANDS = {"complete-targets"}  # help=SUPPRESS만으로는 .choices에서 안 빠져서 따로 걸러냄
 

@@ -9,7 +9,7 @@ Open an issue with:
 
 ## Feature requests
 
-Open an issue describing the use case, not just the feature — what are you trying to do that stoke can't do today? Check [docs/FEATURES.md](./docs/FEATURES.md) first; it lists known gaps that might already cover what you're after.
+Open an issue describing the use case, not just the feature — what are you trying to do that stoke can't do today?
 
 ## Development setup
 
@@ -22,13 +22,13 @@ stoke --help
 
 No build step — it's a pure Python package, `pip install -e .` gives you a live `stoke` command backed by the checkout.
 
-## Adding a language or framework
+## Scope
 
-stoke has a plugin system for exactly this — see the "Plugin system" entry in [README.md](./README.md) and the `stoke.languages`/`stoke.frameworks` entry points. A plugin doesn't require changing stoke's source at all; if what you're adding is broadly useful, feel free to open a PR against this repo directly instead.
+stoke is a C/C++ package manager and build tool. Support for other languages is out of scope.
 
 ## Pull requests
 
-- Keep PRs focused — one language/feature/fix per PR is easier to review than a bundle.
+- Keep PRs focused — one feature/fix per PR is easier to review than a bundle.
 - If you're fixing a bug, a minimal repro (a `stoke.toml` + steps) in the PR description helps a lot.
 - Run the relevant `stoke` commands against a real scaffolded project before opening the PR — this repo doesn't have an automated test suite yet, so manual verification is the bar.
 

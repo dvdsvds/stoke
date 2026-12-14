@@ -12,4 +12,3 @@ assignees: ''
 **What have you tried?**
 
 
-**Have you checked [docs/FEATURES.md](../../docs/FEATURES.md) for known gaps?**

@@ -9,7 +9,7 @@ from watchdog.observers import Observer
 from stoke.adapters import make_adapter
 from stoke.config import Config, Target
 from stoke.hooks import run_hooks
-from stoke.watcher import _DebouncedHandler, _watch_roots_from_target, LANGUAGE_EXTENSIONS, source_extensions_for
+from stoke.watcher import _DebouncedHandler, _watch_roots_from_target, LANGUAGE_EXTENSIONS
 
 
 GRACEFUL_TIMEOUT_SECONDS = 5
@@ -112,13 +112,6 @@ def _run_build(target: Target, config: Config, project_root: Path, profile=None,
         return False
 def hot_reload(target: Target, config: Config, project_root: Path, profile=None, verbose: bool = False):
     """hot-reload 진입점."""
-    # 언어 지원 여부 확인 (내장 언어 또는 플러그인)
-    source_extensions = source_extensions_for(target.language)
-    if source_extensions is None:
-        raise RuntimeError(
-            f"Hot-reload not supported for language '{target.language}'.\n"
-            f"  Supported: {', '.join(sorted(LANGUAGE_EXTENSIONS.keys()))}"
-        )
     # 감시 루트 결정
     roots = _watch_roots_from_target(project_root, target)
     if not roots:
@@ -126,6 +119,7 @@ def hot_reload(target: Target, config: Config, project_root: Path, profile=None,
             f"No watchable directories found for target '{target.name}'. "
             f"Check the 'sources' patterns in stoke.toml."
         )
+    source_extensions = LANGUAGE_EXTENSIONS[target.language]
     # 첫 빌드
     build_ok = _run_build(target, config, project_root, profile=profile, verbose=verbose)
     # 실행 명령어를 얻는 콜러블 (매번 새 어댑터로 최신 상태 반영)
@@ -153,24 +147,12 @@ def hot_reload(target: Target, config: Config, project_root: Path, profile=None,
                 rel_paths.append(p)
         print(f"\n[hot-reload] Detected changes in: {', '.join(sorted(rel_paths))}")
 
-        # C/C++는 exe 파일이 실행 중이면 링크가 실패하므로
-        # 프로세스 종료를 재빌드 앞에 실행
-        needs_early_stop = target.language in ("c", "cpp")
-        if needs_early_stop:
-            manager.stop()
+        # exe 파일이 실행 중이면 링크가 실패하므로 재빌드 전에 먼저 종료
+        manager.stop()
 
-        # 재빌드
-        build_ok = _run_build(target, config, project_root, profile=profile, verbose=verbose)
-
-        # 재시작
-        if build_ok:
-            if needs_early_stop:
-                manager.start()
-            else:
-                manager.restart()
+        if _run_build(target, config, project_root, profile=profile, verbose=verbose):
+            manager.start()
         else:
-            if not needs_early_stop:
-                manager.stop()  # 실패 시 기존 프로세스는 죽여둠
             print("[hot-reload] Waiting for fixes...")
 
     # 옵저버 설정

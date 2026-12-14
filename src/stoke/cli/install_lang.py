@@ -1,7 +1,5 @@
 """stoke install --language=X --version=Y 명령어."""
 import sys
-import subprocess
-import urllib.error
 import urllib.request
 import tempfile
 import zipfile
@@ -12,23 +10,8 @@ from stoke.install_versions import fetch_versions, find_version, get_platform_ke
 from stoke.http_utils import basic_auth_headers
 from stoke.config import find_config_file
 
-SUPPORTED_LANGUAGES = (
-    "python", "java", "c", "cpp", "conda", "go", "nodejs",
-    "rust", "kotlin", "csharp", "ruby", "php",
-)
-
-# 이름은 stoke.toml의 language 값으로는 유효하지만(SUPPORTED_LANGUAGES에 있음),
-# 이 언어들은 stoke가 직접 다운로드해서 설치할 버전 소스(website/docs/versions/*.json)가
-# 없음 — fetch_versions()가 그냥 404로 죽어서 사용자한테는 원인이 안 보이므로,
-# 여기서 먼저 걸러서 어디로 가야 하는지 알려줌.
-_NO_DIRECT_INSTALL = {
-    "kotlin": (
-        "Kotlin doesn't have its own stoke-managed toolchain - it builds through Gradle,\n"
-        "  which resolves the Kotlin compiler itself. Install a JDK instead:\n"
-        "    stoke install java --version=<version>\n"
-        "  and set java_version in stoke.toml if you need to pin it."
-    ),
-}
+# c/cpp 둘 다 같은 gcc 툴체인(MinGW-w64)을 받음
+SUPPORTED_LANGUAGES = ("c", "cpp")
 
 def _toolchains_dir(project_root: Path) -> Path:
     """언어 툴체인 설치 폴더 반환 (프로젝트 로컬 .stoke/toolchains, 전역 캐시 없음)."""
@@ -51,14 +34,9 @@ def cmd_install_language(language: str, version: str, base_url: str | None = Non
         print(f"Error: unsupported language '{language}'", file=sys.stderr)
         print(f"Supported: {', '.join(SUPPORTED_LANGUAGES)}", file=sys.stderr)
         sys.exit(1)
-    if language in _NO_DIRECT_INSTALL:
-        print(f"Error: {_NO_DIRECT_INSTALL[language]}", file=sys.stderr)
-        sys.exit(1)
-
     project_root = _find_project_root()
 
-    # c/cpp는 gcc 툴체인 사용
-    api_language = "gcc" if language in ("c", "cpp") else language
+    api_language = "gcc"
 
     # 버전 목록 조회
     print(f"Fetching {api_language} versions...")
@@ -84,7 +62,7 @@ def cmd_install_language(language: str, version: str, base_url: str | None = Non
     download_url = version_info.get("downloads", {}).get(platform_key)
     if not download_url:
         print(f"Error: no download available for {platform_key}", file=sys.stderr)
-        print(f"Try installing manually from python.org", file=sys.stderr)
+        print("Install gcc/g++ with your system package manager instead.", file=sys.stderr)
         sys.exit(1)
 
     # 다운로드
@@ -99,11 +77,9 @@ def cmd_install_language(language: str, version: str, base_url: str | None = Non
 
     # 설치 실행
     if sys.platform == "win32":
-        _install_windows(installer_path, api_language, version_info["version"], project_root)
-    elif sys.platform == "darwin":
-        _install_macos(installer_path)
+        _install_windows(installer_path, language, version_info["version"], project_root)
     else:
-        _install_linux(installer_path, api_language, version_info["version"], project_root)
+        _install_linux(installer_path, language, version_info["version"], project_root)
 
 
 def _download(url: str) -> Path:
@@ -133,116 +109,21 @@ def _download(url: str) -> Path:
 
     return dest
 
-def _registry_key_path(major_minor: str) -> str:
-    return f"Software\\Python\\PythonCore\\{major_minor}"
-
-def _registry_key_exists(major_minor: str) -> bool:
-    import winreg
-    try:
-        with winreg.OpenKey(winreg.HKEY_CURRENT_USER, _registry_key_path(major_minor)):
-            return True
-    except FileNotFoundError:
-        return False
-
-def _delete_registry_tree(path: str) -> None:
-    """path와 그 하위 키 전부 삭제. winreg에 재귀 삭제가 없어서 직접 순회."""
-    import winreg
-    try:
-        key = winreg.OpenKey(winreg.HKEY_CURRENT_USER, path, 0, winreg.KEY_ALL_ACCESS)
-    except FileNotFoundError:
-        return
-    subkeys = []
-    with key:
-        i = 0
-        while True:
-            try:
-                subkeys.append(winreg.EnumKey(key, i))
-                i += 1
-            except OSError:
-                break
-    for sub in subkeys:
-        _delete_registry_tree(f"{path}\\{sub}")
-    winreg.DeleteKey(winreg.HKEY_CURRENT_USER, path)
-
-def _install_windows(installer_path: Path, language: str = None, version: str = None, project_root: Path = None):
-    """Windows installer 실행 (.exe/.msi/.zip/.7z). .stoke/toolchains/ 안에 설치, PATH는 안 건드림."""
+def _install_windows(installer_path: Path, language: str, version: str, project_root: Path):
+    """MinGW 아카이브(.zip/.7z)를 .stoke/toolchains/ 안에 풀기. PATH는 안 건드림."""
     suffix = installer_path.suffix.lower()
-    dest = _toolchains_dir(project_root) / f"{language}-{version}"
+    dest = _toolchains_dir(project_root) / f"gcc-{version}"
 
-    if language == "rust":
-        _install_rust(installer_path, dest, version)
-        print(f"\n{language} {version} installed to: {dest}")
-        _print_local_hint(dest)
-        return
-
-    if suffix == ".msi":
-        # MSI: msiexec으로 dest에 조용히 설치, PATH 등록 안 함
-        print(f"Installing to {dest}...")
-        dest.mkdir(parents=True, exist_ok=True)
-        try:
-            subprocess.run(
-                ["msiexec", "/i", str(installer_path), "/passive",
-                 f"TARGETDIR={dest}", f"INSTALLDIR={dest}"],
-                check=False,
-            )
-        except FileNotFoundError:
-            print(f"Error: installer not found: {installer_path}", file=sys.stderr)
-            sys.exit(1)
-        print(f"\n{language} {version} installed to: {dest}")
-        _print_local_hint(dest)
-
-    elif suffix == ".exe":
-        # python.org 공식 인스톨러: TargetDir로 설치 위치 지정, PrependPath=0으로 전역 PATH 등록 방지.
-        # 그래도 HKCU\Software\Python\PythonCore\<major.minor>에는 무조건 자기 자신을
-        # 등록해버려서 (py 런처가 이걸로 찾음), 원래 그 버전이 등록돼 있지 않았다면
-        # 설치 후 그 레지스트리 흔적을 지운다 — 안 그러면 프로젝트를 지워도 죽은 경로가
-        # 레지스트리에 남고, 다른 프로젝트가 이걸 "시스템 파이썬"으로 오인할 수 있음.
-        major_minor = ".".join(version.split(".")[:2])
-        existed_before = _registry_key_exists(major_minor) if language == "python" else False
-
-        print(f"Installing to {dest}...")
-        dest.mkdir(parents=True, exist_ok=True)
-        try:
-            subprocess.run(
-                [str(installer_path), "/passive",
-                 f"TargetDir={dest}", "PrependPath=0", "Include_launcher=0",
-                 "InstallAllUsers=0"],
-                check=False,
-            )
-        except FileNotFoundError:
-            print(f"Error: installer not found: {installer_path}", file=sys.stderr)
-            sys.exit(1)
-
-        if language == "python":
-            if existed_before:
-                print(
-                    f"Warning: Python {major_minor} was already registered system-wide "
-                    f"(py launcher); this install just overwrote that registration.\n"
-                    f"  Reinstall Python {major_minor} normally if you need the old registration back."
-                )
-            else:
-                _delete_registry_tree(_registry_key_path(major_minor))
-
-        print(f"\n{language} {version} installed to: {dest}")
-        _print_local_hint(dest)
-
-    elif suffix == ".zip":
-        # Zip: 파이썬 zipfile로 압축 해제
+    if suffix == ".zip":
         _extract_zip(installer_path, dest)
-        if language == "python":
-            _bootstrap_embeddable_python(dest)
-        print(f"\n{language} {version} installed to: {dest}")
-        _print_local_hint(dest)
-
     elif suffix == ".7z":
-        # 7z: 7-Zip 사용
         _extract_7z(installer_path, dest)
-        print(f"\n{language} {version} installed to: {dest}")
-        _print_local_hint(dest)
-
     else:
         print(f"Error: unsupported installer format: {suffix}", file=sys.stderr)
         sys.exit(1)
+
+    print(f"\n{language} {version} installed to: {dest}")
+    _print_local_hint(dest)
 
 def _check_safe_members(names: list[str], dest: Path) -> None:
     """압축 해제 전 각 엔트리가 dest 밖으로 안 나가는지 확인 (zip-slip/tar-slip 방어)."""
@@ -286,108 +167,22 @@ def _extract_7z(archive_path: Path, dest: Path) -> None:
         print(f"Error: {e}", file=sys.stderr)
         sys.exit(1)
 
-def _install_rust(rustup_init: Path, dest: Path, version: str) -> None:
-    """rustup-init을 RUSTUP_HOME/CARGO_HOME이 프로젝트 로컬을 가리키게 해서 격리 설치."""
-    rustup_home = dest / "rustup"
-    cargo_home = dest / "cargo"
-    dest.mkdir(parents=True, exist_ok=True)
-
-    import os
-    if sys.platform != "win32":
-        # 다운로드로 받은 rustup-init은 실행 비트가 안 켜져 있어서(umask에 따라
-        # 보통 644), chmod 없이 그대로 실행하면 PermissionError.
-        rustup_init.chmod(rustup_init.stat().st_mode | 0o111)
-
-    env = dict(os.environ)
-    env["RUSTUP_HOME"] = str(rustup_home)
-    env["CARGO_HOME"] = str(cargo_home)
-
-    print(f"Installing to {dest}...")
-    result = subprocess.run(
-        [str(rustup_init), "-y", "--no-modify-path",
-         "--default-toolchain", version, "--profile", "minimal"],
-        env=env,
-        capture_output=True, text=True, errors="replace",
-    )
-    if result.returncode != 0:
-        print(f"Error: rustup-init failed:\n{result.stderr}", file=sys.stderr)
-        sys.exit(1)
-
-def _bootstrap_embeddable_python(dest: Path) -> None:
-    """python.org embeddable zip엔 pip/venv가 없어서, site-packages 활성화 + pip + virtualenv를 직접 심음."""
-    python_exe = dest / "python.exe"
-    pth_files = list(dest.glob("python3*._pth"))
-    if not python_exe.exists() or not pth_files:
-        print(f"Warning: unexpected embeddable layout in {dest}, skipping pip bootstrap.")
-        return
-
-    pth_file = pth_files[0]
-    content = pth_file.read_text(encoding="utf-8")
-    if "Lib\\site-packages" not in content:
-        content += "\nLib\\site-packages\n"
-    content = content.replace("#import site", "import site")
-    pth_file.write_text(content, encoding="utf-8")
-
-    print("Bootstrapping pip into embeddable Python...")
-    get_pip = dest / "get-pip.py"
-    req = urllib.request.Request("https://bootstrap.pypa.io/get-pip.py")
-    try:
-        with urllib.request.urlopen(req, timeout=30) as response:
-            get_pip.write_bytes(response.read())
-    except (urllib.error.URLError, OSError) as e:
-        print(f"Warning: failed to download get-pip.py ({e}), skipping pip bootstrap.", file=sys.stderr)
-        print(f"  Python is installed at {dest} but has no pip -- bootstrap it manually if needed.", file=sys.stderr)
-        return
-
-    result = subprocess.run(
-        [str(python_exe), str(get_pip), "--no-warn-script-location"],
-        capture_output=True, text=True, errors="replace",
-    )
-    get_pip.unlink(missing_ok=True)
-    if result.returncode != 0:
-        print(f"Warning: pip bootstrap failed:\n{result.stderr}", file=sys.stderr)
-        return
-
-    print("Installing virtualenv (replaces stdlib venv, which embeddable Python lacks)...")
-    result = subprocess.run(
-        [str(python_exe), "-m", "pip", "install", "virtualenv", "--no-warn-script-location"],
-        capture_output=True, text=True, errors="replace",
-    )
-    if result.returncode != 0:
-        print(f"Warning: virtualenv install failed:\n{result.stderr}", file=sys.stderr)
-        return
-
-    (dest / ".stoke-embeddable").write_text("", encoding="utf-8")
-
 def _print_local_hint(dest: Path) -> None:
     print(f"No PATH changes needed - stoke build/run picks this up automatically")
     print(f"when stoke.toml requests this version.")
 
-def _install_macos(installer_path: Path):
-    """macOS 파이썬 installer 실행."""
-    print(f"Opening installer: {installer_path}")
-    print("Please follow the installer wizard.")
-    subprocess.run(["open", str(installer_path)], check=False)
-    print("After installation, run 'stoke python list' to verify.")
-
-def _install_linux(installer_path: Path, language: str = None, version: str = None, project_root: Path = None):
-    """Linux 다운로드 설치 (.tar.gz/.tar.xz를 .stoke/toolchains/ 안에 풀고 PATH는 안 건드림)."""
-    dest = _toolchains_dir(project_root) / f"{language}-{version}"
+def _install_linux(installer_path: Path, language: str, version: str, project_root: Path):
+    """.tar.* 를 .stoke/toolchains/ 안에 풀기. PATH는 안 건드림."""
+    dest = _toolchains_dir(project_root) / f"gcc-{version}"
     name = installer_path.name.lower()
 
-    if language == "rust":
-        _install_rust(installer_path, dest, version)
-        print(f"\n{language} {version} installed to: {dest}")
-        _print_local_hint(dest)
-        return
-
-    if name.endswith((".tar.gz", ".tgz", ".tar.xz", ".tar.bz2", ".tar")):
-        _extract_tar(installer_path, dest)
-        print(f"\n{language} {version} installed to: {dest}")
-        _print_local_hint(dest)
-    else:
+    if not name.endswith((".tar.gz", ".tgz", ".tar.xz", ".tar.bz2", ".tar")):
         print(f"Error: unsupported installer format: {installer_path.suffix}", file=sys.stderr)
         sys.exit(1)
+
+    _extract_tar(installer_path, dest)
+    print(f"\n{language} {version} installed to: {dest}")
+    _print_local_hint(dest)
 
 def _extract_tar(tar_path: Path, dest: Path) -> None:
     """.tar.gz/.tar.xz/.tar.bz2 파일을 dest에 압축 해제 (실행 권한 비트 유지)."""
@@ -410,12 +205,7 @@ def cmd_list_language_versions(language: str, base_url: str | None = None):
     if language not in SUPPORTED_LANGUAGES:
         print(f"Error: unsupported language '{language}'", file=sys.stderr)
         sys.exit(1)
-    if language in _NO_DIRECT_INSTALL:
-        print(f"Error: {_NO_DIRECT_INSTALL[language]}", file=sys.stderr)
-        sys.exit(1)
-
-    # c/cpp는 gcc 툴체인 사용
-    api_language = "gcc" if language in ("c", "cpp") else language
+    api_language = "gcc"
 
     print(f"Fetching {api_language} versions...")
     try:
@@ -436,7 +226,7 @@ def cmd_uninstall_language(language: str, version: str = None):
         print(f"Error: unsupported language '{language}'", file=sys.stderr)
         sys.exit(1)
 
-    api_language = "gcc" if language in ("c", "cpp") else language
+    api_language = "gcc"
 
     project_root = _find_project_root()
     toolchains = _toolchains_dir(project_root)

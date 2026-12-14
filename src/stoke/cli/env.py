@@ -5,8 +5,8 @@ stoke는 부모 셸의 환경을 직접 바꿀 수 없으므로 셸에 적용할
     bash/zsh:    eval "$(stoke env)"
     PowerShell:  stoke env | Out-String | Invoke-Expression
 
-그 뒤에는 `go mod tidy`, `cargo add`처럼 접두어 없이 실행 가능. PATH에 올릴 경로는 `stoke exec`과 같은
-계산(tool_install.toolchain_env)을 그대로 써서 두 명령이 항상 같은 결과를 냄.
+그 뒤에는 `gcc --version`처럼 접두어 없이 실행 가능. PATH에 올릴 경로는 `stoke exec`과 같은
+계산(tool_install.find_local_gcc_bin)을 그대로 써서 두 명령이 항상 같은 결과를 냄.
 다시 실행하면 이전에 stoke env가 넣은 항목은 빼고 새로 구성하므로 중복되지 않고, 프로젝트를 옮겨도
 이전 프로젝트 경로가 남지 않음. 되돌리기는 `stoke env --off`.
 """
@@ -16,33 +16,12 @@ import sys
 from pathlib import Path
 
 from stoke.config import find_config_file
-from stoke.tool_install import toolchain_env
+from stoke.tool_install import find_local_gcc_bin
 
-# toolchain_env가 프로젝트 로컬 경로를 얹어주는 언어들 (exec과 동일한 범위)
-_LANGUAGES = ("go", "rust", "javascript", "csharp", "ruby", "php")
-
-def collect(project_root: Path) -> tuple[list[str], dict[str, str], list[str]]:
-    """(PATH 앞에 올릴 폴더들, 추가 환경변수, 로컬 툴체인이 있는 언어들)."""
-    base_path = os.environ.get("PATH", "")
-    path_dirs: list[str] = []
-    env_vars: dict[str, str] = {}
-    languages: list[str] = []
-
-    for language in _LANGUAGES:
-        env = toolchain_env(language, project_root)
-        full_path = env.get("PATH", "")
-        # toolchain_env는 기존 PATH 앞에 폴더를 붙이므로, 붙은 앞부분만 잘라냄
-        if full_path != base_path and full_path.endswith(base_path):
-            languages.append(language)
-            for entry in full_path[:len(full_path) - len(base_path)].split(os.pathsep):
-                if entry and entry not in path_dirs:
-                    path_dirs.append(entry)
-        for name, value in env.items():
-            if name != "PATH" and os.environ.get(name) != value:
-                env_vars[name] = value
-                if language not in languages:
-                    languages.append(language)
-    return path_dirs, env_vars, languages
+def collect(project_root: Path) -> list[str]:
+    """PATH 앞에 올릴 폴더들 (프로젝트 로컬 gcc)."""
+    bin_dir = find_local_gcc_bin(project_root)
+    return [str(bin_dir)] if bin_dir is not None else []
 
 def _quote(shell_kind: str, value: str) -> str:
     if shell_kind == "powershell":
@@ -103,19 +82,19 @@ def cmd_env(shell: str | None, off: bool) -> None:
         sys.exit(1)
 
     if off:
-        path_dirs, env_vars, languages = [], {}, []
+        path_dirs = []
     else:
-        path_dirs, env_vars, languages = collect(project_root)
+        path_dirs = collect(project_root)
 
-    sys.stdout.write(build_script(shell_kind, path_dirs, env_vars))
+    sys.stdout.write(build_script(shell_kind, path_dirs, {}))
 
     if off:
         print("stoke env: removed project toolchains from this shell", file=sys.stderr)
-    elif languages:
-        print(f"stoke env: {', '.join(languages)}", file=sys.stderr)
+    elif path_dirs:
+        print(f"stoke env: {', '.join(path_dirs)}", file=sys.stderr)
     else:
         print(f"stoke env: no project-local toolchains in {project_root / '.stoke' / 'toolchains'}", file=sys.stderr)
-        print("  Install one with: stoke install <language>", file=sys.stderr)
+        print("  Install one with: stoke install cpp", file=sys.stderr)
 
     if sys.stdout.isatty():
         apply = ("stoke env | Out-String | Invoke-Expression" if shell_kind == "powershell"

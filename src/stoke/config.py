@@ -8,28 +8,21 @@ class ProjectInfo:
     version: str
     lock_mode: str = "commit"  # "commit" 또는 "local"
     jobs: int | None = None    # 병렬 컴파일 워커 수 (None이면 자동)
-    ide: str = "vscode"        # "vscode" | "eclipse" | "intellij" | "none" -- stoke build가 자동 생성하는 IDE 통합 파일 종류
+    ide: str = "vscode"        # "vscode" | "none" -- stoke build가 자동 생성하는 IDE 통합 파일 종류
 
 @dataclass
 class Target:
     name: str
     language: str
     sources: list[str] = field(default_factory=list)
-    entry: str | None = None
-    run_script: str | None = None  # package.json의 scripts.<name>을 `stoke run`이 대신 실행 (dev-server 기반 JS/TS 프레임워크용, entry 대신 사용)
-    deps: dict[str, str] = field(default_factory=dict)
-    python_version: str | None = None
-    java_version: str | None = None
-    main_class: str | None = None
     c_standard: str | None = None
     cpp_standard: str | None = None
     includes: list[str] = field(default_factory=list)
-    env_type: str = "venv" # "venv" (default) or "conda"
     pre_build: list[str] = field(default_factory=list)
     post_build: list[str] = field(default_factory=list)
-    build_system: str | None = None  # None (stoke 자체 빌드), "cmake" 또는 "meson". c/cpp만 사용.
+    build_system: str | None = None  # None (stoke 자체 빌드), "cmake" 또는 "meson". 
     source_dir: str = "."  # build_system="cmake"/"meson"일 때 CMakeLists.txt/meson.build가 있는 폴더 (프로젝트 루트 기준)
-    test_sources: list[str] = field(default_factory=list)  # `stoke test` 대상 테스트 소스 glob. java/cpp만 사용 (JUnit 5 / doctest).
+    test_sources: list[str] = field(default_factory=list)  # `stoke test` 대상 테스트 소스 glob. cpp만 사용 (doctest).
 
 @dataclass
 class Profile:
@@ -101,10 +94,10 @@ def load_config(config_path: Path | None = None) -> Config:
         jobs=project_data.get("jobs"),
         ide=project_data.get("ide", "vscode"),
     )
-    if project.ide not in ("vscode", "eclipse", "intellij", "none"):
+    if project.ide not in ("vscode", "none"):
         raise ValueError(
             f"Invalid ide '{project.ide}' in [project]. "
-            f"Must be one of: vscode, eclipse, intellij, none."
+            f"Must be one of: vscode, none."
         )
 
     # [targets.*] 섹션들 파싱
@@ -115,11 +108,15 @@ def load_config(config_path: Path | None = None) -> Config:
             raise ValueError(
                 f"Missing 'language' in [targets.{target_name}]"
             )
-        env_type = target_config.get("env_type", "venv")
-        if env_type not in ("venv", "conda"):
+        if target_config["language"] not in ("c", "cpp"):
             raise ValueError(
-                f"Invalid env_type '{env_type}' for target '{target_name}'. "
-                f"Must be 'venv' or 'conda'."
+                f"Unsupported language '{target_config['language']}' in [targets.{target_name}]. "
+                f"stoke supports only 'c' and 'cpp'."
+            )
+        if target_config.get("deps"):
+            raise ValueError(
+                f"[targets.{target_name}.deps] is not supported: vcpkg support was removed "
+                f"and stoke's own package manager isn't available yet."
             )
 
         build_system = target_config.get("build_system")
@@ -128,26 +125,13 @@ def load_config(config_path: Path | None = None) -> Config:
                 f"Invalid build_system '{build_system}' for target '{target_name}'. "
                 f"Must be 'cmake' or 'meson'."
             )
-        if build_system in ("cmake", "meson") and target_config["language"] not in ("c", "cpp"):
-            raise ValueError(
-                f"build_system = '{build_system}' is only valid for language 'c' or 'cpp' "
-                f"(target '{target_name}' is '{target_config['language']}')"
-            )
-
         targets[target_name] = Target(
             name=target_name,
             language=target_config["language"],
             sources=target_config.get("sources", []),
-            entry=target_config.get("entry"),
-            run_script=target_config.get("run_script"),
-            deps=target_config.get("deps", {}),
-            python_version=target_config.get("python_version"),
-            java_version=target_config.get("java_version"),
-            main_class=target_config.get("main_class"),
             c_standard=target_config.get("c_standard"),
             cpp_standard=target_config.get("cpp_standard"),
             includes=target_config.get("include_dirs", []),
-            env_type=env_type,
             pre_build=target_config.get("pre_build", []),
             post_build=target_config.get("post_build", []),
             build_system=build_system,

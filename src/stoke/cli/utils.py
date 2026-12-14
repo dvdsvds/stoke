@@ -65,29 +65,3 @@ def check_profile_or_exit(config: Config, profile: str):
         print(f"Error: profile '{profile}' not found", file=sys.stderr)
         print(f"Available profiles: {', '.join(config.profiles.keys())}", file=sys.stderr)
         sys.exit(1)
-
-def resolve_cpp_target(config: Config, target_name: str | None, *, announce: bool = True, show_available: bool = True):
-    """vcpkg 명령어 전용 타겟 해석: 기본 타겟 선택 -> 존재 확인 -> c/cpp 언어 확인"""
-    if target_name is None:
-        if not config.targets:
-            print("Error: this stoke.toml has no targets (it's a workspace root).", file=sys.stderr)
-            sys.exit(1)
-        target_name = next(iter(config.targets))
-        if announce:
-            print(f"No target specified, using: {target_name}")
-
-    if target_name not in config.targets:
-        print(f"Error: target '{target_name}' not found in stoke.toml", file=sys.stderr)
-        if show_available:
-            print(f"Available targets: {', '.join(config.targets.keys())}", file=sys.stderr)
-        sys.exit(1)
-
-    target_config = config.targets[target_name]
-    if target_config.language not in ("c", "cpp"):
-        print(
-            f"Error: vcpkg is only for C/C++ projects.\n"
-            f"  Target '{target_name}' is a {target_config.language} project.",
-            file=sys.stderr,
-        )
-        sys.exit(1)
-    return target_config

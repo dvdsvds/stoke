@@ -5,8 +5,8 @@ from stoke.prompts import _prompt_choice
 
 def _select_cpp_standard() -> str:
     """C++ 표준 선택."""
-    choices = ["c++17", "c++20", "c++23", "c++14", "c++11"]
-    standards = ["c++17", "c++20", "c++23", "c++14", "c++11"]
+    choices = ["c++20", "c++23", "c++17", "c++14", "c++11"]
+    standards = ["c++20", "c++23", "c++17", "c++14", "c++11"]
     selected = _prompt_choice(
         "C++ standard",
         choices,

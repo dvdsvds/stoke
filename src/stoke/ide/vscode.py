@@ -9,12 +9,6 @@ from stoke.ide import write_if_changed
 
 # stoke가 관리하는 키 목록 (프로젝트 폴더 settings.json)
 STOKE_MANAGED_KEYS_PROJECT = {
-    # 자바
-    "java.project.referencedLibraries",
-    # 파이썬
-    "python.defaultInterpreterPath",
-    "python.analysis.extraPaths",
-    # 공통
     "files.exclude",
 }
 
@@ -128,43 +122,10 @@ def _stoke_vscode_excludes() -> dict:
         "files.watcherExclude": {"**/.stoke/**": True},
     }
 
-def make_java_settings(jar_files: list[Path], project_root: Path) -> dict:
-    """자바 프로젝트용 VSCode 설정 (referencedLibraries에 외부 JAR 목록 등록)."""
-    lib_paths = []
-    for jar in jar_files:
-        try:
-            rel = jar.relative_to(project_root)
-            lib_paths.append(str(rel).replace("\\", "/"))
-        except ValueError:
-            lib_paths.append(str(jar).replace("\\", "/"))
-
-    return {
-        "java.project.referencedLibraries": lib_paths,
-        **_stoke_vscode_excludes(),
-    }
-
-def make_python_settings(venv_python: Path, project_root: Path) -> dict:
-    """파이썬 프로젝트용 VSCode 설정 (${workspaceFolder} 상대 경로로 표현)."""
-    try:
-        rel = venv_python.relative_to(project_root)
-        interpreter_path = "${workspaceFolder}/" + str(rel).replace("\\", "/")
-    except ValueError:
-        interpreter_path = str(venv_python).replace("\\", "/")
-
-    return {
-        "python.defaultInterpreterPath": interpreter_path,
-        **_stoke_vscode_excludes(),
-    }
-
 # 재귀 스캔 시 제외할 폴더들
 EXCLUDED_DIRS = {
     ".stoke",
     ".git",
-    "node_modules",
-    "__pycache__",
-    ".venv",
-    "venv",
-    "target",   # Rust/Java Maven 관례
     "build",
     "dist",
     ".idea",
@@ -258,32 +219,6 @@ def find_stoke_projects(root: Path) -> list[Path]:
     walk(root)
     return projects
 
-
-def make_workspace_settings(projects_by_language: dict) -> dict:
-    """워크스페이스 루트용 VSCode 설정."""
-    settings = {}
-
-    # 자바: rootPaths에 상대 경로 배열
-    if "java" in projects_by_language and projects_by_language["java"]:
-        java_paths = []
-        for project_path in projects_by_language["java"]:
-            java_paths.append(str(project_path).replace("\\", "/"))
-        settings["java.project.rootPaths"] = java_paths
-
-    # 파이썬은 워크스페이스 레벨에서 단일 인터프리터만 지원
-    # 여러 개면 첫 번째만 기본으로 설정
-    if "python" in projects_by_language and projects_by_language["python"]:
-        # 상대 경로로
-        first_project_rel = projects_by_language["python"][0]["relative"]
-        import sys
-        exe_name = "Scripts/python.exe" if sys.platform == "win32" else "bin/python"
-        venv_python_rel = f"{first_project_rel}/.stoke/python/{first_project_rel.name}/venv/{exe_name}"
-        settings["python.defaultInterpreterPath"] = f"${{workspaceFolder}}/{venv_python_rel}"
-
-    # 모든 프로젝트의 .stoke/ 폴더를 감시 제외 (렉 방지)
-    settings.update(_stoke_vscode_excludes())
-
-    return settings
 
 def make_project_settings() -> dict:
     """프로젝트 폴더의 .vscode/settings.json 기본 설정 (.stoke/ 감시 제외)."""

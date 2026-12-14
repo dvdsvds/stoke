@@ -4,11 +4,8 @@
 캐시 미스로 취급함 -- 원격 캐시는 있으면 빠르고 없어도 빌드가 깨지면 안 됨(fail open).
 """
 import hashlib
-import io
 import json
 import os
-import shutil
-import tarfile
 import threading
 import urllib.error
 import urllib.request
@@ -115,24 +112,6 @@ def store(
         _write_file_atomic(backend.path, f"{fingerprint}.o", obj_bytes)
         _write_file_atomic(backend.path, f"{fingerprint}.headers.json", headers_bytes)
 
-# ============================================================
-# 디렉토리 캐시 (Java classes_dir -- 여러 파일을 통째로)
-# ============================================================
-
-_DIR_CACHE_MARKER = ".stoke-cache-complete"
-
-def try_fetch_dir(backend: DirCacheBackend | HttpCacheBackend, fingerprint: str, output_dir: Path) -> bool:
-    """원격 캐시에서 디렉토리 전체(예: Java classes_dir)를 통째로 가져오기 시도. 성공 시 True."""
-    if isinstance(backend, HttpCacheBackend):
-        return _http_fetch_dir(backend, fingerprint, output_dir)
-    return _dir_fetch_dir(backend.path, fingerprint, output_dir)
-
-def store_dir(backend: DirCacheBackend | HttpCacheBackend, fingerprint: str, source_dir: Path) -> None:
-    """빌드 성공 직후 디렉토리 전체를 원격 캐시에 업로드 (실패해도 조용히 무시)."""
-    if isinstance(backend, HttpCacheBackend):
-        _http_store_dir(backend, fingerprint, source_dir)
-    else:
-        _dir_store_dir(backend.path, fingerprint, source_dir)
 
 # ============================================================
 # DirCacheBackend 구현 (기존 디렉토리 공유 방식)
@@ -173,35 +152,6 @@ def stream_to_atomic_tmp(cache_dir: Path, name: str, stream, length: int, chunk_
             remaining -= len(chunk)
     return tmp
 
-def _dir_fetch_dir(cache_dir: Path, fingerprint: str, output_dir: Path) -> bool:
-    cached_dir = cache_dir / fingerprint
-    marker = cached_dir / _DIR_CACHE_MARKER
-    try:
-        if not marker.exists():
-            return False
-        if output_dir.exists():
-            shutil.rmtree(output_dir)
-        shutil.copytree(cached_dir, output_dir, ignore=shutil.ignore_patterns(_DIR_CACHE_MARKER))
-        return True
-    except OSError:
-        return False
-
-def _dir_store_dir(cache_dir: Path, fingerprint: str, source_dir: Path) -> None:
-    try:
-        cache_dir.mkdir(parents=True, exist_ok=True)
-        final_dir = cache_dir / fingerprint
-        if (final_dir / _DIR_CACHE_MARKER).exists():
-            return  # 이미 다른 머신/프로세스가 완전한 캐시를 올려둔 상태
-        tmp_dir = cache_dir / f"{fingerprint}.tmp-{os.getpid()}"
-        if tmp_dir.exists():
-            shutil.rmtree(tmp_dir)
-        shutil.copytree(source_dir, tmp_dir)
-        (tmp_dir / _DIR_CACHE_MARKER).touch()
-        if final_dir.exists():
-            shutil.rmtree(final_dir)
-        tmp_dir.replace(final_dir)
-    except OSError:
-        pass
 
 # ============================================================
 # HttpCacheBackend 구현
@@ -224,30 +174,3 @@ def _http_put(backend: HttpCacheBackend, path: str, data: bytes) -> None:
         urllib.request.urlopen(req, timeout=_HTTP_TIMEOUT)
     except Exception:
         pass  # 업로드 실패해도 로컬 빌드 결과는 이미 있으니 조용히 무시
-
-def _http_fetch_dir(backend: HttpCacheBackend, fingerprint: str, output_dir: Path) -> bool:
-    tar_bytes = _http_get(backend, f"dirs/{fingerprint}.tar")
-    if tar_bytes is None:
-        return False
-    try:
-        if output_dir.exists():
-            shutil.rmtree(output_dir)
-        output_dir.mkdir(parents=True, exist_ok=True)
-        with tarfile.open(fileobj=io.BytesIO(tar_bytes)) as tf:
-            for member in tf.getmembers():
-                member_path = (output_dir / member.name).resolve()
-                if not member_path.is_relative_to(output_dir.resolve()):
-                    return False  # zip-slip 방지
-            tf.extractall(output_dir)
-        return True
-    except (OSError, tarfile.TarError):
-        return False
-
-def _http_store_dir(backend: HttpCacheBackend, fingerprint: str, source_dir: Path) -> None:
-    try:
-        buf = io.BytesIO()
-        with tarfile.open(fileobj=buf, mode="w") as tf:
-            tf.add(source_dir, arcname=".")
-        _http_put(backend, f"dirs/{fingerprint}.tar", buf.getvalue())
-    except OSError:
-        pass

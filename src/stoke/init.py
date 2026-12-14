@@ -1,28 +1,12 @@
 import re
-import shutil
 import sys
-import tempfile
-import tomllib
 from pathlib import Path
 
 from stoke import __version__
 from stoke import git_setup
-from stoke.languages.python.versions import detect_all, PythonInstall
 from stoke.prompts import _prompt, _prompt_choice, _prompt_yes_no, _sanitize_project_name
-from stoke.languages.python.init import (
-    _select_python_version,
-    _select_env_type,
-    _write_stoke_toml_python,
-    _write_example_python,
-)
-from stoke.languages.java.init import (
-    _select_java_version,
-    _write_stoke_toml_java,
-    _write_example_java,
-)
 from stoke.languages.c.init import (
     _select_c_standard,
-    _prompt_vcpkg_install,
     _write_stoke_toml_c,
     _write_example_c,
 )
@@ -30,55 +14,6 @@ from stoke.languages.cpp.init import (
     _select_cpp_standard,
     _write_stoke_toml_cpp,
     _write_example_cpp,
-)
-from stoke.languages.go.init import (
-    _select_go_version,
-    _select_go_module_name,
-    _pin_go_version,
-    _write_stoke_toml_go,
-    _write_example_go,
-)
-from stoke.languages.rust.versions import detect_all as detect_rust
-from stoke.languages.rust.init import (
-    _select_rust_version,
-    _write_rust_toolchain,
-    _write_stoke_toml_rust,
-    _write_example_rust,
-)
-from stoke.languages.kotlin.init import (
-    _select_kotlin_jdk,
-    _write_stoke_toml_kotlin,
-    _write_example_kotlin,
-)
-from stoke.languages.csharp.init import (
-    _select_csharp_version,
-    _write_global_json,
-    _write_stoke_toml_csharp,
-    _write_example_csharp,
-)
-from stoke.languages.ruby.init import (
-    _select_ruby_version,
-    _write_ruby_version_file,
-    _write_stoke_toml_ruby,
-    _write_example_ruby,
-)
-from stoke.languages.php.init import (
-    _select_php_version,
-    _write_composer_json_pin,
-    _write_stoke_toml_php,
-    _write_example_php,
-)
-from stoke.languages.javascript.init import (
-    _write_stoke_toml_javascript,
-    _write_example_javascript,
-)
-from stoke.languages.typescript.init import (
-    _write_stoke_toml_typescript,
-    _write_example_typescript,
-)
-from stoke.languages._node_version import (
-    _select_node_version,
-    _pin_node_version,
 )
 
 def _select_lock_mode() -> str:
@@ -94,14 +29,12 @@ def _select_lock_mode() -> str:
     )
     return "commit" if selected == 0 else "local"
 
-_IDE_CHOICES = ["vscode", "eclipse", "intellij", "none"]
+_IDE_CHOICES = ["vscode", "none"]
 
 def _select_ide() -> str:
-    """IDE 통합 파일 종류 선택. Python/Java/C/C++ 빌드 시에만 실제로 쓰임."""
+    """IDE 통합 파일 종류 선택."""
     choices = [
-        "VSCode   - .vscode/settings.json (+ compile_commands.json for C/C++)",
-        "Eclipse  - .classpath/.project (Java only)",
-        "IntelliJ/CLion/Vim/clangd - pom.xml (Java) / compile_commands.json (C/C++)",
+        "VSCode   - .vscode/ settings + compile_commands.json",
         "None     - don't generate any IDE integration files",
     ]
     selected = _prompt_choice("IDE integration", choices, default_index=0)
@@ -121,27 +54,8 @@ def _write_ide_setting(stoke_toml_path: Path, ide: str) -> None:
     stoke_toml_path.write_text(text, encoding="utf-8")
 
 def _select_language() -> str:
-    choices = [
-        "Python      (.py)",
-        "Java        (.java)",
-        "C           (.c)",
-        "C++         (.cpp)",
-        "Go          (.go)",
-        "Rust        (.rs)",
-        "Kotlin      (.kt)",
-        "C#          (.cs)",
-        "Ruby        (.rb)",
-        "PHP         (.php)",
-        "JavaScript  (.js)",
-        "TypeScript  (.ts)",
-    ]
-    languages = ["python", "java", "c", "cpp", "go", "rust", "kotlin", "csharp", "ruby", "php", "javascript", "typescript"]
-    selected = _prompt_choice(
-        "Language",
-        choices,
-        default_index=0,
-    )
-    return languages[selected]
+    selected = _prompt_choice("Language", ["C++  (.cpp)", "C    (.c)"], default_index=0)
+    return ["cpp", "c"][selected]
 
 _BANNER = r"""
             __            __
@@ -153,7 +67,7 @@ _BANNER = r"""
 
 def _print_banner() -> None:
     print(f"\033[1;38;5;208m{_BANNER}\033[0m")
-    print(f"\033[2m v{__version__} — Build, run, and scaffold projects in multiple languages")
+    print(f"\033[2m v{__version__} — C/C++ package manager and build tool")
     print(f" https://dvdsvds.github.io/stoke/\033[0m\n")
 
 def _prompt_git_setup(cwd: Path, project_name: str) -> dict:
@@ -300,104 +214,54 @@ def cmd_init() -> None:
     # 1.5. git 저장소 초기화 + GitHub 원격 생성 여부 (실제 실행은 파일 다 쓴 뒤 마지막에)
     git_choice = _prompt_git_setup(cwd, project_name)
 
-    # 2. 언어 선택
+    # 2. 언어 + 표준
     language = _select_language()
+    standard = _select_cpp_standard() if language == "cpp" else _select_c_standard()
 
-    # 3. 언어별 프롬프트
-    if language == "python":
-        installs = detect_all()
-        python_version = _select_python_version(installs)
-        env_type = _select_env_type()
-    elif language == "java":
-        java_version = _select_java_version()
-    elif language == "c":
-        c_standard = _select_c_standard()
-        _prompt_vcpkg_install()
-    elif language == "cpp":
-        cpp_standard = _select_cpp_standard()
-        _prompt_vcpkg_install()
-    elif language == "go":
-        go_version = _select_go_version()
-        go_module_name = _select_go_module_name(project_name)
-    elif language == "rust":
-        rust_installs = detect_rust()
-        rust_version = _select_rust_version(rust_installs)
-    elif language == "kotlin":
-        kotlin_jdk_version = _select_kotlin_jdk()
-    elif language == "csharp":
-        csharp_version = _select_csharp_version()
-    elif language == "ruby":
-        ruby_version = _select_ruby_version()
-    elif language == "php":
-        php_version = _select_php_version()
-    elif language == "javascript":
-        node_version = _select_node_version()
-    elif language == "typescript":
-        node_version = _select_node_version()
-
-    # 4. lock 모드 선택
+    # 3. lock 모드 / IDE 통합
     lock_mode = _select_lock_mode()
-
-    # IDE 통합 파일 선택 -- 현재 Python/Java/C/C++ 빌드에서만 실제로 쓰임
-    ide = _select_ide() if language in ("python", "java", "c", "cpp") else "vscode"
+    ide = _select_ide()
 
     print(f"\nCreate stoke.toml: {stoke_toml_path}")
-
-    # 5. 언어별 stoke.toml 생성 + 예시 파일 생성
-    if language == "python":
-        _write_stoke_toml_python(stoke_toml_path, project_name, python_version, lock_mode, env_type)
-        _write_example_python(cwd)
-    elif language == "java":
-        _, main_class = _write_example_java(cwd, project_name)
-        _write_stoke_toml_java(
-            stoke_toml_path, project_name, java_version, main_class, lock_mode
-        )
-    elif language == "c":
-        _write_stoke_toml_c(stoke_toml_path, project_name, c_standard, lock_mode)
-        _write_example_c(cwd)
-    elif language == "cpp":
-        _write_stoke_toml_cpp(stoke_toml_path, project_name, cpp_standard, lock_mode)
-        _write_example_cpp(cwd)
-    elif language == "go":
-        _write_stoke_toml_go(stoke_toml_path, project_name, lock_mode)
-        _write_example_go(cwd, project_name, go_module_name)
-        _pin_go_version(cwd, go_version)
-    elif language == "rust":
-        _write_stoke_toml_rust(stoke_toml_path, project_name, lock_mode)
-        _write_example_rust(cwd, project_name)
-        _write_rust_toolchain(cwd, rust_version)
-    elif language == "kotlin":
-        _write_stoke_toml_kotlin(stoke_toml_path, project_name, kotlin_jdk_version, lock_mode)
-        _write_example_kotlin(cwd, project_name)
-    elif language == "csharp":
-        _write_stoke_toml_csharp(stoke_toml_path, project_name, lock_mode)
-        _write_example_csharp(cwd, project_name)
-        _write_global_json(cwd, csharp_version)
-    elif language == "ruby":
-        _write_stoke_toml_ruby(stoke_toml_path, project_name, lock_mode)
-        _write_example_ruby(cwd)
-        _write_ruby_version_file(cwd, ruby_version)
-    elif language == "php":
-        _write_stoke_toml_php(stoke_toml_path, project_name, lock_mode)
-        _write_example_php(cwd)
-        _write_composer_json_pin(cwd, project_name, php_version)
-    elif language == "javascript":
-        _write_stoke_toml_javascript(stoke_toml_path, project_name, lock_mode)
-        _write_example_javascript(cwd)
-        _pin_node_version(cwd, node_version)
-    elif language == "typescript":
-        _write_stoke_toml_typescript(stoke_toml_path, project_name, lock_mode)
-        _write_example_typescript(cwd)
-        _pin_node_version(cwd, node_version)
+    _write_project(cwd, project_name, language, standard, lock_mode)
     _write_ide_setting(stoke_toml_path, ide)
     print(f"\nCreated {stoke_toml_path}")
     _apply_git_setup(cwd, git_choice, project_name)
     print("Next: run 'stoke build' to build your project.")
 
-_NONINTERACTIVE_LANGUAGES = [
-    "python", "java", "c", "cpp", "go", "rust", "kotlin",
-    "csharp", "ruby", "php", "javascript", "typescript",
-]
+def _write_project(root: Path, name: str, language: str, standard: str, lock_mode: str) -> None:
+    """stoke.toml + 예시 소스 파일 생성."""
+    if language == "cpp":
+        _write_stoke_toml_cpp(root / "stoke.toml", name, standard, lock_mode)
+        _write_example_cpp(root)
+    else:
+        _write_stoke_toml_c(root / "stoke.toml", name, standard, lock_mode)
+        _write_example_c(root)
+
+_STANDARDS = {
+    "c": ["c89", "c99", "c11", "c17"],
+    "cpp": ["c++11", "c++14", "c++17", "c++20", "c++23"],
+}
+_DEFAULT_STANDARD = {"c": "c17", "cpp": "c++20"}
+
+def _resolve_standard(language: str | None, standard: str | None) -> tuple[str, str]:
+    """(언어, 표준) 결정. "20" / "c++20" / "cpp20" / "c17" 형태를 받음."""
+    if standard is None:
+        language = language or "cpp"
+        return language, _DEFAULT_STANDARD[language]
+
+    text = standard.lower().replace("cpp", "c++")
+    if text.isdigit():
+        language = language or "cpp"
+        text = ("c++" if language == "cpp" else "c") + text
+    else:
+        language = language or ("cpp" if text.startswith("c++") else "c")
+
+    if text not in _STANDARDS[language]:
+        print(f"Error: '{standard}' is not a {language} standard", file=sys.stderr)
+        print(f"Supported: {', '.join(_STANDARDS[language])}", file=sys.stderr)
+        sys.exit(1)
+    return language, text
 
 def cmd_init_workspace(project_name: str | None = None, yes: bool = False) -> None:
     """워크스페이스 루트 stoke.toml 생성 -- 언어/타겟 없이 [workspace] members만 가짐 (모노레포 루트용, 'stoke new'로 멤버 추가)."""
@@ -428,144 +292,44 @@ members = []
 '''
     stoke_toml_path.write_text(content, encoding="utf-8")
     print(f"Created workspace root {stoke_toml_path}")
-    print(f"Next: run 'stoke new <name> -l <language>' to add a service.")
+    print(f"Next: run 'stoke new <name>' to add a project.")
 
 def cmd_init_noninteractive(
-    language: str,
+    language: str | None = None,
     project_name: str | None = None,
-    version: str | None = None,
-    env_type: str | None = None,
+    standard: str | None = None,
     lock_mode: str = "commit",
-    vcpkg: bool = False,
     yes: bool = False,
+    create_dir: bool = False,
 ) -> None:
-    """비대화형 프로젝트 초기화 (CI/온보딩 스크립트용, --version 의미는 언어마다 다름)."""
-    if language not in _NONINTERACTIVE_LANGUAGES:
-        print(f"Error: unsupported language '{language}'", file=sys.stderr)
-        print(f"Supported: {', '.join(_NONINTERACTIVE_LANGUAGES)}", file=sys.stderr)
-        sys.exit(1)
-
-    if lock_mode not in ("commit", "local"):
-        print(f"Error: invalid --lock-mode '{lock_mode}' (must be 'commit' or 'local')", file=sys.stderr)
-        sys.exit(1)
+    """비대화형 프로젝트 초기화 (create_dir=True면 ./<project_name>/ 을 만들고 그 안에 생성)."""
+    language, standard = _resolve_standard(language, standard)
 
     cwd = Path.cwd()
-    stoke_toml_path = cwd / "stoke.toml"
+    if project_name is not None:
+        sanitized = _sanitize_project_name(project_name, "myapp")
+        if sanitized != project_name:
+            print(
+                f"Error: project name '{project_name}' contains invalid characters "
+                f"(letters/digits/-/_ only, must start with a letter). Try: {sanitized}",
+                file=sys.stderr,
+            )
+            sys.exit(1)
+    else:
+        project_name = _sanitize_project_name(cwd.name, "myapp")
+
+    root = cwd / project_name if create_dir else cwd
+    stoke_toml_path = root / "stoke.toml"
 
     if stoke_toml_path.exists() and not yes:
         print(f"Error: stoke.toml already exists at {stoke_toml_path}", file=sys.stderr)
         print("  Pass --yes to overwrite.", file=sys.stderr)
         sys.exit(1)
 
-    project_name = project_name or cwd.name
-    sanitized = _sanitize_project_name(project_name, "myapp")
-    if sanitized != project_name:
-        print(
-            f"Error: project name '{project_name}' contains invalid characters "
-            f"(letters/digits/-/_ only, must start with a letter). Try: --name={sanitized}",
-            file=sys.stderr,
-        )
-        sys.exit(1)
-
-    print(f"Initializing '{language}' project '{project_name}' (non-interactive)...")
-
-    if language == "python":
-        env_type = env_type or "venv"
-        if env_type not in ("venv", "conda"):
-            print(f"Error: invalid --env-type '{env_type}' (must be 'venv' or 'conda')", file=sys.stderr)
-            sys.exit(1)
-        python_version = version or _default_python_version()
-        _write_stoke_toml_python(stoke_toml_path, project_name, python_version, lock_mode, env_type)
-        _write_example_python(cwd)
-    elif language == "java":
-        java_version = version or _default_java_version()
-        _, main_class = _write_example_java(cwd, project_name)
-        _write_stoke_toml_java(stoke_toml_path, project_name, java_version, main_class, lock_mode)
-    elif language == "c":
-        c_standard = version or "c17"
-        _write_stoke_toml_c(stoke_toml_path, project_name, c_standard, lock_mode)
-        _write_example_c(cwd)
-        if vcpkg:
-            _install_vcpkg_noninteractive()
-    elif language == "cpp":
-        cpp_standard = version or "c++17"
-        _write_stoke_toml_cpp(stoke_toml_path, project_name, cpp_standard, lock_mode)
-        _write_example_cpp(cwd)
-        if vcpkg:
-            _install_vcpkg_noninteractive()
-    elif language == "go":
-        _write_stoke_toml_go(stoke_toml_path, project_name, lock_mode)
-        _write_example_go(cwd, project_name)
-        if version:
-            _pin_go_version(cwd, version)
-    elif language == "rust":
-        _write_stoke_toml_rust(stoke_toml_path, project_name, lock_mode)
-        _write_example_rust(cwd, project_name)
-        if version:
-            _write_rust_toolchain(cwd, version)
-    elif language == "kotlin":
-        kotlin_jdk_version = version or _default_java_version()
-        _write_stoke_toml_kotlin(stoke_toml_path, project_name, kotlin_jdk_version, lock_mode)
-        _write_example_kotlin(cwd, project_name)
-    elif language == "csharp":
-        _write_stoke_toml_csharp(stoke_toml_path, project_name, lock_mode)
-        _write_example_csharp(cwd, project_name)
-        if version:
-            _write_global_json(cwd, version)
-    elif language == "ruby":
-        _write_stoke_toml_ruby(stoke_toml_path, project_name, lock_mode)
-        _write_example_ruby(cwd)
-        if version:
-            _write_ruby_version_file(cwd, version)
-    elif language == "php":
-        _write_stoke_toml_php(stoke_toml_path, project_name, lock_mode)
-        _write_example_php(cwd)
-        if version:
-            _write_composer_json_pin(cwd, project_name, version)
-    elif language == "javascript":
-        _write_stoke_toml_javascript(stoke_toml_path, project_name, lock_mode)
-        _write_example_javascript(cwd)
-        if version:
-            _pin_node_version(cwd, version)
-    elif language == "typescript":
-        _write_stoke_toml_typescript(stoke_toml_path, project_name, lock_mode)
-        _write_example_typescript(cwd)
-        if version:
-            _pin_node_version(cwd, version)
+    root.mkdir(parents=True, exist_ok=True)
+    print(f"Initializing {standard} project '{project_name}'...")
+    _write_project(root, project_name, language, standard, lock_mode)
 
     print(f"Created {stoke_toml_path}")
-    print("Next: run 'stoke build' to build your project.")
-
-def _default_python_version() -> str:
-    """감지된 파이썬 중 기본값의 'major.minor'. 감지 안 되면 하드코딩된 기본값."""
-    installs = detect_all()
-    if not installs:
-        return "3.12"
-    for install in installs:
-        if install.is_default:
-            parts = install.version.split(".")
-            return ".".join(parts[:2])
-    parts = installs[0].version.split(".")
-    return ".".join(parts[:2])
-
-def _default_java_version() -> str:
-    """감지된 JDK 중 기본값의 메이저 버전. 감지 안 되면 하드코딩된 기본값."""
-    from stoke.languages.java.versions import detect_all as detect_java
-    installs = detect_java()
-    if not installs:
-        return "21"
-    for install in installs:
-        if install.is_default:
-            return str(install.major_version)
-    return str(installs[0].major_version)
-
-def _install_vcpkg_noninteractive() -> None:
-    """--vcpkg 플래그로 요청됐을 때 프롬프트 없이 설치 시도."""
-    from stoke.vcpkg import is_vcpkg_installed, install_vcpkg
-
-    if is_vcpkg_installed():
-        return
-    try:
-        install_vcpkg()
-    except RuntimeError as e:
-        print(f"Warning: vcpkg installation failed: {e}", file=sys.stderr)
+    cd_hint = f"cd {project_name} && " if create_dir else ""
+    print(f"Next: run '{cd_hint}stoke build' to build your project.")
