@@ -13,6 +13,8 @@ _SHOWN_TAGS = 20
 _MAX_DEPENDENCIES = 20
 # find_package가 실패할 때 CMake가 출력하는 문장에서 이름을 뽑음
 _MISSING_RE = re.compile(r'package configuration file provided by "([^"]+)"')
+# 라이브러리가 여러 개라 링크할 것을 못 고를 때 cmake/packages.cmake가 내는 문장
+_AMBIGUOUS_RE = re.compile(r"can't tell which target of (\S+) to link\..*?Libraries found: (\S+)")
 
 
 def _choose_tag(repo: str) -> str:
@@ -42,12 +44,34 @@ def _repo_for(name: str) -> str:
     return repo
 
 
+def _choose_target(root, repo: str, libraries: list[str]) -> None:
+    """링크할 타겟을 골라 그 줄의 TARGETS에 적음."""
+    hint = (f"{repo} has several libraries: {', '.join(libraries)}\n"
+            f"  Choose one: stoke add {repo} --target <name>")
+    if not sys.stdin.isatty():
+        fail(hint)
+    # 전부를 묶은 타겟(<이름>_all)이 있으면 기본값
+    default = next((i for i, name in enumerate(libraries) if name.lower().endswith("all")), 0)
+    try:
+        chosen = libraries[_prompt_choice(f"{repo}: library to link", libraries, default_index=default)]
+    except EOFError:
+        fail(hint)
+    spec = project.packages(root)[repo]
+    spec.targets = [chosen]
+    project.set_package(root, spec)
+    print(f"Linking {chosen}")
+
+
 def _missing_package(root) -> str | None:
     """configure를 해 보고, 찾지 못한 라이브러리 이름을 반환."""
     proc, _, _ = cmake.configure(root)
     if proc.returncode == 0:
         return None
     output = " ".join((proc.stderr + proc.stdout).split())
+    match = _AMBIGUOUS_RE.search(output)
+    if match and match.group(1) in project.packages(root):
+        _choose_target(root, match.group(1), match.group(2).split(";"))
+        return _missing_package(root)
     match = _MISSING_RE.search(output)
     if match:
         return match.group(1)
