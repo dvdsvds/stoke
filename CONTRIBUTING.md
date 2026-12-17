@@ -34,4 +34,3 @@ stoke is a C/C++ package manager and build tool. Support for other languages is 
 
 ## Documentation
 
-Non-obvious design decisions and bug investigations get written up under [`docs/report/`](./docs/report/), one file per change (`YYYY-MM-DD HH-MM [tag] title.md`). Not required for every PR, but if you're fixing something subtle, a short writeup there helps future contributors understand why.

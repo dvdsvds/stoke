@@ -20,7 +20,7 @@ stoke ...
 **What you expected:**
 
 
-**stoke.toml** (redact anything sensitive):
-```toml
+**CMakeLists.txt** (redact anything sensitive):
+```cmake
 
 ```
