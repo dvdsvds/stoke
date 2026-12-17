@@ -117,7 +117,7 @@ def _build_parser():
     self_update_parser.add_argument("--check", action="store_true", help=_("self-update.check"))
     self_update_parser.add_argument("--yes", action="store_true", help=_("self-update.yes"))
 
-    # stoke cmake-deps <source> <out> -- hidden, called by cmake/stoke.cmake during configure.
+    # stoke cmake-deps <source> <out> -- hidden, called by .stoke/stoke.cmake during configure.
     deps_parser = subparsers.add_parser("cmake-deps")
     deps_parser.add_argument("source_dir")
     deps_parser.add_argument("output")

@@ -25,7 +25,7 @@ def build_dir(root: Path, profile: str) -> Path:
 
 
 def _stoke_command() -> str:
-    """cmake/stoke.cmake가 다시 부를 stoke (CMake 리스트 형식)."""
+    """.stoke/stoke.cmake가 다시 부를 stoke (CMake 리스트 형식)."""
     if getattr(sys, "frozen", False):
         return Path(sys.executable).as_posix()
     return f"{Path(sys.executable).as_posix()};-m;stoke"
@@ -106,6 +106,7 @@ def configure(root: Path, profile: str = "debug", force: bool = False) -> tuple[
     if force and directory.exists():
         shutil.rmtree(directory)
     directory.mkdir(parents=True, exist_ok=True)
+    project.write_helper(root)   # 새로 clone했거나 stoke를 업데이트한 경우
     _drop_unfinished_cache(directory)
     toolchain_args, bin_dir = _toolchain(root, directory)
     env = (compiler_runtime_env(bin_dir) if bin_dir else run_env(directory)) or dict(os.environ)

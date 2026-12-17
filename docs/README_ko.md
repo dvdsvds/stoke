@@ -73,7 +73,6 @@ pip install -e .
 ```
 myapp/
   CMakeLists.txt
-  cmake/stoke.cmake    # stoke_add_package() 정의. git에 커밋
   include/myapp/
   src/
   tests/

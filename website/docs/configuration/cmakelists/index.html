@@ -72,7 +72,7 @@
     <article>
 <h1 id="cmakelists-txt">CMakeLists.txt</h1>
 <p>The project is an ordinary CMake project. The main part of the generated file:</p>
-<div class="highlight"><pre><span></span><code>include(cmake/stoke.cmake)
+<div class="highlight"><pre><span></span><code>include(.stoke/stoke.cmake)
 stoke_add_package(fmtlib/fmt 12.2.1)
 
 file(GLOB_RECURSE sources CONFIGURE_DEPENDS src/*.cpp)
@@ -96,7 +96,7 @@ target_link_libraries(myapp PRIVATE myapp_core)
 </table>
 <p>Keep these lines before the targets that use them, and write them without variables.</p>
 <h2 id="building-without-the-stoke-commands">Building without the stoke commands</h2>
-<p><code>cmake/stoke.cmake</code> runs <code>stoke</code> during configure, so stoke has to be on <code>PATH</code>.</p>
+<p>stoke writes <code>.stoke/stoke.cmake</code> when it builds; it is not committed. After a fresh clone, run <code>stoke build</code> once before using <code>cmake</code> or an IDE.</p>
     </article>
   </main>
   <div class="doc-toc-col"><nav class="page-toc"><div class="page-toc-title">On this page</div><ul>

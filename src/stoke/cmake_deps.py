@@ -1,4 +1,4 @@
-"""stoke cmake-deps: CMake configure 중에 cmake/stoke.cmake가 호출. 라이브러리를 받아 add_subdirectory 스크립트를 씀."""
+"""stoke cmake-deps: CMake configure 중에 .stoke/stoke.cmake가 호출. 라이브러리를 받아 add_subdirectory 스크립트를 씀."""
 from pathlib import Path
 
 from stoke import packages, project, registry

@@ -67,7 +67,7 @@ stoke init mylib c17          # C17
 | `-l c`, `-l cpp` | 언어 지정. 기본값은 C++이며, `c17` 형식의 표준은 C |
 | `--yes` | 기존 `CMakeLists.txt`를 확인 없이 덮어쓰기 |
 
-`CMakeLists.txt`, `cmake/stoke.cmake`, `include/`, `src/`, `tests/`, `.gitignore`를 생성합니다. `src/`에 파일이 있으면 예시 소스는 생성하지 않습니다.
+`CMakeLists.txt`, `include/`, `src/`, `tests/`, `.gitignore`를 생성합니다. `src/`에 파일이 있으면 예시 소스는 생성하지 않습니다.
 
 ## 빌드와 실행
 
@@ -160,7 +160,7 @@ stoke test greet              # 이름이 일치하는 테스트
 생성된 파일의 주요 부분입니다.
 
 ```cmake
-include(cmake/stoke.cmake)
+include(.stoke/stoke.cmake)
 stoke_add_package(spdlog 1.17.0)
 
 file(GLOB_RECURSE sources CONFIGURE_DEPENDS src/*.cpp)
@@ -172,7 +172,7 @@ add_executable(myapp src/main.cpp)
 target_link_libraries(myapp PRIVATE myapp_core)
 ```
 
-`stoke_add_package()` 줄은 타겟 선언보다 앞에 있어야 합니다. 패키지 이름과 버전은 변수 없이 직접 작성합니다.
+`stoke_add_package()` 줄은 타겟 선언보다 앞에 있어야 합니다. 패키지 이름과 버전은 변수 없이 직접 작성합니다. `.stoke/stoke.cmake`는 stoke가 빌드할 때 만들며 git에 올리지 않습니다. 새로 clone한 프로젝트는 `stoke build`를 한 번 실행해야 `cmake` 명령과 IDE에서 configure할 수 있습니다.
 
 ## 컴파일러
 

@@ -12,7 +12,7 @@ set(CMAKE_@LANGUAGE@_STANDARD_REQUIRED ON)
 set(CMAKE_@LANGUAGE@_EXTENSIONS OFF)
 
 # 'stoke add' lists libraries below. They are linked to every target declared after them.
-include(cmake/stoke.cmake)
+include(.stoke/stoke.cmake)
 
 # Everything in src/ except main goes into a library that the tests can link.
 file(GLOB_RECURSE sources CONFIGURE_DEPENDS src/*.@EXT@)

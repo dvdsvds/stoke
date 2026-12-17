@@ -72,7 +72,7 @@
     <article>
 <h1 id="cmakelists-txt">CMakeLists.txt</h1>
 <p>프로젝트는 일반 CMake 프로젝트입니다. 생성된 파일의 주요 부분입니다.</p>
-<div class="highlight"><pre><span></span><code>include(cmake/stoke.cmake)
+<div class="highlight"><pre><span></span><code>include(.stoke/stoke.cmake)
 stoke_add_package(fmtlib/fmt 12.2.1)
 
 file(GLOB_RECURSE sources CONFIGURE_DEPENDS src/*.cpp)
@@ -96,7 +96,7 @@ target_link_libraries(myapp PRIVATE myapp_core)
 </table>
 <p>이 줄은 라이브러리를 사용하는 타겟보다 앞에 두고, 변수 없이 직접 작성합니다.</p>
 <h2 id="without-stoke">stoke 명령어 없이 빌드</h2>
-<p><code>cmake/stoke.cmake</code>는 configure 중에 <code>stoke</code>를 실행하므로 stoke가 <code>PATH</code>에 있어야 합니다.</p>
+<p><code>.stoke/stoke.cmake</code>는 stoke가 빌드할 때 만들며 git에 올리지 않습니다. 새로 clone한 프로젝트는 <code>stoke build</code>를 한 번 실행해야 <code>cmake</code> 명령과 IDE에서 configure할 수 있습니다.</p>
     </article>
   </main>
   <div class="doc-toc-col"><nav class="page-toc"><div class="page-toc-title">이 페이지</div><ul>

@@ -67,7 +67,6 @@ pip install -e .
 ```
 myapp/
   CMakeLists.txt
-  cmake/stoke.cmake    # provides stoke_add_package(); commit it
   include/myapp/
   src/
   tests/

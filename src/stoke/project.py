@@ -4,7 +4,7 @@ from pathlib import Path
 
 from stoke.packages import Spec
 
-HELPER_PATH = "cmake/stoke.cmake"
+HELPER_PATH = ".stoke/stoke.cmake"   # git에 올리지 않고 stoke가 만듦
 HELPER_INCLUDE = f"include({HELPER_PATH})"
 
 HELPER = """\
