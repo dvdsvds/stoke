@@ -1,0 +1,14 @@
+# 'stoke add <이름>'과 의존성 자동 추가에 쓰는 목록.
+# 이름은 find_package()에 쓰는 이름, 값은 GitHub 저장소.
+# 추가할 때 기본값이 필요하면 { repo = "...", targets = [...], options = [...] }
+# (같은 폴더의 fmt.toml, spdlog.toml은 4.1.0 이하가 읽으므로 남겨 둠)
+fmt = "fmtlib/fmt"
+spdlog = "gabime/spdlog"
+nlohmann_json = "nlohmann/json"
+Catch2 = "catchorg/Catch2"
+CLI11 = "CLIUtils/CLI11"
+doctest = "doctest/doctest"
+glm = "g-truc/glm"
+yaml-cpp = "jbeder/yaml-cpp"
+GTest = { repo = "google/googletest", targets = ["gtest", "gtest_main"] }
+benchmark = { repo = "google/benchmark", options = ["BENCHMARK_ENABLE_TESTING=OFF"] }

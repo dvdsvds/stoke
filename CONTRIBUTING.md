@@ -5,7 +5,7 @@
 Open an issue with:
 - Your OS/architecture and `stoke --version`
 - The exact command you ran and its full output
-- Your `stoke.toml` (redact anything sensitive)
+- Your `CMakeLists.txt` (redact anything sensitive)
 
 ## Feature requests
 
@@ -29,7 +29,7 @@ stoke is a C/C++ package manager and build tool. Support for other languages is 
 ## Pull requests
 
 - Keep PRs focused — one feature/fix per PR is easier to review than a bundle.
-- If you're fixing a bug, a minimal repro (a `stoke.toml` + steps) in the PR description helps a lot.
+- If you're fixing a bug, a minimal repro (a `CMakeLists.txt` + steps) in the PR description helps a lot.
 - Run the relevant `stoke` commands against a real scaffolded project before opening the PR — this repo doesn't have an automated test suite yet, so manual verification is the bar.
 
 ## Documentation

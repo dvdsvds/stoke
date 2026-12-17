@@ -1,9 +1,9 @@
 """c/cpp list 명령어."""
-from stoke.config import find_config_file
+from stoke.project import find_root
 
 def _current_project_root():
     try:
-        return find_config_file().parent
+        return find_root()
     except FileNotFoundError:
         return None
 

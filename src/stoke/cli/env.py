@@ -15,7 +15,7 @@ import re
 import sys
 from pathlib import Path
 
-from stoke.config import find_config_file
+from stoke.project import find_root
 from stoke.tool_install import find_local_gcc_bin
 
 def collect(project_root: Path) -> list[str]:
@@ -75,9 +75,9 @@ def cmd_env(shell: str | None, off: bool) -> None:
         sys.exit(1)
 
     try:
-        project_root = find_config_file().parent
+        project_root = find_root()
     except FileNotFoundError:
-        print("Error: stoke.toml not found in this directory or any parent.", file=sys.stderr)
+        print("Error: no CMake project in this directory or any parent.", file=sys.stderr)
         print("Run 'stoke env' from inside a project created with 'stoke init'.", file=sys.stderr)
         sys.exit(1)
 

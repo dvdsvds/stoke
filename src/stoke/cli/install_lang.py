@@ -8,7 +8,7 @@ import shutil
 from pathlib import Path
 from stoke.install_versions import fetch_versions, find_version, get_platform_key
 from stoke.http_utils import basic_auth_headers
-from stoke.config import find_config_file
+from stoke.project import find_root
 
 # c/cpp 둘 다 같은 gcc 툴체인(MinGW-w64)을 받음
 SUPPORTED_LANGUAGES = ("c", "cpp")
@@ -18,11 +18,11 @@ def _toolchains_dir(project_root: Path) -> Path:
     return project_root / ".stoke" / "toolchains"
 
 def _find_project_root() -> Path:
-    """stoke.toml 위치를 현재 디렉토리부터 상위로 탐색해서 프로젝트 루트 반환."""
+    """CMake 프로젝트를 현재 디렉토리부터 상위로 탐색해서 프로젝트 루트 반환."""
     try:
-        return find_config_file().parent
+        return find_root()
     except FileNotFoundError:
-        print("Error: stoke.toml not found in this directory or any parent.", file=sys.stderr)
+        print("Error: no CMake project in this directory or any parent.", file=sys.stderr)
         print("stoke install downloads languages into the current project's .stoke/ folder —", file=sys.stderr)
         print("run it from inside a project created with 'stoke init'.", file=sys.stderr)
         sys.exit(1)
@@ -169,7 +169,7 @@ def _extract_7z(archive_path: Path, dest: Path) -> None:
 
 def _print_local_hint(dest: Path) -> None:
     print(f"No PATH changes needed - stoke build/run picks this up automatically")
-    print(f"when stoke.toml requests this version.")
+    print(f"in a new build directory (run 'stoke build --force').")
 
 def _install_linux(installer_path: Path, language: str, version: str, project_root: Path):
     """.tar.* 를 .stoke/toolchains/ 안에 풀기. PATH는 안 건드림."""

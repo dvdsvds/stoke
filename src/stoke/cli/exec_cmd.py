@@ -2,27 +2,22 @@
 import subprocess
 import sys
 
-from stoke.cli.utils import load_config_or_exit, resolve_target_or_exit
-from stoke.tool_install import toolchain_env as _toolchain_env
+from stoke.cli.utils import fail, find_root_or_exit
+from stoke.tool_install import toolchain_env
 
-def cmd_exec(command: list[str], target_name: str | None) -> None:
-    """stoke exec [--target=X] -- <command...>"""
-    command = [arg for arg in command if arg != "--"]
+
+def cmd_exec(command: list[str]) -> None:
+    """stoke exec -- <command...>"""
+    if command[:1] == ["--"]:
+        command = command[1:]
     if not command:
-        print("Error: 'stoke exec' needs a command to run, e.g. 'stoke exec -- gcc --version'", file=sys.stderr)
-        sys.exit(1)
+        fail("'stoke exec' needs a command to run, e.g. 'stoke exec -- gcc --version'")
 
-    config = load_config_or_exit()
-    target_name = resolve_target_or_exit(config, target_name, verb="running in")
-    project_root = config.config_path.parent
-
-    env = _toolchain_env(project_root)
-
+    project_root = find_root_or_exit()
     try:
-        result = subprocess.run(command, cwd=str(project_root), env=env)
+        result = subprocess.run(command, cwd=str(project_root), env=toolchain_env(project_root))
     except FileNotFoundError:
-        print(f"Error: '{command[0]}' not found (checked project-local gcc toolchain and PATH).", file=sys.stderr)
-        sys.exit(1)
+        fail(f"'{command[0]}' not found (checked project-local gcc toolchain and PATH).")
     except KeyboardInterrupt:
         sys.exit(130)
 

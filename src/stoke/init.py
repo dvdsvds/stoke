@@ -1,57 +1,11 @@
-import re
 import sys
 from pathlib import Path
 
 from stoke import __version__
 from stoke import git_setup
+from stoke import project
 from stoke.prompts import _prompt, _prompt_choice, _prompt_yes_no, _sanitize_project_name
-from stoke.languages.c.init import (
-    _select_c_standard,
-    _write_stoke_toml_c,
-    _write_example_c,
-)
-from stoke.languages.cpp.init import (
-    _select_cpp_standard,
-    _write_stoke_toml_cpp,
-    _write_example_cpp,
-)
-
-def _select_lock_mode() -> str:
-    """lock 파일 위치 선택."""
-    choices = [
-        "commit  - Lock file at project root (stoke.lock), commit to git for team reproducibility",
-        "local   - Lock file inside .stoke/ (gitignored), each developer has their own",
-    ]
-    selected = _prompt_choice(
-        "Lock file mode",
-        choices,
-        default_index=0,
-    )
-    return "commit" if selected == 0 else "local"
-
-_IDE_CHOICES = ["vscode", "none"]
-
-def _select_ide() -> str:
-    """IDE 통합 파일 종류 선택."""
-    choices = [
-        "VSCode   - .vscode/ settings + compile_commands.json",
-        "None     - don't generate any IDE integration files",
-    ]
-    selected = _prompt_choice("IDE integration", choices, default_index=0)
-    return _IDE_CHOICES[selected]
-
-def _write_ide_setting(stoke_toml_path: Path, ide: str) -> None:
-    """stoke.toml의 lock_mode 줄 뒤에 ide 설정을 끼워넣음 ("vscode"는 기본값이라 안 씀)."""
-    if ide == "vscode":
-        return
-    text = stoke_toml_path.read_text(encoding="utf-8")
-    text = re.sub(
-        r'(?m)^(lock_mode = ".+")$',
-        rf'\1\nide = "{ide}"',
-        text,
-        count=1,
-    )
-    stoke_toml_path.write_text(text, encoding="utf-8")
+from stoke.templates import write_project
 
 def _select_language() -> str:
     selected = _prompt_choice("Language", ["C++  (.cpp)", "C    (.c)"], default_index=0)
@@ -190,15 +144,25 @@ def _apply_git_setup(cwd: Path, choice: dict, project_name: str) -> None:
         if url:
             print(f"Created GitHub repo and added as 'origin': {url}")
 
+# CMake가 예약한 타겟 이름이라 프로젝트 이름으로 쓰면 configure가 실패함
+_RESERVED_NAMES = {"all", "clean", "help", "install", "test", "package", "package_source"}
+
+
+def _select_standard(language: str) -> str:
+    standards = list(reversed(_STANDARDS[language]))
+    default = standards.index(_DEFAULT_STANDARD[language])
+    label = "C++ standard" if language == "cpp" else "C standard"
+    return standards[_prompt_choice(label, standards, default_index=default)]
+
+
 def cmd_init() -> None:
     """대화형 프로젝트 초기화."""
     cwd = Path.cwd()
-    stoke_toml_path = cwd / "stoke.toml"
+    cmakelists = cwd / "CMakeLists.txt"
 
-    # 이미 있으면 덮어쓸지 확인
-    if stoke_toml_path.exists():
-        print(f"stoke.toml already exists at {stoke_toml_path}")
-        if not _prompt_yes_no("Overwrite (start over with a new stoke.toml)?", default=False):
+    if cmakelists.exists():
+        print(f"CMakeLists.txt already exists at {cmakelists}")
+        if not _prompt_yes_no("Overwrite it?", default=False):
             print("Aborted.")
             return
 
@@ -207,42 +171,31 @@ def cmd_init() -> None:
     # 1. 프로젝트 이름
     default_name = _sanitize_project_name(cwd.name, "myapp")
     raw_name = _prompt("Project name", default=default_name)
-    project_name = _sanitize_project_name(raw_name, "myapp")
-    if project_name != raw_name:
-        print(f"Note: project name sanitized to '{project_name}' (letters/digits/-/_ only, must start with a letter)")
+    name = _sanitize_project_name(raw_name, "myapp")
+    if name.lower() in _RESERVED_NAMES:
+        name = f"{name}-app"
+    if name != raw_name:
+        print(f"Note: project name changed to '{name}' (letters/digits/-/_ only, not a CMake reserved word)")
 
     # 1.5. git 저장소 초기화 + GitHub 원격 생성 여부 (실제 실행은 파일 다 쓴 뒤 마지막에)
-    git_choice = _prompt_git_setup(cwd, project_name)
+    git_choice = _prompt_git_setup(cwd, name)
 
     # 2. 언어 + 표준
     language = _select_language()
-    standard = _select_cpp_standard() if language == "cpp" else _select_c_standard()
+    standard = _select_standard(language)
 
-    # 3. lock 모드 / IDE 통합
-    lock_mode = _select_lock_mode()
-    ide = _select_ide()
-
-    print(f"\nCreate stoke.toml: {stoke_toml_path}")
-    _write_project(cwd, project_name, language, standard, lock_mode)
-    _write_ide_setting(stoke_toml_path, ide)
-    print(f"\nCreated {stoke_toml_path}")
-    _apply_git_setup(cwd, git_choice, project_name)
+    write_project(cwd, name, language, standard)
+    print(f"\nCreated {cmakelists}")
+    _apply_git_setup(cwd, git_choice, name)
     print("Next: run 'stoke build' to build your project.")
 
-def _write_project(root: Path, name: str, language: str, standard: str, lock_mode: str) -> None:
-    """stoke.toml + 예시 소스 파일 생성."""
-    if language == "cpp":
-        _write_stoke_toml_cpp(root / "stoke.toml", name, standard, lock_mode)
-        _write_example_cpp(root)
-    else:
-        _write_stoke_toml_c(root / "stoke.toml", name, standard, lock_mode)
-        _write_example_c(root)
 
 _STANDARDS = {
     "c": ["c89", "c99", "c11", "c17"],
     "cpp": ["c++11", "c++14", "c++17", "c++20", "c++23"],
 }
 _DEFAULT_STANDARD = {"c": "c17", "cpp": "c++20"}
+
 
 def _resolve_standard(language: str | None, standard: str | None) -> tuple[str, str]:
     """(언어, 표준) 결정. "20" / "c++20" / "cpp20" / "c17" 형태를 받음."""
@@ -263,73 +216,68 @@ def _resolve_standard(language: str | None, standard: str | None) -> tuple[str, 
         sys.exit(1)
     return language, text
 
-def cmd_init_workspace(project_name: str | None = None, yes: bool = False) -> None:
-    """워크스페이스 루트 stoke.toml 생성 -- 언어/타겟 없이 [workspace] members만 가짐 (모노레포 루트용, 'stoke new'로 멤버 추가)."""
-    cwd = Path.cwd()
-    stoke_toml_path = cwd / "stoke.toml"
-
-    if stoke_toml_path.exists() and not yes:
-        print(f"Error: stoke.toml already exists at {stoke_toml_path}", file=sys.stderr)
-        print("  Pass --yes to overwrite.", file=sys.stderr)
-        sys.exit(1)
-
-    project_name = project_name or cwd.name
-    sanitized = _sanitize_project_name(project_name, "myworkspace")
-    if sanitized != project_name:
+def _checked_name(project_name: str | None, fallback: str) -> str:
+    """인자로 받은 이름은 검증만 하고, 폴더 이름에서 온 것은 고쳐서 씀."""
+    if project_name is None:
+        name = _sanitize_project_name(Path.cwd().name, fallback)
+        return f"{name}-app" if name.lower() in _RESERVED_NAMES else name
+    sanitized = _sanitize_project_name(project_name, fallback)
+    if sanitized != project_name or project_name.lower() in _RESERVED_NAMES:
+        if sanitized.lower() in _RESERVED_NAMES:
+            sanitized = f"{sanitized}-app"
         print(
-            f"Error: project name '{project_name}' contains invalid characters "
-            f"(letters/digits/-/_ only, must start with a letter). Try: --name={sanitized}",
+            f"Error: invalid project name '{project_name}' (letters/digits/-/_ only, must start "
+            f"with a letter, not a CMake reserved word). Try: {sanitized}",
             file=sys.stderr,
         )
         sys.exit(1)
+    return project_name
 
-    content = f'''[project]
-name = "{project_name}"
-version = "0.1.0"
 
-[workspace]
-members = []
-'''
-    stoke_toml_path.write_text(content, encoding="utf-8")
-    print(f"Created workspace root {stoke_toml_path}")
-    print(f"Next: run 'stoke new <name>' to add a project.")
+def _refuse_existing(cmakelists: Path, yes: bool) -> None:
+    if cmakelists.exists() and not yes:
+        print(f"Error: CMakeLists.txt already exists at {cmakelists}", file=sys.stderr)
+        print("  Pass --yes to overwrite.", file=sys.stderr)
+        sys.exit(1)
+
+
+def cmd_init_workspace(project_name: str | None = None, yes: bool = False) -> None:
+    """워크스페이스 루트 CMakeLists.txt 생성 -- 'stoke new'가 add_subdirectory를 추가함."""
+    cwd = Path.cwd()
+    name = _checked_name(project_name, "myworkspace")
+    cmakelists = cwd / "CMakeLists.txt"
+    _refuse_existing(cmakelists, yes)
+
+    cmakelists.write_text(
+        "cmake_minimum_required(VERSION 3.20)\n"
+        f"project({name} VERSION 0.1.0 LANGUAGES NONE)\n\n"
+        "enable_testing()\n\n",
+        encoding="utf-8",
+    )
+    project.ensure_gitignore(cwd)
+    print(f"Created workspace root {cmakelists}")
+    print("Next: run 'stoke new <name>' to add a project.")
+
 
 def cmd_init_noninteractive(
     language: str | None = None,
     project_name: str | None = None,
     standard: str | None = None,
-    lock_mode: str = "commit",
     yes: bool = False,
     create_dir: bool = False,
 ) -> None:
     """비대화형 프로젝트 초기화 (create_dir=True면 ./<project_name>/ 을 만들고 그 안에 생성)."""
     language, standard = _resolve_standard(language, standard)
+    name = _checked_name(project_name, "myapp")
 
-    cwd = Path.cwd()
-    if project_name is not None:
-        sanitized = _sanitize_project_name(project_name, "myapp")
-        if sanitized != project_name:
-            print(
-                f"Error: project name '{project_name}' contains invalid characters "
-                f"(letters/digits/-/_ only, must start with a letter). Try: {sanitized}",
-                file=sys.stderr,
-            )
-            sys.exit(1)
-    else:
-        project_name = _sanitize_project_name(cwd.name, "myapp")
-
-    root = cwd / project_name if create_dir else cwd
-    stoke_toml_path = root / "stoke.toml"
-
-    if stoke_toml_path.exists() and not yes:
-        print(f"Error: stoke.toml already exists at {stoke_toml_path}", file=sys.stderr)
-        print("  Pass --yes to overwrite.", file=sys.stderr)
-        sys.exit(1)
+    root = Path.cwd() / name if create_dir else Path.cwd()
+    cmakelists = root / "CMakeLists.txt"
+    _refuse_existing(cmakelists, yes)
 
     root.mkdir(parents=True, exist_ok=True)
-    print(f"Initializing {standard} project '{project_name}'...")
-    _write_project(root, project_name, language, standard, lock_mode)
+    print(f"Initializing {standard} project '{name}'...")
+    write_project(root, name, language, standard)
 
-    print(f"Created {stoke_toml_path}")
-    cd_hint = f"cd {project_name} && " if create_dir else ""
+    print(f"Created {cmakelists}")
+    cd_hint = f"cd {name} && " if create_dir else ""
     print(f"Next: run '{cd_hint}stoke build' to build your project.")

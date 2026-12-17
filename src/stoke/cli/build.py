@@ -1,155 +1,45 @@
-"""빌드, 실행, watch, hot-reload 명령어."""
-import dataclasses
-import re
+"""빌드, 실행, 테스트, watch, hot-reload 명령어."""
+import subprocess
 import sys
-from pathlib import Path
-from stoke.adapters import make_adapter
-from stoke.cli.utils import load_config_or_exit, resolve_target_or_exit, check_profile_or_exit
-from stoke.hooks import run_hooks
 
-# 휴리스틱: 주석/문자열까지 파싱하지는 않음 — "int main(" / "void main(" 형태면 진입점으로 간주.
-_CPP_MAIN_RE = re.compile(r"\b(?:int|void)\s+main\s*\(")
+from stoke import cmake
+from stoke.cli.utils import fail, find_root_or_exit
 
-def _has_main(path: Path) -> bool:
+
+def cmd_build(target: str | None, force: bool = False, profile: str = "debug", verbose: bool = False):
+    root = find_root_or_exit()
     try:
-        text = path.read_text(encoding="utf-8", errors="replace")
-    except OSError:
-        return False
-    return bool(_CPP_MAIN_RE.search(text))
-
-def _find_adhoc_cpp_entry(config, project_root, name: str):
-    """target으로 선언 안 된 이름으로 'stoke run'이 들어왔을 때 C/C++ sources에서 파일명 매칭."""
-    for target in config.targets.values():
-        if target.build_system in ("cmake", "meson"):
-            continue
-        adapter = make_adapter(target, config.project, project_root)
-        source_files = adapter.collect_source_files()
-        for f in source_files:
-            if f.stem == name:
-                return target, source_files, f
-    return None
-
-def _run_adhoc_cpp_entry(config, project_root, target_name: str, owner_target, source_files, entry_source, profile: str) -> None:
-    """target 미선언 소스 파일을 그 자리에서 빌드/실행 (다른 main() 파일은 링크에서 제외)."""
-    if not _has_main(entry_source):
-        rel = entry_source.relative_to(project_root)
-        print(f"Error: '{rel}' has no main() function, nothing to run", file=sys.stderr)
-        sys.exit(1)
-
-    shared = [f for f in source_files if f != entry_source and not _has_main(f)]
-    adhoc_sources = [entry_source] + shared
-    sources_rel = [str(f.relative_to(project_root)).replace("\\", "/") for f in adhoc_sources]
-    adhoc_target = dataclasses.replace(owner_target, name=target_name, sources=sources_rel)
-
-    print(f"Ad hoc target '{target_name}': {sources_rel[0]}" + (f" (+{len(shared)} shared file(s))" if shared else ""))
-
-    try:
-        profile_obj = config.profiles[profile]
-        adapter = make_adapter(adhoc_target, config.project, project_root, profile=profile_obj)
-        adapter.build(force=False)
-        exit_code = adapter.run()
-        sys.exit(exit_code)
+        cmake.build(root, profile, target=target, force=force, verbose=verbose)
     except RuntimeError as e:
-        print(f"Error: {e}", file=sys.stderr)
-        sys.exit(1)
+        fail(e)
 
-def _build_one(config, target_name: str, project_root, profile_obj, force: bool, verbose: bool) -> None:
-    """의존성 해석 없이 타겟 하나만 빌드. 실패 시 RuntimeError 전파."""
-    target = config.targets[target_name]
-    if force:
-        print(f"Building '{target.name}' ({target.language}) [force rebuild]...")
-    else:
-        print(f"Building '{target.name}' ({target.language})...")
-    run_hooks(target.pre_build, project_root, "pre_build")
-    adapter = make_adapter(target, config.project, project_root, profile=profile_obj, verbose=verbose)
-    adapter.build(force=force)
-    run_hooks(target.post_build, project_root, "post_build")
 
-def cmd_build(target_name, force: bool = False, profile: str = "debug", verbose: bool = False):
-    config = load_config_or_exit()
-    check_profile_or_exit(config, profile)
-    target_name = resolve_target_or_exit(config, target_name, verb="using", verbose=verbose)
-    project_root = config.config_path.parent
-    profile_obj = config.profiles[profile]
-
+def cmd_run(target: str | None, profile: str = "debug"):
+    root = find_root_or_exit()
     try:
-        _build_one(config, target_name, project_root, profile_obj, force=force, verbose=verbose)
-    except RuntimeError as e:
-        print(f"Error: {e}", file=sys.stderr)
-        sys.exit(1)
+        directory = cmake.build(root, profile)
+        executable = cmake.pick_executable(root, directory, profile, target)
+        print(f"Running: {executable}\n", flush=True)
+        sys.exit(subprocess.run([str(executable)], env=cmake.run_env(directory)).returncode)
+    except (RuntimeError, OSError) as e:
+        fail(e)
 
-def cmd_run(target_name, profile: str = "debug"):
-    config = load_config_or_exit()
-    check_profile_or_exit(config, profile)
-    project_root = config.config_path.parent
 
-    # target_name이 stoke.toml에 선언된 타겟이 아니면, C/C++ 소스 파일명과 일치하는지
-    # 확인 (예: src/sim.cpp가 있으면 'stoke run sim'으로 즉석 빌드/실행).
-    if target_name is not None and target_name not in config.targets:
-        found = _find_adhoc_cpp_entry(config, project_root, target_name)
-        if found is not None:
-            owner_target, source_files, entry_source = found
-            _run_adhoc_cpp_entry(config, project_root, target_name, owner_target, source_files, entry_source, profile)
-            return
-
-    # run은 verbose=True로 항상 표시 (기존 동작 유지)
-    target_name = resolve_target_or_exit(config, target_name, verb="running", verbose=True)
-    target = config.targets[target_name]
-
+def cmd_test(pattern: str | None, profile: str = "debug", verbose: bool = False):
+    root = find_root_or_exit()
     try:
-        profile_obj = config.profiles[profile]
-        adapter = make_adapter(target, config.project, project_root, profile=profile_obj)
-        exit_code = adapter.run()
-        sys.exit(exit_code)
+        sys.exit(cmake.test(root, profile, pattern=pattern, verbose=verbose))
     except RuntimeError as e:
-        print(f"Error: {e}", file=sys.stderr)
-        sys.exit(1)
+        fail(e)
 
-def cmd_watch(target_name, profile: str = "debug", verbose: bool = False):
-    config = load_config_or_exit()
-    check_profile_or_exit(config, profile)
-    target_name = resolve_target_or_exit(config, target_name, verb="watching", verbose=verbose)
-    target = config.targets[target_name]
-    project_root = config.config_path.parent
-    profile_obj = config.profiles[profile]
 
+def cmd_watch(profile: str = "debug", verbose: bool = False):
     from stoke.watcher import watch
 
-    try:
-        watch(target, config, project_root, profile=profile_obj, verbose=verbose)
-    except RuntimeError as e:
-        print(f"Error: {e}", file=sys.stderr)
-        sys.exit(1)
+    watch(find_root_or_exit(), profile=profile, verbose=verbose)
 
-def cmd_hot_reload(target_name, profile: str = "debug", verbose: bool = False):
-    config = load_config_or_exit()
-    check_profile_or_exit(config, profile)
-    target_name = resolve_target_or_exit(config, target_name, verb="hot-reloading", verbose=verbose)
-    target = config.targets[target_name]
 
-    project_root = config.config_path.parent
-    profile_obj = config.profiles[profile]
+def cmd_hot_reload(target: str | None, profile: str = "debug", verbose: bool = False):
+    from stoke.watcher import watch
 
-    from stoke.hot_reload import hot_reload
-
-    try:
-        hot_reload(target, config, project_root, profile=profile_obj, verbose=verbose)
-    except RuntimeError as e:
-        print(f"Error: {e}", file=sys.stderr)
-        sys.exit(1)
-
-def cmd_test(target_name, profile: str = "debug", verbose: bool = False):
-    config = load_config_or_exit()
-    check_profile_or_exit(config, profile)
-    target_name = resolve_target_or_exit(config, target_name, verb="testing", verbose=verbose)
-    target = config.targets[target_name]
-    project_root = config.config_path.parent
-    profile_obj = config.profiles[profile]
-
-    try:
-        adapter = make_adapter(target, config.project, project_root, profile=profile_obj, verbose=verbose)
-        exit_code = adapter.test(verbose=verbose)
-        sys.exit(exit_code)
-    except RuntimeError as e:
-        print(f"Error: {e}", file=sys.stderr)
-        sys.exit(1)
+    watch(find_root_or_exit(), profile=profile, target=target, verbose=verbose, restart=True)

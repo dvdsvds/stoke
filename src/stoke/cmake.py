@@ -1,0 +1,202 @@
+"""cmake / ctest 호출."""
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+from stoke import project
+from stoke.languages.c.versions import find_compiler
+from stoke.runtime_env import compiler_runtime_env
+from stoke.tool_install import find_local_gcc_bin
+
+_BUILD_TYPES = {"debug": "Debug", "release": "Release"}
+
+
+def build_type(profile: str) -> str:
+    """'debug' -> 'Debug'. 그 외 이름은 CMake 빌드 타입 그대로 (RelWithDebInfo 등)."""
+    return _BUILD_TYPES.get(profile, profile)
+
+
+def build_dir(root: Path, profile: str) -> Path:
+    return root / ".stoke" / "build" / profile.lower()
+
+
+def _stoke_command() -> str:
+    """cmake/stoke.cmake가 다시 부를 stoke (CMake 리스트 형식)."""
+    if getattr(sys, "frozen", False):
+        return Path(sys.executable).as_posix()
+    return f"{Path(sys.executable).as_posix()};-m;stoke"
+
+
+def _safe_print(text: str) -> None:
+    """콘솔 인코딩이 못 쓰는 문자는 대체 문자로."""
+    encoding = sys.stdout.encoding or "utf-8"
+    print(text.encode(encoding, errors="replace").decode(encoding), end="" if text.endswith("\n") else "\n")
+
+
+def _toolchain(root: Path, directory: Path) -> tuple[list[str], Path | None]:
+    """첫 configure에 넘길 generator/컴파일러 인자와 컴파일러 bin 폴더.
+
+    Windows의 CMake 기본값은 Visual Studio/NMake라서 gcc만 있으면 실패하므로 gcc를 직접 지정.
+    사용자가 환경변수로 골랐거나 gcc가 없으면 CMake에 맡김.
+    """
+    user_choice = ("CMAKE_GENERATOR", "CMAKE_TOOLCHAIN_FILE", "CC", "CXX")
+    local = find_local_gcc_bin(root)
+    if (any(os.environ.get(v) for v in user_choice)
+            or (directory / "CMakeCache.txt").exists()
+            or (sys.platform != "win32" and local is None)):
+        return [], None
+
+    found = {
+        var: find_compiler(kind, compiler_family="gcc", project_root=root)
+        for var, kind in (("CMAKE_C_COMPILER", "c"), ("CMAKE_CXX_COMPILER", "cpp"))
+    }
+    found = {var: c for var, c in found.items() if c is not None}
+    if not found:
+        return [], None
+    bin_dir = next(iter(found.values())).executable.parent
+
+    args = []
+    if shutil.which("ninja"):
+        args = ["-G", "Ninja"]
+    elif sys.platform == "win32":
+        make = shutil.which("mingw32-make", path=str(bin_dir)) or shutil.which("mingw32-make")
+        if make is None:
+            return [], None
+        args = ["-G", "MinGW Makefiles", f"-DCMAKE_MAKE_PROGRAM={Path(make).as_posix()}"]
+    args += [f"-D{var}={c.executable.as_posix()}" for var, c in found.items()]
+    return args, bin_dir
+
+
+def run_env(directory: Path) -> dict | None:
+    """CMakeCache에 기록된 컴파일러의 bin을 PATH에 얹음."""
+    cache = directory / "CMakeCache.txt"
+    if not cache.exists():
+        return None
+    text = cache.read_text(encoding="utf-8", errors="replace")
+    for var in ("CMAKE_CXX_COMPILER", "CMAKE_C_COMPILER"):
+        match = re.search(rf"^{var}:[A-Z]+=(.+)$", text, re.MULTILINE)
+        if match and Path(match.group(1).strip()).is_file():
+            return compiler_runtime_env(Path(match.group(1).strip()).parent)
+    return None
+
+
+def _drop_unfinished_cache(directory: Path) -> None:
+    """configure가 실패해서 남은 CMakeCache.txt는 generator를 못 바꾸게 막으므로 삭제."""
+    cache = directory / "CMakeCache.txt"
+    generated = ("build.ninja", "Makefile", "*.sln", "*.slnx")
+    if cache.exists() and not any(any(directory.glob(p)) for p in generated):
+        cache.unlink()
+
+
+def _require(tool: str) -> str:
+    path = shutil.which(tool)
+    if path is None:
+        raise RuntimeError(f"{tool} not found in PATH.\n  Install CMake: https://cmake.org/download/")
+    return path
+
+
+def configure(root: Path, profile: str = "debug", force: bool = False) -> tuple[subprocess.CompletedProcess, Path, dict]:
+    """cmake configure만 실행. (결과, 빌드 폴더, 환경변수) 반환."""
+    cmake = _require("cmake")
+    directory = build_dir(root, profile)
+    if force and directory.exists():
+        shutil.rmtree(directory)
+    directory.mkdir(parents=True, exist_ok=True)
+    _drop_unfinished_cache(directory)
+    toolchain_args, bin_dir = _toolchain(root, directory)
+    env = (compiler_runtime_env(bin_dir) if bin_dir else run_env(directory)) or dict(os.environ)
+    env["STOKE_COMMAND"] = _stoke_command()
+
+    # CMake file API: configure가 타겟 목록을 JSON으로 남기게 함
+    query = directory / ".cmake" / "api" / "v1" / "query"
+    query.mkdir(parents=True, exist_ok=True)
+    (query / "codemodel-v2").touch()
+
+    sys.stdout.flush()
+    command = [
+        cmake, "-S", str(root), "-B", str(directory),
+        f"-DCMAKE_BUILD_TYPE={build_type(profile)}", "-DCMAKE_EXPORT_COMPILE_COMMANDS=ON",
+        *toolchain_args,
+    ]
+    proc = subprocess.run(command, env=env, capture_output=True, text=True, encoding="utf-8", errors="replace")
+    if proc.returncode != 0:
+        _drop_unfinished_cache(directory)
+    return proc, directory, env
+
+
+def build(root: Path, profile: str = "debug", target: str | None = None,
+          force: bool = False, verbose: bool = False) -> Path:
+    """configure + build. 빌드 폴더를 반환."""
+    proc, directory, env = configure(root, profile, force)
+    cmake = _require("cmake")
+    if proc.returncode != 0:
+        raise RuntimeError(f"cmake configure failed:\n{proc.stderr.strip() or proc.stdout.strip()}")
+    if verbose:
+        _safe_print(proc.stdout)
+
+    command = [cmake, "--build", str(directory), "--config", build_type(profile), "--parallel"]
+    if target:
+        command += ["--target", target]
+    if verbose:
+        command.append("--verbose")
+    sys.stdout.flush()
+    if subprocess.run(command, env=env).returncode != 0:
+        raise RuntimeError("cmake build failed")
+
+    # clangd 등이 찾을 수 있게 루트로 복사 (Visual Studio generator는 만들지 않음)
+    commands = directory / "compile_commands.json"
+    if commands.is_file():
+        shutil.copyfile(commands, root / "compile_commands.json")
+    project.ensure_gitignore(root)
+    return directory
+
+
+def executables(directory: Path, profile: str) -> dict[str, Path]:
+    """실행 파일 타겟 이름 -> 경로."""
+    reply = directory / ".cmake" / "api" / "v1" / "reply"
+    indexes = sorted(reply.glob("index-*.json"))
+    if not indexes:
+        return {}
+    index = json.loads(indexes[-1].read_text(encoding="utf-8"))
+    codemodel_file = next(o["jsonFile"] for o in index["objects"] if o["kind"] == "codemodel")
+    configurations = json.loads((reply / codemodel_file).read_text(encoding="utf-8"))["configurations"]
+    wanted = build_type(profile)
+    configuration = next((c for c in configurations if c["name"] == wanted), configurations[0])
+
+    result = {}
+    for entry in configuration["targets"]:
+        data = json.loads((reply / entry["jsonFile"]).read_text(encoding="utf-8"))
+        if data["type"] == "EXECUTABLE" and data.get("artifacts"):
+            result[data["name"]] = directory / data["artifacts"][0]["path"]
+    return result
+
+
+def pick_executable(root: Path, directory: Path, profile: str, target: str | None) -> Path:
+    """실행할 타겟: 지정한 것, 프로젝트 이름과 같은 것, 또는 테스트가 아닌 유일한 것."""
+    found = executables(directory, profile)
+    if target is None:
+        name = project.project_name(root)
+        candidates = [name] if name in found else [n for n in found if "test" not in n.lower()]
+        if len(candidates) != 1:
+            listing = ", ".join(sorted(found)) or "none"
+            raise RuntimeError(f"Which target? Use 'stoke run <target>'. Executables: {listing}")
+        target = candidates[0]
+    if target not in found:
+        raise RuntimeError(f"No executable target '{target}'. Executables: {', '.join(sorted(found)) or 'none'}")
+    return found[target]
+
+
+def test(root: Path, profile: str = "debug", pattern: str | None = None, verbose: bool = False) -> int:
+    directory = build(root, profile, verbose=verbose)
+    command = [_require("ctest"), "--test-dir", str(directory),
+               "--build-config", build_type(profile), "--output-on-failure"]
+    if pattern:
+        command += ["-R", pattern]
+    if verbose:
+        command.append("--verbose")
+    sys.stdout.flush()
+    return subprocess.run(command, env=run_env(directory)).returncode

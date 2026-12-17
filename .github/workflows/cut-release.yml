@@ -33,11 +33,11 @@ jobs:
 
       - name: Smoke test
         run: |
-          export STOKE_NO_UPDATE_CHECK=1 STOKE_REGISTRY="$PWD/packages" STOKE_HOME="$RUNNER_TEMP/stoke-home"
+          export STOKE_NO_UPDATE_CHECK=1 STOKE_HOME="$RUNNER_TEMP/stoke-home"
           cd "$RUNNER_TEMP"
           stoke init smoke --yes
           cd smoke
-          stoke add fmt
+          stoke add fmtlib/fmt@12.2.1
           stoke build
           stoke run
 

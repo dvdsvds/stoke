@@ -3,12 +3,14 @@ import argparse
 import re
 import shutil
 import sys
+from pathlib import Path
 
 from stoke import __version__
+from stoke.cmake_deps import sync
 from stoke.cli.packages import cmd_add, cmd_remove
 from stoke.cli.messages import get_message as _
 
-from stoke.cli.utils import resolve_profile_from_args, add_debug_release_profile_args, load_config_or_exit
+from stoke.cli.utils import resolve_profile_from_args, add_debug_release_profile_args
 from stoke.cli.build import cmd_build, cmd_run, cmd_watch, cmd_hot_reload, cmd_test
 from stoke.cli.clean import cmd_clean
 from stoke.cli.tools import cmd_c_list, cmd_cpp_list
@@ -18,15 +20,12 @@ from stoke.cli.install_lang import (
     cmd_uninstall_language,
     SUPPORTED_LANGUAGES,
 )
-from stoke.cli.ide import cmd_ide_sync
 from stoke.cli.exec_cmd import cmd_exec
 from stoke.cli.doctor import cmd_doctor
 from stoke.cli.self_update import cmd_self_update
 from stoke.cli.completions import cmd_completions, cmd_complete_targets
 from stoke.cli.git_cmd import cmd_git
-from stoke.cli.cache_server import cmd_cache_server
 from stoke.cli.new_cmd import cmd_new
-from stoke.cli.workspace import run_across_workspace
 from stoke.init import cmd_init, cmd_init_noninteractive, cmd_init_workspace
 
 def _help_formatter(prog):
@@ -71,7 +70,6 @@ def _build_parser():
     build_parser = subparsers.add_parser("build", help=_("build.help"), formatter_class=_help_formatter)
     build_parser.add_argument("target", nargs="?", help=_("build.target"))
     build_parser.add_argument("--force", action="store_true", help=_("build.force"))
-    build_parser.add_argument("--all", action="store_true", help=_("build.all"))
     add_debug_release_profile_args(build_parser, "build")
 
     # stoke c list
@@ -96,36 +94,34 @@ def _build_parser():
     uninstall_parser.add_argument("tool", choices=list(SUPPORTED_LANGUAGES), metavar="<tool>", help=_("uninstall.tool"))
     uninstall_parser.add_argument("--version", help="Version to uninstall (optional)")
 
-    # stoke add <name>[@version] / remove <name>
+    # stoke add <owner>/<repo>[@tag] / remove <name>
     add_parser = subparsers.add_parser("add", help=_("add.help"), formatter_class=_help_formatter)
-    add_parser.add_argument("package", help=_("add.package"), metavar="<name>[@version]")
+    add_parser.add_argument("package", help=_("add.package"), metavar="<name>[@tag]")
+    add_parser.add_argument("-D", "--option", action="append", default=[], metavar="NAME=VALUE", help=_("add.option"))
+    add_parser.add_argument("--target", action="append", default=[], metavar="<target>", help=_("add.target"))
     remove_parser = subparsers.add_parser("remove", help=_("remove.help"), formatter_class=_help_formatter)
     remove_parser.add_argument("package", help=_("remove.package"), metavar="<name>")
 
     # stoke clean
     clean_parser = subparsers.add_parser("clean", help=_("clean.help"), formatter_class=_help_formatter)
     clean_parser.add_argument("--all", action="store_true", help=_("clean.all"))
-    clean_parser.add_argument("target", nargs="?", help=_("clean.target"))
 
     # stoke init [name] [standard]
     init_parser = subparsers.add_parser("init", help=_("init.help"), formatter_class=_help_formatter)
     init_parser.add_argument("name", nargs="?", help=_("init.name"))
     init_parser.add_argument("standard", nargs="?", help=_("init.standard"))
     init_parser.add_argument("-l", "--language", choices=["c", "cpp"], help="'c' or 'cpp' (default: cpp, or c when the standard is like c17)")
-    init_parser.add_argument("--lock-mode", choices=["commit", "local"], default="commit", help="Lock file mode (default commit)")
-    init_parser.add_argument("--yes", action="store_true", help="Overwrite an existing stoke.toml without prompting")
-    init_parser.add_argument("-w", "--workspace", action="store_true", help="Create a workspace root instead of a single project -- no language/target, just a members list for 'stoke new' to add projects to")
+    init_parser.add_argument("--yes", action="store_true", help="Overwrite an existing CMakeLists.txt without prompting")
+    init_parser.add_argument("-w", "--workspace", action="store_true", help="Create a workspace root: a CMakeLists.txt that 'stoke new' adds projects to")
 
     # stoke new <name> [-l c|cpp] [-V <standard>]  (monorepo: add a project as its own subdirectory)
     new_parser = subparsers.add_parser("new", help=_("new.help"), formatter_class=_help_formatter)
     new_parser.add_argument("name", help=_("new.name"))
     new_parser.add_argument("-l", "--language", choices=["c", "cpp"], help=_("new.language"))
     new_parser.add_argument("-V", "--version", help=_("new.version"))
-    new_parser.add_argument("--lock-mode", choices=["commit", "local"], default="commit", help=_("new.lock_mode"))
 
     # stoke watch
     watch_parser = subparsers.add_parser("watch", help=_("watch.help"), formatter_class=_help_formatter)
-    watch_parser.add_argument("target", nargs="?", help=_("watch.target"))
     add_debug_release_profile_args(watch_parser, "watch")
 
     # stoke run
@@ -136,12 +132,10 @@ def _build_parser():
     # stoke test
     test_parser = subparsers.add_parser("test", help=_("test.help"), formatter_class=_help_formatter)
     test_parser.add_argument("target", nargs="?", help=_("test.target"))
-    test_parser.add_argument("--all", action="store_true", help=_("test.all"))
     add_debug_release_profile_args(test_parser, "test")
 
     # stoke exec [--target=X] -- <command...>
     exec_parser = subparsers.add_parser("exec", help=_("exec.help"), formatter_class=_help_formatter)
-    exec_parser.add_argument("--target", help=_("exec.target"))
     exec_parser.add_argument("command_args", nargs=argparse.REMAINDER, help=_("exec.command"), metavar="command")
 
     # stoke env [--shell=X] [--off]
@@ -151,7 +145,6 @@ def _build_parser():
 
     # stoke doctor [--target=X]
     doctor_parser = subparsers.add_parser("doctor", help=_("doctor.help"), formatter_class=_help_formatter)
-    doctor_parser.add_argument("--target", help=_("doctor.target"))
     doctor_parser.add_argument("--json", action="store_true", help=_("doctor.json"))
 
     # stoke self-update [--check] [--yes]
@@ -172,19 +165,11 @@ def _build_parser():
     # stoke git -- interactive add/commit/push menu
     subparsers.add_parser("git", help=_("git.help"), formatter_class=_help_formatter)
 
-    # stoke cache-server [--port] [--dir] [--user] [--password]
-    cache_server_parser = subparsers.add_parser("cache-server", help=_("cache-server.help"), formatter_class=_help_formatter)
-    cache_server_parser.add_argument("--port", type=int, default=8080, help=_("cache-server.port"))
-    cache_server_parser.add_argument("--dir", default="./stoke-cache", help=_("cache-server.dir"))
-    cache_server_parser.add_argument("--user", help=_("cache-server.user"))
-    cache_server_parser.add_argument("--password", help=_("cache-server.password"))
-    cache_server_parser.add_argument("--host", default="127.0.0.1", help=_("cache-server.host"))
-    cache_server_parser.add_argument("--cert", help=_("cache-server.cert"))
-    cache_server_parser.add_argument("--key", help=_("cache-server.key"))
-    cache_server_parser.add_argument("--max-upload-mb", type=int, default=200, help=_("cache-server.max_upload_mb"))
-
-    # stoke ide-sync
-    subparsers.add_parser("ide-sync", help=_("ide-sync.help"), formatter_class=_help_formatter)
+    # stoke cmake-deps <source> <out> -- hidden, called by cmake/stoke.cmake during configure.
+    deps_parser = subparsers.add_parser("cmake-deps")
+    deps_parser.add_argument("source_dir")
+    deps_parser.add_argument("output")
+    subparsers._choices_actions = [a for a in subparsers._choices_actions if a.dest != "cmake-deps"]
 
     # stoke hot-reload
     hotreload_parser = subparsers.add_parser("hot-reload", help=_("hot-reload.help"), formatter_class=_help_formatter)
@@ -202,6 +187,15 @@ def main():
 
     args = parser.parse_args()
 
+    # CMake configure 중에 불리는 내부 명령: 업데이트 알림 없이 끝냄
+    if args.command == "cmake-deps":
+        try:
+            sync(Path(args.source_dir), Path(args.output))
+        except (RuntimeError, ValueError, OSError) as e:
+            print(f"Error: {e}", file=sys.stderr)
+            sys.exit(1)
+        return
+
     try:
         _dispatch(args)
     except KeyboardInterrupt:
@@ -213,21 +207,13 @@ def main():
 
 def _dispatch(args):
     if args.command == "build":
-        profile_name = resolve_profile_from_args(args)
-        if args.all and args.target:
-            print("Error: cannot use --all together with a target name", file=sys.stderr)
-            sys.exit(1)
-        if args.all:
-            config = load_config_or_exit()
-            run_across_workspace(config, lambda: cmd_build(None, force=args.force, profile=profile_name, verbose=args.verbose))
-        else:
-            cmd_build(args.target, force=args.force, profile=profile_name, verbose=args.verbose)
+        cmd_build(args.target, force=args.force, profile=resolve_profile_from_args(args), verbose=args.verbose)
     elif args.command == "add":
-        cmd_add(args.package)
+        cmd_add(args.package, args.option, args.target)
     elif args.command == "remove":
         cmd_remove(args.package)
     elif args.command == "clean":
-        cmd_clean(target_name=args.target, delete_lock=args.all)
+        cmd_clean(delete_lock=args.all)
     elif args.command == "c":
         if args.c_command == "list":
             cmd_c_list()
@@ -249,32 +235,25 @@ def _dispatch(args):
                 language=args.language,
                 project_name=args.name,
                 standard=args.standard,
-                lock_mode=args.lock_mode,
                 yes=args.yes,
                 create_dir=args.name is not None,
             )
         else:
             cmd_init()
     elif args.command == "new":
-        cmd_new(
-            name=args.name,
-            language=args.language,
-            version=args.version,
-            lock_mode=args.lock_mode,
-        )
+        cmd_new(name=args.name, language=args.language, version=args.version)
     elif args.command == "watch":
-        profile_name = resolve_profile_from_args(args)
-        cmd_watch(args.target, profile=profile_name, verbose=args.verbose)
+        cmd_watch(profile=resolve_profile_from_args(args), verbose=args.verbose)
     elif args.command == "hot-reload":
         profile_name = resolve_profile_from_args(args)
         cmd_hot_reload(args.target, profile=profile_name, verbose=args.verbose)
     elif args.command == "exec":
-        cmd_exec(args.command_args, args.target)
+        cmd_exec(args.command_args)
     elif args.command == "env":
         from stoke.cli.env import cmd_env
         cmd_env(args.shell, args.off)
     elif args.command == "doctor":
-        cmd_doctor(args.target, args.json)
+        cmd_doctor(args.json)
     elif args.command == "self-update":
         cmd_self_update(args.check, args.yes)
     elif args.command == "completions":
@@ -283,20 +262,8 @@ def _dispatch(args):
         cmd_complete_targets()
     elif args.command == "git":
         cmd_git()
-    elif args.command == "cache-server":
-        cmd_cache_server(args.port, args.dir, args.user, args.password, args.host, args.cert, args.key, args.max_upload_mb)
     elif args.command == "run":
         profile_name = resolve_profile_from_args(args)
         cmd_run(args.target, profile=profile_name)
     elif args.command == "test":
-        profile_name = resolve_profile_from_args(args)
-        if args.all and args.target:
-            print("Error: cannot use --all together with a target name", file=sys.stderr)
-            sys.exit(1)
-        if args.all:
-            config = load_config_or_exit()
-            run_across_workspace(config, lambda: cmd_test(None, profile=profile_name, verbose=args.verbose))
-        else:
-            cmd_test(args.target, profile=profile_name, verbose=args.verbose)
-    elif args.command == "ide-sync":
-        cmd_ide_sync()
+        cmd_test(args.target, profile=resolve_profile_from_args(args), verbose=args.verbose)
