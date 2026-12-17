@@ -36,7 +36,7 @@ def resolve_profile_from_args(args) -> str:
 
 
 def add_debug_release_profile_args(subparser, command_name: str, include_verbose: bool = True) -> None:
-    """build/watch/run/hot-reload가 공통으로 쓰는 --debug/--release/--profile[/-v] 인자 추가"""
+    """build/watch/run/test가 공통으로 쓰는 --debug/--release/--profile[/-v] 인자 추가"""
     subparser.add_argument("--debug", action="store_true", help=_(f"{command_name}.debug"))
     subparser.add_argument("--release", action="store_true", help=_(f"{command_name}.release"))
     subparser.add_argument("--profile", default=None, help=_(f"{command_name}.profile"))

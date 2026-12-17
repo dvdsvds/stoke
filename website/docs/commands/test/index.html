@@ -37,7 +37,7 @@
 <button class="side-group-toggle" type="button">Libraries<svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></button>
 <ul class="side-group-list">
 <li><a class="" href="../../libraries/using/">Using libraries</a></li>
-<li><a class="" href="../../libraries/recipes/">Adding a library</a></li>
+<li><a class="" href="../../libraries/packages/">Library names</a></li>
 </ul></div>
 <div class="side-group expanded">
 <button class="side-group-toggle" type="button">Commands<svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></button>
@@ -49,15 +49,14 @@
 <li><a class="" href="../../commands/run/">run</a></li>
 <li><a class="active" href="../../commands/test/">test</a></li>
 <li><a class="" href="../../commands/watch/">watch</a></li>
-<li><a class="" href="../../commands/hot-reload/">hot-reload</a></li>
 <li><a class="" href="../../commands/clean/">clean</a></li>
 <li><a class="" href="../../commands/install/">install</a></li>
-<li><a class="" href="../../commands/ide-sync/">ide-sync</a></li>
+<li><a class="" href="../../commands/self-update/">self-update</a></li>
 </ul></div>
 <div class="side-group">
 <button class="side-group-toggle" type="button">Configuration<svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></button>
 <ul class="side-group-list">
-<li><a class="" href="../../configuration/stoke-toml/">stoke.toml</a></li>
+<li><a class="" href="../../configuration/cmakelists/">CMakeLists.txt</a></li>
 <li><a class="" href="../../configuration/profiles/">Profiles</a></li>
 <li><a class="" href="../../configuration/lock-file/">Lock file</a></li>
 </ul></div>
@@ -65,10 +64,6 @@
 <button class="side-group-toggle" type="button">Advanced<svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></button>
 <ul class="side-group-list">
 <li><a class="" href="../../advanced/compilers/">Compilers</a></li>
-<li><a class="" href="../../advanced/workspaces/">Workspaces</a></li>
-<li><a class="" href="../../advanced/cmake/">CMake and Meson</a></li>
-<li><a class="" href="../../advanced/cache/">Shared build cache</a></li>
-<li><a class="" href="../../advanced/ide-integration/">IDE integration</a></li>
 </ul></div>
 <div class="side-group"><a class="side-top" href="../../troubleshooting/">Troubleshooting</a></div>
 <div class="side-group"><a class="side-top" href="../../faq/">FAQ</a></div>
@@ -76,34 +71,24 @@
   <main class="doc-content">
     <article>
 <h1 id="stoke-test">stoke test</h1>
-<p>Build and run tests. C++ projects get <a href="https://github.com/doctest/doctest">doctest</a>, bundled with stoke.</p>
+<p>Build the project and run its tests with ctest.</p>
 <h2 id="usage">Usage</h2>
-<div class="highlight"><pre><span></span><code>stoke<span class="w"> </span><span class="nb">test</span><span class="w"> </span><span class="o">[</span>target<span class="o">]</span><span class="w"> </span><span class="o">[</span>--all<span class="o">]</span><span class="w"> </span><span class="o">[</span>--release<span class="w"> </span><span class="p">|</span><span class="w"> </span>--profile<span class="w"> </span>&lt;name&gt;<span class="o">]</span>
+<div class="highlight"><pre><span></span><code>stoke test
+stoke test greet            <span class="c1"># tests whose name matches</span>
 </code></pre></div>
+<h2 id="writing-tests">Writing tests</h2>
+<p>Each file in <code>tests/</code> is one test program. It passes when it exits with 0. Tests link everything in <code>src/</code> except <code>main</code>.</p>
+<div class="highlight"><pre><span></span><code>#include "myapp/greet.hpp"
 
-<h2 id="set-up">Set up</h2>
-<p>List the test files in your target:</p>
-<div class="highlight"><pre><span></span><code><span class="n">test_sources</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">"tests/*.cpp"</span><span class="p">]</span>
+int main() {
+    return greet("test") == "Hello from test!" ? 0 : 1;
+}
 </code></pre></div>
-
-<p><code>tests/math_test.cpp</code>:</p>
-<div class="highlight"><pre><span></span><code><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;doctest.h&gt;</span>
-
-<span class="n">TEST_CASE</span><span class="p">(</span><span class="s">"addition"</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
-<span class="w">    </span><span class="n">CHECK</span><span class="p">(</span><span class="mi">1</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">2</span><span class="p">);</span>
-<span class="p">}</span>
-</code></pre></div>
-
-<div class="highlight"><pre><span></span><code>stoke<span class="w"> </span><span class="nb">test</span>
-</code></pre></div>
-
-<p>Files that contain <code>main()</code> are left out of the test program, so put the code you test in files without <code>main()</code>. There is no bundled test tool for C projects.</p>
-<p>With <code>--all</code>, every workspace member needs <code>test_sources</code>. CMake and Meson projects run <code>ctest</code> or <code>meson test</code>.</p>
     </article>
   </main>
   <div class="doc-toc-col"><nav class="page-toc"><div class="page-toc-title">On this page</div><ul>
 <li class=""><a href="#usage">Usage</a></li>
-<li class=""><a href="#set-up">Set up</a></li>
+<li class=""><a href="#writing-tests">Writing tests</a></li>
 </ul></nav></div>
 </div>
 <footer class="footer doc-footer">

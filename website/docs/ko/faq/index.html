@@ -37,7 +37,7 @@
 <button class="side-group-toggle" type="button">라이브러리<svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></button>
 <ul class="side-group-list">
 <li><a class="" href="../libraries/using/">라이브러리 사용</a></li>
-<li><a class="" href="../libraries/recipes/">라이브러리 추가하기</a></li>
+<li><a class="" href="../libraries/packages/">라이브러리 이름</a></li>
 </ul></div>
 <div class="side-group">
 <button class="side-group-toggle" type="button">명령어<svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></button>
@@ -49,15 +49,14 @@
 <li><a class="" href="../commands/run/">run</a></li>
 <li><a class="" href="../commands/test/">test</a></li>
 <li><a class="" href="../commands/watch/">watch</a></li>
-<li><a class="" href="../commands/hot-reload/">hot-reload</a></li>
 <li><a class="" href="../commands/clean/">clean</a></li>
 <li><a class="" href="../commands/install/">install</a></li>
-<li><a class="" href="../commands/ide-sync/">ide-sync</a></li>
+<li><a class="" href="../commands/self-update/">self-update</a></li>
 </ul></div>
 <div class="side-group">
 <button class="side-group-toggle" type="button">설정<svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></button>
 <ul class="side-group-list">
-<li><a class="" href="../configuration/stoke-toml/">stoke.toml</a></li>
+<li><a class="" href="../configuration/cmakelists/">CMakeLists.txt</a></li>
 <li><a class="" href="../configuration/profiles/">프로파일</a></li>
 <li><a class="" href="../configuration/lock-file/">lock 파일</a></li>
 </ul></div>
@@ -65,10 +64,6 @@
 <button class="side-group-toggle" type="button">고급<svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></button>
 <ul class="side-group-list">
 <li><a class="" href="../advanced/compilers/">컴파일러</a></li>
-<li><a class="" href="../advanced/workspaces/">워크스페이스</a></li>
-<li><a class="" href="../advanced/cmake/">CMake, Meson</a></li>
-<li><a class="" href="../advanced/cache/">빌드 캐시 공유</a></li>
-<li><a class="" href="../advanced/ide-integration/">IDE 연동</a></li>
 </ul></div>
 <div class="side-group"><a class="side-top" href="../troubleshooting/">문제 해결</a></div>
 <div class="side-group"><a class="side-top active" href="../faq/">FAQ</a></div>
@@ -76,25 +71,21 @@
   <main class="doc-content">
     <article>
 <h1 id="faq">FAQ</h1>
-<h2 id="지원하는-언어는-무엇입니까">지원하는 언어는 무엇입니까?</h2>
-<p>C와 C++입니다.</p>
-<p>3.0.0까지의 버전은 다른 언어도 지원했습니다. 4.0.0에서 해당 기능을 삭제했습니다. 다른 언어에는 <a href="https://github.com/dvdsvds/stoke/releases">3.0.0</a>을 사용합니다.</p>
-<h2 id="cmake를-대체합니까">CMake를 대체합니까?</h2>
-<p>새 프로젝트는 CMake 없이 빌드합니다. 기존 CMake 프로젝트는 <code>CMakeLists.txt</code>를 그대로 사용합니다. 설정 방법은 <a href="../advanced/cmake/">CMake, Meson</a>에 있습니다.</p>
-<h2 id="지원하는-라이브러리는-무엇입니까">지원하는 라이브러리는 무엇입니까?</h2>
-<p><code>fmt</code>와 <code>spdlog</code>입니다. <a href="../libraries/recipes/">라이브러리를 추가</a>할 수 있습니다.</p>
-<h2 id="vcpkg나-conan을-사용합니까">vcpkg나 Conan을 사용합니까?</h2>
-<p>사용하지 않습니다. stoke의 자체 레시피를 사용합니다. vcpkg 지원은 4.0.0에서 삭제했습니다.</p>
-<h2 id="실무에-사용할-수-있습니까">실무에 사용할 수 있습니까?</h2>
-<p>stoke는 초기 단계입니다. 작은 프로젝트에서 먼저 검증합니다.</p>
+<h2 id="cmake">stoke가 CMake를 대체합니까?</h2>
+<p>아닙니다. stoke는 CMake 프로젝트를 만들고 라이브러리를 추가하며 CMake와 ctest를 실행합니다.</p>
+<h2 id="toml">stoke.toml을 사용합니까?</h2>
+<p>사용하지 않습니다. 프로젝트 설정은 <code>CMakeLists.txt</code>입니다.</p>
+<h2 id="vcpkg">vcpkg나 Conan이 필요합니까?</h2>
+<p>필요하지 않습니다. 라이브러리는 GitHub 저장소에서 가져옵니다.</p>
+<h2 id="platforms">지원 플랫폼은 무엇입니까?</h2>
+<p>Windows, macOS, Linux용 릴리스를 제공합니다.</p>
     </article>
   </main>
   <div class="doc-toc-col"><nav class="page-toc"><div class="page-toc-title">이 페이지</div><ul>
-<li class=""><a href="#지원하는-언어는-무엇입니까">지원하는 언어는 무엇입니까?</a></li>
-<li class=""><a href="#cmake를-대체합니까">CMake를 대체합니까?</a></li>
-<li class=""><a href="#지원하는-라이브러리는-무엇입니까">지원하는 라이브러리는 무엇입니까?</a></li>
-<li class=""><a href="#vcpkg나-conan을-사용합니까">vcpkg나 Conan을 사용합니까?</a></li>
-<li class=""><a href="#실무에-사용할-수-있습니까">실무에 사용할 수 있습니까?</a></li>
+<li class=""><a href="#cmake">stoke가 CMake를 대체합니까?</a></li>
+<li class=""><a href="#toml">stoke.toml을 사용합니까?</a></li>
+<li class=""><a href="#vcpkg">vcpkg나 Conan이 필요합니까?</a></li>
+<li class=""><a href="#platforms">지원 플랫폼은 무엇입니까?</a></li>
 </ul></nav></div>
 </div>
 <footer class="footer doc-footer">

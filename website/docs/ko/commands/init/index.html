@@ -37,7 +37,7 @@
 <button class="side-group-toggle" type="button">라이브러리<svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></button>
 <ul class="side-group-list">
 <li><a class="" href="../../libraries/using/">라이브러리 사용</a></li>
-<li><a class="" href="../../libraries/recipes/">라이브러리 추가하기</a></li>
+<li><a class="" href="../../libraries/packages/">라이브러리 이름</a></li>
 </ul></div>
 <div class="side-group expanded">
 <button class="side-group-toggle" type="button">명령어<svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></button>
@@ -49,15 +49,14 @@
 <li><a class="" href="../../commands/run/">run</a></li>
 <li><a class="" href="../../commands/test/">test</a></li>
 <li><a class="" href="../../commands/watch/">watch</a></li>
-<li><a class="" href="../../commands/hot-reload/">hot-reload</a></li>
 <li><a class="" href="../../commands/clean/">clean</a></li>
 <li><a class="" href="../../commands/install/">install</a></li>
-<li><a class="" href="../../commands/ide-sync/">ide-sync</a></li>
+<li><a class="" href="../../commands/self-update/">self-update</a></li>
 </ul></div>
 <div class="side-group">
 <button class="side-group-toggle" type="button">설정<svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></button>
 <ul class="side-group-list">
-<li><a class="" href="../../configuration/stoke-toml/">stoke.toml</a></li>
+<li><a class="" href="../../configuration/cmakelists/">CMakeLists.txt</a></li>
 <li><a class="" href="../../configuration/profiles/">프로파일</a></li>
 <li><a class="" href="../../configuration/lock-file/">lock 파일</a></li>
 </ul></div>
@@ -65,10 +64,6 @@
 <button class="side-group-toggle" type="button">고급<svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></button>
 <ul class="side-group-list">
 <li><a class="" href="../../advanced/compilers/">컴파일러</a></li>
-<li><a class="" href="../../advanced/workspaces/">워크스페이스</a></li>
-<li><a class="" href="../../advanced/cmake/">CMake, Meson</a></li>
-<li><a class="" href="../../advanced/cache/">빌드 캐시 공유</a></li>
-<li><a class="" href="../../advanced/ide-integration/">IDE 연동</a></li>
 </ul></div>
 <div class="side-group"><a class="side-top" href="../../troubleshooting/">문제 해결</a></div>
 <div class="side-group"><a class="side-top" href="../../faq/">FAQ</a></div>
@@ -76,72 +71,29 @@
   <main class="doc-content">
     <article>
 <h1 id="stoke-init">stoke init</h1>
-<p>C 또는 C++ 프로젝트를 생성합니다.</p>
-<h2 id="사용법">사용법</h2>
-<div class="highlight"><pre><span></span><code>stoke<span class="w"> </span>init<span class="w">                  </span><span class="c1"># 대화형</span>
-stoke<span class="w"> </span>init<span class="w"> </span>myapp<span class="w">            </span><span class="c1"># myapp 폴더, C++20</span>
-stoke<span class="w"> </span>init<span class="w"> </span>myapp<span class="w"> </span><span class="m">23</span><span class="w">         </span><span class="c1"># C++23</span>
-stoke<span class="w"> </span>init<span class="w"> </span>mylib<span class="w"> </span>c17<span class="w">        </span><span class="c1"># C17</span>
+<p>C 또는 C++ 프로젝트를 만듭니다.</p>
+<h2 id="usage">사용법</h2>
+<div class="highlight"><pre><span></span><code>stoke init                      <span class="c1"># 대화형</span>
+stoke init myapp                <span class="c1"># ./myapp에 C++20 프로젝트</span>
+stoke init myapp 23             <span class="c1"># C++23</span>
+stoke init mylib c17            <span class="c1"># C17</span>
 </code></pre></div>
-
-<p>이름을 지정하면 같은 이름의 폴더를 생성합니다. 표준은 <code>20</code>, <code>c++23</code>, <code>cpp17</code>, <code>c17</code> 형식으로 지정합니다.</p>
+<h2 id="options">옵션</h2>
 <table>
-<thead>
-<tr>
-<th>언어</th>
-<th>지원 표준</th>
-</tr>
-</thead>
+<thead><tr><th>옵션</th><th>의미</th></tr></thead>
 <tbody>
-<tr>
-<td>C</td>
-<td><code>c89</code>, <code>c99</code>, <code>c11</code>, <code>c17</code></td>
-</tr>
-<tr>
-<td>C++</td>
-<td><code>c++11</code>, <code>c++14</code>, <code>c++17</code>, <code>c++20</code>, <code>c++23</code></td>
-</tr>
+<tr><td><code>-l c</code>, <code>-l cpp</code></td><td>언어. 기본값은 C++이며 <code>c17</code> 형식의 표준은 C</td></tr>
+<tr><td><code>--yes</code></td><td>기존 <code>CMakeLists.txt</code>를 확인 없이 덮어쓰기</td></tr>
 </tbody>
 </table>
-<h2 id="옵션">옵션</h2>
-<table>
-<thead>
-<tr>
-<th>옵션</th>
-<th>의미</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>-l c</code>, <code>-l cpp</code></td>
-<td>언어 지정. 기본값은 C++이며, <code>c17</code> 형식의 표준은 C</td>
-</tr>
-<tr>
-<td><code>--lock-mode commit</code></td>
-<td>프로젝트 루트의 <code>stoke.lock</code> 사용 (기본값)</td>
-</tr>
-<tr>
-<td><code>--lock-mode local</code></td>
-<td><code>.stoke/</code> 안의 lock 파일 사용</td>
-</tr>
-<tr>
-<td><code>--yes</code></td>
-<td>기존 <code>stoke.toml</code>을 확인 없이 덮어쓰기</td>
-</tr>
-<tr>
-<td><code>-w</code>, <code>--workspace</code></td>
-<td><a href="../../advanced/workspaces/">워크스페이스</a> 루트 생성</td>
-</tr>
-</tbody>
-</table>
-<h2 id="대화형-설정">대화형 설정</h2>
-<p>인자 없이 <code>stoke init</code>을 실행하면 프로젝트 이름, git 설정, 언어, 표준, lock 파일 방식, IDE 연동을 입력받습니다.</p>
+<h2 id="files">생성 파일</h2>
+<p><code>CMakeLists.txt</code>, <code>cmake/stoke.cmake</code>, <code>include/</code>, <code>src/</code>, <code>tests/</code>, <code>.gitignore</code>를 생성합니다. <code>src/</code>에 파일이 있으면 예시 소스는 생성하지 않습니다.</p>
     </article>
   </main>
   <div class="doc-toc-col"><nav class="page-toc"><div class="page-toc-title">이 페이지</div><ul>
-<li class=""><a href="#사용법">사용법</a></li>
-<li class=""><a href="#옵션">옵션</a></li>
-<li class=""><a href="#대화형-설정">대화형 설정</a></li>
+<li class=""><a href="#usage">사용법</a></li>
+<li class=""><a href="#options">옵션</a></li>
+<li class=""><a href="#files">생성 파일</a></li>
 </ul></nav></div>
 </div>
 <footer class="footer doc-footer">

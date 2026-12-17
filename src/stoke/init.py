@@ -241,24 +241,6 @@ def _refuse_existing(cmakelists: Path, yes: bool) -> None:
         sys.exit(1)
 
 
-def cmd_init_workspace(project_name: str | None = None, yes: bool = False) -> None:
-    """워크스페이스 루트 CMakeLists.txt 생성 -- 'stoke new'가 add_subdirectory를 추가함."""
-    cwd = Path.cwd()
-    name = _checked_name(project_name, "myworkspace")
-    cmakelists = cwd / "CMakeLists.txt"
-    _refuse_existing(cmakelists, yes)
-
-    cmakelists.write_text(
-        "cmake_minimum_required(VERSION 3.20)\n"
-        f"project({name} VERSION 0.1.0 LANGUAGES NONE)\n\n"
-        "enable_testing()\n\n",
-        encoding="utf-8",
-    )
-    project.ensure_gitignore(cwd)
-    print(f"Created workspace root {cmakelists}")
-    print("Next: run 'stoke new <name>' to add a project.")
-
-
 def cmd_init_noninteractive(
     language: str | None = None,
     project_name: str | None = None,

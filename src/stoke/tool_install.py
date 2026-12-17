@@ -1,15 +1,5 @@
-"""프로젝트 로컬 툴체인(.stoke/toolchains)을 PATH에 얹는 헬퍼 (exec/env 공용)."""
-import os
+"""프로젝트 로컬 툴체인(.stoke/toolchains) 찾기."""
 from pathlib import Path
-
-
-def toolchain_env(project_root: Path) -> dict:
-    """프로젝트 로컬 gcc의 bin을 PATH 맨 앞에 얹은 환경변수."""
-    env = dict(os.environ)
-    bin_dir = find_local_gcc_bin(project_root)
-    if bin_dir is not None:
-        env["PATH"] = str(bin_dir) + os.pathsep + env.get("PATH", "")
-    return env
 
 
 def find_local_gcc_bin(project_root: Path) -> Path | None:

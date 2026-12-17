@@ -37,7 +37,7 @@
 <button class="side-group-toggle" type="button">라이브러리<svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></button>
 <ul class="side-group-list">
 <li><a class="active" href="../../libraries/using/">라이브러리 사용</a></li>
-<li><a class="" href="../../libraries/recipes/">라이브러리 추가하기</a></li>
+<li><a class="" href="../../libraries/packages/">라이브러리 이름</a></li>
 </ul></div>
 <div class="side-group">
 <button class="side-group-toggle" type="button">명령어<svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></button>
@@ -49,15 +49,14 @@
 <li><a class="" href="../../commands/run/">run</a></li>
 <li><a class="" href="../../commands/test/">test</a></li>
 <li><a class="" href="../../commands/watch/">watch</a></li>
-<li><a class="" href="../../commands/hot-reload/">hot-reload</a></li>
 <li><a class="" href="../../commands/clean/">clean</a></li>
 <li><a class="" href="../../commands/install/">install</a></li>
-<li><a class="" href="../../commands/ide-sync/">ide-sync</a></li>
+<li><a class="" href="../../commands/self-update/">self-update</a></li>
 </ul></div>
 <div class="side-group">
 <button class="side-group-toggle" type="button">설정<svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></button>
 <ul class="side-group-list">
-<li><a class="" href="../../configuration/stoke-toml/">stoke.toml</a></li>
+<li><a class="" href="../../configuration/cmakelists/">CMakeLists.txt</a></li>
 <li><a class="" href="../../configuration/profiles/">프로파일</a></li>
 <li><a class="" href="../../configuration/lock-file/">lock 파일</a></li>
 </ul></div>
@@ -65,83 +64,44 @@
 <button class="side-group-toggle" type="button">고급<svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></button>
 <ul class="side-group-list">
 <li><a class="" href="../../advanced/compilers/">컴파일러</a></li>
-<li><a class="" href="../../advanced/workspaces/">워크스페이스</a></li>
-<li><a class="" href="../../advanced/cmake/">CMake, Meson</a></li>
-<li><a class="" href="../../advanced/cache/">빌드 캐시 공유</a></li>
-<li><a class="" href="../../advanced/ide-integration/">IDE 연동</a></li>
 </ul></div>
 <div class="side-group"><a class="side-top" href="../../troubleshooting/">문제 해결</a></div>
 <div class="side-group"><a class="side-top" href="../../faq/">FAQ</a></div>
 </nav></div>
   <main class="doc-content">
     <article>
-<h1 id="라이브러리-사용">라이브러리 사용</h1>
-<p><code>stoke add</code>는 라이브러리와 의존성을 내려받아 <code>stoke.toml</code>에 기록합니다. 컴파일은 다음 빌드에서 실행됩니다.</p>
-<h2 id="추가와-삭제">추가와 삭제</h2>
-<p>프로젝트 폴더에서 다음 명령어를 실행합니다.</p>
-<div class="highlight"><pre><span></span><code>stoke<span class="w"> </span>add<span class="w"> </span>spdlog<span class="w">            </span><span class="c1"># 조건에 맞는 최신 버전</span>
-stoke<span class="w"> </span>add<span class="w"> </span>spdlog@1.15.3<span class="w">     </span><span class="c1"># 특정 버전</span>
-stoke<span class="w"> </span>add<span class="w"> </span>fmt@^11<span class="w">           </span><span class="c1"># 11.x 버전</span>
-stoke<span class="w"> </span>remove<span class="w"> </span>spdlog
+<h1 id="">라이브러리 사용</h1>
+<p><code>stoke add</code>는 git으로 라이브러리를 내려받고 <code>CMakeLists.txt</code>에 한 줄을 추가합니다.</p>
+<h2 id="adding">추가</h2>
+<div class="highlight"><pre><span></span><code>stoke add spdlog                  <span class="c1"># 태그 목록에서 선택</span>
+stoke add spdlog@v1.17.0          <span class="c1"># 태그, 브랜치, 커밋</span>
+stoke add owner/repo              <span class="c1"># GitHub 저장소 직접 지정</span>
+stoke remove spdlog
 </code></pre></div>
-
-<h2 id="지원-라이브러리">지원 라이브러리</h2>
-<p>지원하는 라이브러리는 <strong>fmt</strong>와 <strong>spdlog</strong>입니다. 전체 목록은 <a href="https://github.com/dvdsvds/stoke/tree/main/packages"><code>packages/</code></a> 폴더에 있습니다.</p>
-<p>새 라이브러리를 제안하는 방법은 <a href="../../libraries/recipes/">라이브러리 추가하기</a>에 있습니다.</p>
-<h2 id="버전-조건">버전 조건</h2>
-<p><code>stoke.toml</code>의 <code>[dependencies]</code>를 직접 수정할 수 있습니다.</p>
-<div class="highlight"><pre><span></span><code><span class="k">[dependencies]</span>
-<span class="n">spdlog</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"1.17.0"</span>
+<div class="highlight"><pre><span></span><code>stoke_add_package(gabime/spdlog v1.17.0)
 </code></pre></div>
-
-<table>
-<thead>
-<tr>
-<th>표기</th>
-<th>의미</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>"12.2.1"</code></td>
-<td>해당 버전</td>
-</tr>
-<tr>
-<td><code>"^11.0"</code></td>
-<td>11.0 이상 12 미만</td>
-</tr>
-<tr>
-<td><code>"&gt;=11, &lt;13"</code></td>
-<td>범위</td>
-</tr>
-<tr>
-<td><code>"*"</code></td>
-<td>모든 버전</td>
-</tr>
-</tbody>
-</table>
-<p><code>stoke add</code>에 버전을 생략하면 선택한 정확한 버전을 기록합니다. 버전 조건을 지정하면 조건을 그대로 기록합니다.</p>
-<h2 id="의존성과-충돌">의존성과 충돌</h2>
-<p>라이브러리의 의존성은 자동으로 추가됩니다. <code>spdlog</code>를 추가하면 호환되는 <code>fmt</code>도 내려받습니다.</p>
-<p>라이브러리마다 모든 조건을 만족하는 버전 하나를 선택합니다. 해당 버전이 없으면 오류를 출력합니다.</p>
-<div class="highlight"><pre><span></span><code>Error: Version conflict: spdlog 1.15.3 needs fmt ^11.0.0, but fmt 12.2.1 is selected
+<p>라이브러리는 이 줄 뒤에 선언한 모든 타겟에 링크됩니다.</p>
+<h2 id="options">옵션과 타겟</h2>
+<div class="highlight"><pre><span></span><code>stoke add spdlog -D SPDLOG_FMT_EXTERNAL=ON
+stoke add owner/repo@v1.0.0 --target mylib
 </code></pre></div>
-
-<p>충돌을 해결하려면 상대 라이브러리의 버전 조건을 넓힙니다. 위 예시에서는 <code>stoke add spdlog@^1</code>을 실행한 뒤 <code>fmt</code> 버전을 올립니다.</p>
-<h2 id="저장-위치">저장 위치</h2>
-<p>내려받은 소스와 컴파일 결과는 <code>~/.stoke</code>에 저장되며 모든 프로젝트가 공유합니다. 저장 위치를 바꾸려면 환경 변수 <code>STOKE_HOME</code>을 설정합니다.</p>
-<p><code>stoke.lock</code>에는 버전과 SHA-256이 기록됩니다. 이후 빌드는 같은 버전을 사용합니다. 내려받은 파일의 해시가 다르면 빌드가 중단됩니다.</p>
-<h2 id="제한-사항">제한 사항</h2>
-<p>C 타겟과 <code>build_system = "cmake"</code> 또는 <code>"meson"</code> 타겟은 <code>[dependencies]</code>를 지원하지 않습니다.</p>
+<p><code>-D</code>는 라이브러리에 CMake 옵션을 넘깁니다. 링크할 타겟을 stoke가 고르지 못하면 <code>--target</code>으로 지정합니다.</p>
+<h2 id="dependencies">의존성</h2>
+<ul>
+<li>라이브러리의 <code>CMakeLists.txt</code>에 있는 <code>stoke_add_package()</code>를 따라 내려받습니다.</li>
+<li>라이브러리가 <code>find_package()</code>로 다른 라이브러리를 요구하면 <code>stoke add</code>가 함께 추가합니다. 저장소는 <a href="../../libraries/packages/">이름 목록</a>에서 찾고, 없으면 한 번 물어봅니다.</li>
+<li>CMake로 빌드하지 않는 라이브러리는 시스템에 설치해야 합니다.</li>
+<li>두 라이브러리가 같은 저장소의 다른 태그를 요구하면 오류를 출력합니다. <code>stoke add owner/repo@&lt;tag&gt;</code>로 태그를 정합니다.</li>
+</ul>
+<h2 id="storage">저장 위치</h2>
+<p>소스는 <code>~/.stoke</code>(또는 <code>STOKE_HOME</code>)에 저장되며 프로젝트가 공유합니다. <code>stoke.lock</code>에는 태그와 커밋이 기록됩니다.</p>
     </article>
   </main>
   <div class="doc-toc-col"><nav class="page-toc"><div class="page-toc-title">이 페이지</div><ul>
-<li class=""><a href="#추가와-삭제">추가와 삭제</a></li>
-<li class=""><a href="#지원-라이브러리">지원 라이브러리</a></li>
-<li class=""><a href="#버전-조건">버전 조건</a></li>
-<li class=""><a href="#의존성과-충돌">의존성과 충돌</a></li>
-<li class=""><a href="#저장-위치">저장 위치</a></li>
-<li class=""><a href="#제한-사항">제한 사항</a></li>
+<li class=""><a href="#adding">추가</a></li>
+<li class=""><a href="#options">옵션과 타겟</a></li>
+<li class=""><a href="#dependencies">의존성</a></li>
+<li class=""><a href="#storage">저장 위치</a></li>
 </ul></nav></div>
 </div>
 <footer class="footer doc-footer">

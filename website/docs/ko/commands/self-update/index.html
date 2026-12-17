@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>빌드 캐시 공유 — stoke</title>
+<title>stoke self-update — stoke</title>
 <link rel="icon" href="../../../assets/favicon-src.png">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -20,7 +20,7 @@
       <div id="search-results" class="search-results" hidden></div>
     </div>
     <div class="nav-links">
-      <div class="lang-switch"><a href="../../../advanced/cache/">영어</a><span class="sep">|</span><a class="active" href="../../../ko/advanced/cache/">한국어</a></div>
+      <div class="lang-switch"><a href="../../../commands/self-update/">영어</a><span class="sep">|</span><a class="active" href="../../../ko/commands/self-update/">한국어</a></div>
       <a class="nav-gh" href="https://github.com/dvdsvds/stoke"><svg viewBox="0 0 16 16"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>dvdsvds/stoke</a>
     </div>
   </div>
@@ -37,9 +37,9 @@
 <button class="side-group-toggle" type="button">라이브러리<svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></button>
 <ul class="side-group-list">
 <li><a class="" href="../../libraries/using/">라이브러리 사용</a></li>
-<li><a class="" href="../../libraries/recipes/">라이브러리 추가하기</a></li>
+<li><a class="" href="../../libraries/packages/">라이브러리 이름</a></li>
 </ul></div>
-<div class="side-group">
+<div class="side-group expanded">
 <button class="side-group-toggle" type="button">명령어<svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></button>
 <ul class="side-group-list">
 <li><a class="" href="../../commands/overview/">개요</a></li>
@@ -49,59 +49,39 @@
 <li><a class="" href="../../commands/run/">run</a></li>
 <li><a class="" href="../../commands/test/">test</a></li>
 <li><a class="" href="../../commands/watch/">watch</a></li>
-<li><a class="" href="../../commands/hot-reload/">hot-reload</a></li>
 <li><a class="" href="../../commands/clean/">clean</a></li>
 <li><a class="" href="../../commands/install/">install</a></li>
-<li><a class="" href="../../commands/ide-sync/">ide-sync</a></li>
+<li><a class="active" href="../../commands/self-update/">self-update</a></li>
 </ul></div>
 <div class="side-group">
 <button class="side-group-toggle" type="button">설정<svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></button>
 <ul class="side-group-list">
-<li><a class="" href="../../configuration/stoke-toml/">stoke.toml</a></li>
+<li><a class="" href="../../configuration/cmakelists/">CMakeLists.txt</a></li>
 <li><a class="" href="../../configuration/profiles/">프로파일</a></li>
 <li><a class="" href="../../configuration/lock-file/">lock 파일</a></li>
 </ul></div>
-<div class="side-group expanded">
+<div class="side-group">
 <button class="side-group-toggle" type="button">고급<svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></button>
 <ul class="side-group-list">
 <li><a class="" href="../../advanced/compilers/">컴파일러</a></li>
-<li><a class="" href="../../advanced/workspaces/">워크스페이스</a></li>
-<li><a class="" href="../../advanced/cmake/">CMake, Meson</a></li>
-<li><a class="active" href="../../advanced/cache/">빌드 캐시 공유</a></li>
-<li><a class="" href="../../advanced/ide-integration/">IDE 연동</a></li>
 </ul></div>
 <div class="side-group"><a class="side-top" href="../../troubleshooting/">문제 해결</a></div>
 <div class="side-group"><a class="side-top" href="../../faq/">FAQ</a></div>
 </nav></div>
   <main class="doc-content">
     <article>
-<h1 id="빌드-캐시-공유">빌드 캐시 공유</h1>
-<p>컴파일 결과를 여러 PC와 CI에서 공유합니다.</p>
-<h2 id="공유-폴더">공유 폴더</h2>
-<p>환경 변수를 설정합니다.</p>
-<div class="highlight"><pre><span></span><code><span class="nb">export</span><span class="w"> </span><span class="nv">STOKE_REMOTE_CACHE_DIR</span><span class="o">=</span>/mnt/share/stoke-cache
+<h1 id="stoke-self-update">stoke self-update</h1>
+<p>설치한 stoke를 최신 릴리스로 업데이트합니다.</p>
+<h2 id="usage">사용법</h2>
+<div class="highlight"><pre><span></span><code>stoke self-update
+stoke self-update --check   <span class="c1"># 확인만</span>
+stoke self-update --yes     <span class="c1"># 확인 질문 없이</span>
 </code></pre></div>
-
-<h2 id="http-서버">HTTP 서버</h2>
-<p>서버에서 다음 명령어를 실행합니다.</p>
-<div class="highlight"><pre><span></span><code>stoke<span class="w"> </span>cache-server<span class="w"> </span>--host<span class="w"> </span><span class="m">0</span>.0.0.0<span class="w"> </span>--user<span class="w"> </span>ci<span class="w"> </span>--password<span class="w"> </span>&lt;비밀번호&gt;
-</code></pre></div>
-
-<p>각 PC에서 환경 변수를 설정합니다.</p>
-<div class="highlight"><pre><span></span><code><span class="nb">export</span><span class="w"> </span><span class="nv">STOKE_REMOTE_CACHE_URL</span><span class="o">=</span>http://&lt;서버<span class="w"> </span>주소&gt;:8080
-<span class="nb">export</span><span class="w"> </span><span class="nv">STOKE_REMOTE_CACHE_USER</span><span class="o">=</span>ci
-<span class="nb">export</span><span class="w"> </span><span class="nv">STOKE_REMOTE_CACHE_PASSWORD</span><span class="o">=</span>&lt;비밀번호&gt;
-</code></pre></div>
-
-<h2 id="보안">보안</h2>
-<p>서버의 기본 주소는 <code>127.0.0.1:8080</code>입니다.</p>
-<p>외부에 공개할 때는 <code>--user</code>와 <code>--password</code>를 지정합니다. 신뢰할 수 없는 네트워크에서는 <code>--cert</code>와 <code>--key</code>로 HTTPS를 사용합니다.</p>
+<p>업데이트 알림은 <code>STOKE_NO_UPDATE_CHECK=1</code>로 끕니다.</p>
     </article>
   </main>
   <div class="doc-toc-col"><nav class="page-toc"><div class="page-toc-title">이 페이지</div><ul>
-<li class=""><a href="#공유-폴더">공유 폴더</a></li>
-<li class=""><a href="#http-서버">HTTP 서버</a></li>
-<li class=""><a href="#보안">보안</a></li>
+<li class=""><a href="#usage">사용법</a></li>
 </ul></nav></div>
 </div>
 <footer class="footer doc-footer">

@@ -1,4 +1,4 @@
-"""빌드, 실행, 테스트, watch, hot-reload 명령어."""
+"""빌드, 실행, 테스트, watch 명령어."""
 import subprocess
 import sys
 
@@ -33,13 +33,7 @@ def cmd_test(pattern: str | None, profile: str = "debug", verbose: bool = False)
         fail(e)
 
 
-def cmd_watch(profile: str = "debug", verbose: bool = False):
+def cmd_watch(target: str | None, profile: str = "debug", verbose: bool = False):
     from stoke.watcher import watch
 
-    watch(find_root_or_exit(), profile=profile, verbose=verbose)
-
-
-def cmd_hot_reload(target: str | None, profile: str = "debug", verbose: bool = False):
-    from stoke.watcher import watch
-
-    watch(find_root_or_exit(), profile=profile, target=target, verbose=verbose, restart=True)
+    watch(find_root_or_exit(), profile=profile, target=target, verbose=verbose)

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>stoke install — stoke</title>
+<title>stoke install / uninstall — stoke</title>
 <link rel="icon" href="../../assets/favicon-src.png">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -37,7 +37,7 @@
 <button class="side-group-toggle" type="button">Libraries<svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></button>
 <ul class="side-group-list">
 <li><a class="" href="../../libraries/using/">Using libraries</a></li>
-<li><a class="" href="../../libraries/recipes/">Adding a library</a></li>
+<li><a class="" href="../../libraries/packages/">Library names</a></li>
 </ul></div>
 <div class="side-group expanded">
 <button class="side-group-toggle" type="button">Commands<svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></button>
@@ -49,15 +49,14 @@
 <li><a class="" href="../../commands/run/">run</a></li>
 <li><a class="" href="../../commands/test/">test</a></li>
 <li><a class="" href="../../commands/watch/">watch</a></li>
-<li><a class="" href="../../commands/hot-reload/">hot-reload</a></li>
 <li><a class="" href="../../commands/clean/">clean</a></li>
 <li><a class="active" href="../../commands/install/">install</a></li>
-<li><a class="" href="../../commands/ide-sync/">ide-sync</a></li>
+<li><a class="" href="../../commands/self-update/">self-update</a></li>
 </ul></div>
 <div class="side-group">
 <button class="side-group-toggle" type="button">Configuration<svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></button>
 <ul class="side-group-list">
-<li><a class="" href="../../configuration/stoke-toml/">stoke.toml</a></li>
+<li><a class="" href="../../configuration/cmakelists/">CMakeLists.txt</a></li>
 <li><a class="" href="../../configuration/profiles/">Profiles</a></li>
 <li><a class="" href="../../configuration/lock-file/">Lock file</a></li>
 </ul></div>
@@ -65,38 +64,25 @@
 <button class="side-group-toggle" type="button">Advanced<svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></button>
 <ul class="side-group-list">
 <li><a class="" href="../../advanced/compilers/">Compilers</a></li>
-<li><a class="" href="../../advanced/workspaces/">Workspaces</a></li>
-<li><a class="" href="../../advanced/cmake/">CMake and Meson</a></li>
-<li><a class="" href="../../advanced/cache/">Shared build cache</a></li>
-<li><a class="" href="../../advanced/ide-integration/">IDE integration</a></li>
 </ul></div>
 <div class="side-group"><a class="side-top" href="../../troubleshooting/">Troubleshooting</a></div>
 <div class="side-group"><a class="side-top" href="../../faq/">FAQ</a></div>
 </nav></div>
   <main class="doc-content">
     <article>
-<h1 id="stoke-install">stoke install</h1>
-<p>Install a gcc that belongs to one project. It goes into <code>.stoke/toolchains/</code> and your system <code>PATH</code> is not changed. Downloads are available for <strong>Windows only</strong>; on Linux and macOS, use your package manager.</p>
+<h1 id="stoke-install-uninstall">stoke install / uninstall</h1>
+<p>Download a GCC toolchain into the project. Downloads are provided for Windows.</p>
 <h2 id="usage">Usage</h2>
-<div class="highlight"><pre><span></span><code>stoke<span class="w"> </span>install<span class="w"> </span>cpp<span class="w"> </span>--list<span class="w">              </span><span class="c1"># available versions</span>
-stoke<span class="w"> </span>install<span class="w"> </span>cpp<span class="w"> </span>--version<span class="o">=</span><span class="m">15</span>.2.0
-stoke<span class="w"> </span>uninstall<span class="w"> </span>cpp<span class="w"> </span>--version<span class="o">=</span><span class="m">15</span>.2.0
+<p>Run inside a project folder.</p>
+<div class="highlight"><pre><span></span><code>stoke install cpp --list
+stoke install cpp --version=15.2.0
+stoke uninstall cpp --version=15.2.0
 </code></pre></div>
-
-<p>Run these inside a project. <code>stoke install c</code> installs the same toolchain.</p>
-<h2 id="using-it-from-your-terminal">Using it from your terminal</h2>
-<p><code>stoke build</code> and <code>stoke run</code> use the project gcc automatically. For other commands:</p>
-<div class="highlight"><pre><span></span><code>stoke<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>--<span class="w"> </span>g++<span class="w"> </span>--version<span class="w">                       </span><span class="c1"># one command</span>
-stoke<span class="w"> </span>env<span class="w"> </span><span class="p">|</span><span class="w"> </span>Out-String<span class="w"> </span><span class="p">|</span><span class="w"> </span>Invoke-Expression<span class="w">        </span><span class="c1"># PowerShell: this shell</span>
-<span class="nb">eval</span><span class="w"> </span><span class="s2">"</span><span class="k">$(</span>stoke<span class="w"> </span>env<span class="k">)</span><span class="s2">"</span><span class="w">                               </span><span class="c1"># bash, zsh: this shell</span>
-</code></pre></div>
-
-<p>To undo it, apply the output of <code>stoke env --off</code> the same way.</p>
+<p>The toolchain is kept in <code>.stoke/toolchains/</code> and <code>PATH</code> is not changed. Run <code>stoke build --force</code> to use it in an existing build directory.</p>
     </article>
   </main>
   <div class="doc-toc-col"><nav class="page-toc"><div class="page-toc-title">On this page</div><ul>
 <li class=""><a href="#usage">Usage</a></li>
-<li class=""><a href="#using-it-from-your-terminal">Using it from your terminal</a></li>
 </ul></nav></div>
 </div>
 <footer class="footer doc-footer">

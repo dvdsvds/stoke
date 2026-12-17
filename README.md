@@ -100,12 +100,12 @@ stoke_add_package(gabime/spdlog v1.17.0 OPTIONS SPDLOG_FMT_EXTERNAL=ON)
 
 | Command | What it does |
 | --- | --- |
-| `stoke init` / `stoke new` | Create a project, or add one with `add_subdirectory()` |
+| `stoke init` | Create a project |
 | `stoke add` / `stoke remove` | Manage libraries |
 | `stoke build` / `stoke run` / `stoke test` | Configure and build with CMake, run, test with ctest |
-| `stoke watch` / `stoke hot-reload` | Rebuild or restart on file changes |
+| `stoke clean` | Delete the build directories |
+| `stoke watch` | Build and run again on every change |
 | `stoke install cpp` | Install a project-local gcc (Windows downloads only for now) |
-| `stoke doctor` | Check cmake, the compiler and the lock file |
 | `stoke self-update` | Update stoke |
 
 Run `stoke --help` for the full list.

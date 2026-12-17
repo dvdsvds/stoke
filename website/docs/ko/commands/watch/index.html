@@ -37,7 +37,7 @@
 <button class="side-group-toggle" type="button">라이브러리<svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></button>
 <ul class="side-group-list">
 <li><a class="" href="../../libraries/using/">라이브러리 사용</a></li>
-<li><a class="" href="../../libraries/recipes/">라이브러리 추가하기</a></li>
+<li><a class="" href="../../libraries/packages/">라이브러리 이름</a></li>
 </ul></div>
 <div class="side-group expanded">
 <button class="side-group-toggle" type="button">명령어<svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></button>
@@ -49,15 +49,14 @@
 <li><a class="" href="../../commands/run/">run</a></li>
 <li><a class="" href="../../commands/test/">test</a></li>
 <li><a class="active" href="../../commands/watch/">watch</a></li>
-<li><a class="" href="../../commands/hot-reload/">hot-reload</a></li>
 <li><a class="" href="../../commands/clean/">clean</a></li>
 <li><a class="" href="../../commands/install/">install</a></li>
-<li><a class="" href="../../commands/ide-sync/">ide-sync</a></li>
+<li><a class="" href="../../commands/self-update/">self-update</a></li>
 </ul></div>
 <div class="side-group">
 <button class="side-group-toggle" type="button">설정<svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></button>
 <ul class="side-group-list">
-<li><a class="" href="../../configuration/stoke-toml/">stoke.toml</a></li>
+<li><a class="" href="../../configuration/cmakelists/">CMakeLists.txt</a></li>
 <li><a class="" href="../../configuration/profiles/">프로파일</a></li>
 <li><a class="" href="../../configuration/lock-file/">lock 파일</a></li>
 </ul></div>
@@ -65,10 +64,6 @@
 <button class="side-group-toggle" type="button">고급<svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></button>
 <ul class="side-group-list">
 <li><a class="" href="../../advanced/compilers/">컴파일러</a></li>
-<li><a class="" href="../../advanced/workspaces/">워크스페이스</a></li>
-<li><a class="" href="../../advanced/cmake/">CMake, Meson</a></li>
-<li><a class="" href="../../advanced/cache/">빌드 캐시 공유</a></li>
-<li><a class="" href="../../advanced/ide-integration/">IDE 연동</a></li>
 </ul></div>
 <div class="side-group"><a class="side-top" href="../../troubleshooting/">문제 해결</a></div>
 <div class="side-group"><a class="side-top" href="../../faq/">FAQ</a></div>
@@ -76,16 +71,17 @@
   <main class="doc-content">
     <article>
 <h1 id="stoke-watch">stoke watch</h1>
-<p>소스 파일이 변경되면 다시 빌드합니다. Ctrl+C로 종료합니다.</p>
-<h2 id="사용법">사용법</h2>
-<div class="highlight"><pre><span></span><code>stoke<span class="w"> </span>watch<span class="w"> </span><span class="o">[</span>타겟<span class="o">]</span><span class="w"> </span><span class="o">[</span>--release<span class="w"> </span><span class="p">|</span><span class="w"> </span>--profile<span class="w"> </span>&lt;이름&gt;<span class="o">]</span>
+<p>빌드해 실행하고, 코드가 바뀌면 다시 빌드해 실행합니다.</p>
+<h2 id="usage">사용법</h2>
+<div class="highlight"><pre><span></span><code>stoke watch
+stoke watch &lt;target&gt;
+stoke watch --release
 </code></pre></div>
-
-<p>프로그램 재시작이 필요하면 <a href="../../commands/hot-reload/"><code>stoke hot-reload</code></a>를 사용합니다.</p>
+<p>실행 중인 프로그램은 종료한 뒤 다시 시작합니다. 종료하려면 Ctrl+C를 누릅니다.</p>
     </article>
   </main>
   <div class="doc-toc-col"><nav class="page-toc"><div class="page-toc-title">이 페이지</div><ul>
-<li class=""><a href="#사용법">사용법</a></li>
+<li class=""><a href="#usage">사용법</a></li>
 </ul></nav></div>
 </div>
 <footer class="footer doc-footer">

@@ -11,7 +11,6 @@ stoke 1.0.0 기준입니다. C/C++ 프로젝트 생성, 라이브러리 추가, 
 - [라이브러리](#라이브러리)
 - [테스트](#테스트)
 - [CMakeLists.txt](#cmakeliststxt)
-- [여러 프로젝트를 함께 관리하기](#여러-프로젝트를-함께-관리하기)
 - [컴파일러](#컴파일러)
 - [기존 프로젝트](#기존-프로젝트)
 - [업데이트](#업데이트)
@@ -85,12 +84,13 @@ stoke clean --all             # 빌드 결과와 stoke.lock 삭제
 
 빌드 결과는 `.stoke/build/`에 저장됩니다.
 
-파일 변경 시 자동으로 실행하려면 다음 명령어를 사용합니다.
+코드를 고칠 때마다 결과를 확인하려면 다음 명령어를 사용합니다.
 
 ```bash
-stoke watch                   # 빌드
-stoke hot-reload              # 빌드 후 프로그램 재시작
+stoke watch                   # 빌드 후 실행, 파일이 바뀌면 반복
 ```
+
+실행 중인 프로그램은 종료한 뒤 다시 시작합니다.
 
 ## 라이브러리
 
@@ -174,29 +174,9 @@ target_link_libraries(myapp PRIVATE myapp_core)
 
 `stoke_add_package()` 줄은 타겟 선언보다 앞에 있어야 합니다. 패키지 이름과 버전은 변수 없이 직접 작성합니다.
 
-## 여러 프로젝트를 함께 관리하기
-
-```bash
-mkdir mono && cd mono
-stoke init --workspace        # 루트 CMakeLists.txt 생성
-stoke new server              # server 추가
-stoke new tool -l c -V c17    # C 프로젝트 추가
-stoke build                   # 전체 빌드
-stoke test                    # 전체 테스트
-stoke run server
-```
-
-라이브러리는 각 프로젝트 폴더에서 `stoke add`로 추가합니다. 프로젝트 폴더에서 `stoke build`를 실행하면 해당 프로젝트만 빌드합니다.
-
 ## 컴파일러
 
 Windows에서는 GCC가 있으면 GCC를 선택합니다. 다른 컴파일러는 `CC`, `CXX` 또는 `CMAKE_GENERATOR` 환경 변수로 지정합니다. 지정을 바꾼 뒤에는 `stoke build --force`를 실행합니다.
-
-```bash
-stoke cpp list                # 감지된 C++ 컴파일러
-stoke c list                  # 감지된 C 컴파일러
-stoke doctor                  # cmake, 컴파일러, lock 파일 점검
-```
 
 프로젝트 전용 GCC를 설치할 수 있습니다. 다운로드는 Windows만 지원합니다. 프로젝트 폴더에서 다음 명령어를 실행합니다.
 
@@ -206,32 +186,7 @@ stoke install cpp --version=15.2.0
 stoke uninstall cpp --version=15.2.0
 ```
 
-설치한 GCC를 터미널에서 사용하려면 다음 명령어를 실행합니다.
-
-```bash
-stoke exec -- g++ --version                       # 한 번만 실행
-eval "$(stoke env)"                               # bash, zsh: 현재 셸에 적용
-stoke env | Out-String | Invoke-Expression        # PowerShell: 현재 셸에 적용
-```
-
-## 기존 프로젝트
-
-`project()`가 있는 `CMakeLists.txt`가 있으면 `stoke build`, `stoke run`, `stoke test`, `stoke add`를 사용할 수 있습니다. `stoke add`는 `cmake/stoke.cmake`를 생성하고 `include()` 줄을 추가합니다.
-
-`stoke.toml` 프로젝트는 자동으로 변환되지 않습니다. 프로젝트 폴더에서 `stoke init`을 실행한 뒤 컴파일 옵션을 `CMakeLists.txt`로 옮기고 `stoke add`로 라이브러리를 다시 추가합니다.
-
-## 업데이트
-
-새 버전이 있으면 명령어 실행 후 하루에 한 번 알림이 표시됩니다.
-
-```bash
-stoke self-update --check     # 확인만
-stoke self-update             # 업데이트
-```
-
 알림을 끄려면 환경 변수 `STOKE_NO_UPDATE_CHECK=1`을 설정합니다.
-
-명령어 자동완성을 사용하려면 `stoke completions bash`(또는 `zsh`, `fish`)의 출력을 셸 설정에 추가합니다.
 
 ## 문제 해결
 
@@ -243,4 +198,4 @@ stoke self-update             # 업데이트
 | `can't tell which target` | `stoke add`에 `--target`을 지정합니다. |
 | 빌드 결과가 올바르지 않음 | `stoke build --force` 또는 `stoke clean`을 실행합니다. |
 
-문제가 해결되지 않으면 `stoke doctor`를 실행합니다. 출력을 첨부해 [이슈](https://github.com/dvdsvds/stoke/issues)를 등록합니다.
+문제가 해결되지 않으면 `stoke build -v`의 출력을 첨부해 [이슈](https://github.com/dvdsvds/stoke/issues)를 등록합니다.

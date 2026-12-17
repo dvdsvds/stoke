@@ -37,7 +37,7 @@
 <button class="side-group-toggle" type="button">Libraries<svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></button>
 <ul class="side-group-list">
 <li><a class="active" href="../../libraries/using/">Using libraries</a></li>
-<li><a class="" href="../../libraries/recipes/">Adding a library</a></li>
+<li><a class="" href="../../libraries/packages/">Library names</a></li>
 </ul></div>
 <div class="side-group">
 <button class="side-group-toggle" type="button">Commands<svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></button>
@@ -49,15 +49,14 @@
 <li><a class="" href="../../commands/run/">run</a></li>
 <li><a class="" href="../../commands/test/">test</a></li>
 <li><a class="" href="../../commands/watch/">watch</a></li>
-<li><a class="" href="../../commands/hot-reload/">hot-reload</a></li>
 <li><a class="" href="../../commands/clean/">clean</a></li>
 <li><a class="" href="../../commands/install/">install</a></li>
-<li><a class="" href="../../commands/ide-sync/">ide-sync</a></li>
+<li><a class="" href="../../commands/self-update/">self-update</a></li>
 </ul></div>
 <div class="side-group">
 <button class="side-group-toggle" type="button">Configuration<svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></button>
 <ul class="side-group-list">
-<li><a class="" href="../../configuration/stoke-toml/">stoke.toml</a></li>
+<li><a class="" href="../../configuration/cmakelists/">CMakeLists.txt</a></li>
 <li><a class="" href="../../configuration/profiles/">Profiles</a></li>
 <li><a class="" href="../../configuration/lock-file/">Lock file</a></li>
 </ul></div>
@@ -65,10 +64,6 @@
 <button class="side-group-toggle" type="button">Advanced<svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></button>
 <ul class="side-group-list">
 <li><a class="" href="../../advanced/compilers/">Compilers</a></li>
-<li><a class="" href="../../advanced/workspaces/">Workspaces</a></li>
-<li><a class="" href="../../advanced/cmake/">CMake and Meson</a></li>
-<li><a class="" href="../../advanced/cache/">Shared build cache</a></li>
-<li><a class="" href="../../advanced/ide-integration/">IDE integration</a></li>
 </ul></div>
 <div class="side-group"><a class="side-top" href="../../troubleshooting/">Troubleshooting</a></div>
 <div class="side-group"><a class="side-top" href="../../faq/">FAQ</a></div>
@@ -76,71 +71,37 @@
   <main class="doc-content">
     <article>
 <h1 id="using-libraries">Using libraries</h1>
-<p><code>stoke add</code> downloads a library and its dependencies and records it in <code>stoke.toml</code>. The next build compiles it.</p>
-<h2 id="add-and-remove">Add and remove</h2>
-<div class="highlight"><pre><span></span><code>stoke<span class="w"> </span>add<span class="w"> </span>spdlog<span class="w">            </span><span class="c1"># newest version that fits</span>
-stoke<span class="w"> </span>add<span class="w"> </span>spdlog@1.15.3<span class="w">     </span><span class="c1"># exact version</span>
-stoke<span class="w"> </span>add<span class="w"> </span>fmt@^11<span class="w">           </span><span class="c1"># any compatible 11.x</span>
-stoke<span class="w"> </span>remove<span class="w"> </span>spdlog
+<p><code>stoke add</code> downloads a library with git and adds a line to <code>CMakeLists.txt</code>.</p>
+<h2 id="adding">Adding</h2>
+<div class="highlight"><pre><span></span><code>stoke add spdlog                  <span class="c1"># pick from the list of tags</span>
+stoke add spdlog@v1.17.0          <span class="c1"># a tag, branch or commit</span>
+stoke add owner/repo              <span class="c1"># any GitHub repository</span>
+stoke remove spdlog
 </code></pre></div>
-
-<p>Run these inside the project folder.</p>
-<h2 id="available-libraries">Available libraries</h2>
-<p>Two libraries are available so far: <strong>fmt</strong> and <strong>spdlog</strong>. The list is the <a href="https://github.com/dvdsvds/stoke/tree/main/packages"><code>packages/</code></a> folder. See <a href="../../libraries/recipes/">Adding a library</a> to propose another.</p>
-<h2 id="version-requirements">Version requirements</h2>
-<p>You can also edit <code>[dependencies]</code> in <code>stoke.toml</code> yourself.</p>
-<div class="highlight"><pre><span></span><code><span class="k">[dependencies]</span>
-<span class="n">spdlog</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"1.17.0"</span>
+<div class="highlight"><pre><span></span><code>stoke_add_package(gabime/spdlog v1.17.0)
 </code></pre></div>
-
-<table>
-<thead>
-<tr>
-<th>Written</th>
-<th>Meaning</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>"12.2.1"</code></td>
-<td>exactly that version</td>
-</tr>
-<tr>
-<td><code>"^11.0"</code></td>
-<td>11.0 or newer, below 12</td>
-</tr>
-<tr>
-<td><code>"&gt;=11, &lt;13"</code></td>
-<td>a range</td>
-</tr>
-<tr>
-<td><code>"*"</code></td>
-<td>any version</td>
-</tr>
-</tbody>
-</table>
-<p>Without a version, <code>stoke add</code> records the exact version it picked. With a requirement, it records the requirement as written.</p>
-<h2 id="dependencies-and-conflicts">Dependencies and conflicts</h2>
-<p>Libraries that a library needs are added automatically. Adding <code>spdlog</code> also fetches a matching <code>fmt</code>.</p>
-<p>stoke picks one version of each library that satisfies every requirement. If none exists, it stops and says why:</p>
-<div class="highlight"><pre><span></span><code>Error: Version conflict: spdlog 1.15.3 needs fmt ^11.0.0, but fmt 12.2.1 is selected
+<p>Libraries are linked to every target declared after that line.</p>
+<h2 id="options-and-targets">Options and targets</h2>
+<div class="highlight"><pre><span></span><code>stoke add spdlog -D SPDLOG_FMT_EXTERNAL=ON
+stoke add owner/repo@v1.0.0 --target mylib
 </code></pre></div>
-
-<p>Loosen the other requirement first. In the case above, run <code>stoke add spdlog@^1</code> and then raise <code>fmt</code>.</p>
-<h2 id="where-things-are-stored">Where things are stored</h2>
-<p>Downloaded sources and compiled results live under <code>~/.stoke</code> and are shared by all projects. Set <code>STOKE_HOME</code> to move them.</p>
-<p><code>stoke.lock</code> records the versions and SHA-256 sums. Later builds keep using them, and a download with a different hash stops the build.</p>
-<h2 id="not-supported-yet">Not supported yet</h2>
-<p>C targets and targets with <code>build_system = "cmake"</code> or <code>"meson"</code> cannot use <code>[dependencies]</code>.</p>
+<p><code>-D</code> passes a CMake option to the library. Use <code>--target</code> when stoke cannot tell which target to link.</p>
+<h2 id="dependencies">Dependencies</h2>
+<ul>
+<li><code>stoke_add_package()</code> lines in a library's own <code>CMakeLists.txt</code> are followed.</li>
+<li>When a library needs another one through <code>find_package()</code>, <code>stoke add</code> adds it too. The repository comes from the <a href="../../libraries/packages/">list of names</a>, or stoke asks for it once.</li>
+<li>Libraries that are not built with CMake have to be installed on the system.</li>
+<li>If two libraries ask for different tags of one repository, stoke stops. Choose the tag with <code>stoke add owner/repo@&lt;tag&gt;</code>.</li>
+</ul>
+<h2 id="where-files-go">Where files go</h2>
+<p>Sources are kept in <code>~/.stoke</code> (or <code>STOKE_HOME</code>) and shared between projects. <code>stoke.lock</code> records the tag and commit.</p>
     </article>
   </main>
   <div class="doc-toc-col"><nav class="page-toc"><div class="page-toc-title">On this page</div><ul>
-<li class=""><a href="#add-and-remove">Add and remove</a></li>
-<li class=""><a href="#available-libraries">Available libraries</a></li>
-<li class=""><a href="#version-requirements">Version requirements</a></li>
-<li class=""><a href="#dependencies-and-conflicts">Dependencies and conflicts</a></li>
-<li class=""><a href="#where-things-are-stored">Where things are stored</a></li>
-<li class=""><a href="#not-supported-yet">Not supported yet</a></li>
+<li class=""><a href="#adding">Adding</a></li>
+<li class=""><a href="#options-and-targets">Options and targets</a></li>
+<li class=""><a href="#dependencies">Dependencies</a></li>
+<li class=""><a href="#where-files-go">Where files go</a></li>
 </ul></nav></div>
 </div>
 <footer class="footer doc-footer">

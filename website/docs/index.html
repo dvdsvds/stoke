@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>stoke — C/C++ package manager and build tool</title>
-<meta name="description" content="Add a C/C++ library with one command and build with the compiler you already have.">
+<meta name="description" content="Add a C/C++ library from GitHub with one command. stoke builds with CMake.">
 <link rel="icon" href="assets/favicon-src.png">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -31,7 +31,7 @@
   <div class="wrap">
     <img class="hero-logo" src="assets/logo-mark.png" alt="stoke">
     <h1>C/C++ libraries<br>with <span class="accent">one command</span></h1>
-    <p class="lede">stoke is a package manager and build tool for C and C++. Add a library and build with the compiler you already have. No build script, no include or link paths.</p>
+    <p class="lede">Add a C/C++ library from GitHub with one command. stoke builds with CMake.</p>
     <div class="cta-row">
       <a class="btn btn-primary" href="getting-started/installation/">Get started</a>
       <a class="btn btn-ghost" href="https://github.com/dvdsvds/stoke">View on GitHub</a>
@@ -51,12 +51,11 @@
 <span class="c-muted">$</span> <span class="c-cmd">cd hello</span>
 <span class="c-muted">$</span> <span class="c-cmd">stoke add spdlog</span>
 
-<span class="c-muted"># stoke.toml</span>
-<span class="c-muted">[dependencies]</span>
-<span class="c-key">spdlog</span> = <span class="c-str">"1.17.0"</span>
+<span class="c-muted"># CMakeLists.txt</span>
+<span class="c-key">stoke_add_package</span>(<span class="c-str">gabime/spdlog v1.17.0</span>)
 
-<span class="c-muted">$</span> <span class="c-cmd">stoke build</span>
-<span class="c-ok">Build complete: hello</span></pre>
+<span class="c-muted">$</span> <span class="c-cmd">stoke run</span>
+<span class="c-ok">Hello from stoke!</span></pre>
     </div>
   </div>
 </header>
@@ -64,49 +63,48 @@
 <section class="section">
   <div class="wrap">
     <div class="section-head">
-      <h2>One config file per project, the same commands everywhere</h2>
-      <p>Manage your project settings in one stoke.toml and set up the same development environment anywhere with familiar commands.</p>
+      <h2>CMake projects with short commands</h2>
     </div>
     <div class="grid">
       <div class="card">
         <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"/></svg></div>
         <h3>One-command libraries</h3>
-        <p><code>stoke add spdlog</code> downloads the library and everything it needs.</p>
+        <p><code>stoke add spdlog</code> lets you pick a tag and adds it.</p>
       </div>
       <div class="card">
         <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></div>
-        <h3>Dependency resolution</h3>
-        <p>One version of each library that satisfies every requirement, or a clear explanation of the conflict.</p>
+        <h3>Dependencies</h3>
+        <p>Libraries that another one looks for with <code>find_package()</code> are added too.</p>
       </div>
       <div class="card">
         <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/></svg></div>
         <h3>Reproducible</h3>
-        <p><code>stoke.lock</code> records versions and SHA-256 sums.</p>
+        <p><code>stoke.lock</code> records tags and commit hashes.</p>
       </div>
       <div class="card">
         <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h7l-1 8 10-12h-7l1-8z" stroke-linejoin="round"/></svg></div>
-        <h3>Incremental builds</h3>
-        <p>Compiles only changed files, in parallel, tracking headers. Compiled libraries are reused across projects.</p>
+        <h3>Plain CMake</h3>
+        <p>Your project is an ordinary <code>CMakeLists.txt</code>.</p>
       </div>
       <div class="card">
         <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12l5 5L20 6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
         <h3>Tests included</h3>
-        <p><code>stoke test</code> with a bundled doctest for C++.</p>
+        <p><code>stoke test</code> builds and runs <code>tests/</code> with ctest.</p>
       </div>
       <div class="card">
         <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M8 21h8M12 18v3"/></svg></div>
-        <h3>Your IDE</h3>
-        <p>Writes <code>compile_commands.json</code> and VSCode settings.</p>
+        <h3>Toolchain</h3>
+        <p><code>stoke install cpp</code> downloads GCC into the project on Windows.</p>
       </div>
       <div class="card">
         <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5c-7 0-10 7-10 7s3 7 10 7 10-7 10-7-3-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg></div>
-        <h3>Watch and hot-reload</h3>
-        <p>Rebuild, or restart your program, when files change.</p>
+        <h3>Watch</h3>
+        <p><code>stoke watch</code> builds and runs again when the code changes.</p>
       </div>
       <div class="card">
         <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16v16H4z" stroke-linejoin="round"/><path d="M9 9h6v6H9z"/></svg></div>
-        <h3>Existing projects</h3>
-        <p>Drive a CMake or Meson project with the same commands.</p>
+        <h3>Self-update</h3>
+        <p><code>stoke self-update</code> installs the latest release.</p>
       </div>
     </div>
   </div>
@@ -116,7 +114,7 @@
   <div class="wrap">
     <div class="section-head">
       <h2>Libraries</h2>
-      <p>fmt and spdlog are supported.</p>
+      <p>Some of the names stoke knows. Any GitHub repository with a CMakeLists.txt works as owner/repo.</p>
     </div>
     <div class="lib-grid">
       <a class="lib-card" href="https://github.com/fmtlib/fmt" target="_blank" rel="noopener noreferrer">
@@ -131,7 +129,7 @@
       </a>
     </div>
     <div class="lib-cta">
-      <a class="btn btn-primary" href="libraries/recipes/">Add a library</a>
+      <a class="btn btn-primary" href="libraries/packages/">Add a library</a>
     </div>
   </div>
 </section>

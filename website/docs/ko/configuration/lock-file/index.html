@@ -37,7 +37,7 @@
 <button class="side-group-toggle" type="button">라이브러리<svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></button>
 <ul class="side-group-list">
 <li><a class="" href="../../libraries/using/">라이브러리 사용</a></li>
-<li><a class="" href="../../libraries/recipes/">라이브러리 추가하기</a></li>
+<li><a class="" href="../../libraries/packages/">라이브러리 이름</a></li>
 </ul></div>
 <div class="side-group">
 <button class="side-group-toggle" type="button">명령어<svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></button>
@@ -49,15 +49,14 @@
 <li><a class="" href="../../commands/run/">run</a></li>
 <li><a class="" href="../../commands/test/">test</a></li>
 <li><a class="" href="../../commands/watch/">watch</a></li>
-<li><a class="" href="../../commands/hot-reload/">hot-reload</a></li>
 <li><a class="" href="../../commands/clean/">clean</a></li>
 <li><a class="" href="../../commands/install/">install</a></li>
-<li><a class="" href="../../commands/ide-sync/">ide-sync</a></li>
+<li><a class="" href="../../commands/self-update/">self-update</a></li>
 </ul></div>
 <div class="side-group expanded">
 <button class="side-group-toggle" type="button">설정<svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></button>
 <ul class="side-group-list">
-<li><a class="" href="../../configuration/stoke-toml/">stoke.toml</a></li>
+<li><a class="" href="../../configuration/cmakelists/">CMakeLists.txt</a></li>
 <li><a class="" href="../../configuration/profiles/">프로파일</a></li>
 <li><a class="active" href="../../configuration/lock-file/">lock 파일</a></li>
 </ul></div>
@@ -65,54 +64,23 @@
 <button class="side-group-toggle" type="button">고급<svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></button>
 <ul class="side-group-list">
 <li><a class="" href="../../advanced/compilers/">컴파일러</a></li>
-<li><a class="" href="../../advanced/workspaces/">워크스페이스</a></li>
-<li><a class="" href="../../advanced/cmake/">CMake, Meson</a></li>
-<li><a class="" href="../../advanced/cache/">빌드 캐시 공유</a></li>
-<li><a class="" href="../../advanced/ide-integration/">IDE 연동</a></li>
 </ul></div>
 <div class="side-group"><a class="side-top" href="../../troubleshooting/">문제 해결</a></div>
 <div class="side-group"><a class="side-top" href="../../faq/">FAQ</a></div>
 </nav></div>
   <main class="doc-content">
     <article>
-<h1 id="lock-파일">lock 파일</h1>
-<p>lock 파일은 빌드에 사용한 컴파일러와 라이브러리 버전을 기록합니다. 이후 빌드는 같은 라이브러리 버전을 사용합니다.</p>
-<h2 id="위치">위치</h2>
-<table>
-<thead>
-<tr>
-<th><code>lock_mode</code></th>
-<th>파일</th>
-<th>git</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>commit</code> (기본값)</td>
-<td>프로젝트 루트의 <code>stoke.lock</code></td>
-<td>커밋</td>
-</tr>
-<tr>
-<td><code>local</code></td>
-<td><code>.stoke/lock.toml</code></td>
-<td>제외</td>
-</tr>
-</tbody>
-</table>
-<h2 id="내용">내용</h2>
-<p>컴파일러, 언어 표준, 라이브러리 정보가 기록됩니다. 라이브러리 항목의 형식은 다음과 같습니다.</p>
-<div class="highlight"><pre><span></span><code><span class="k">[dependencies.fmt]</span>
-<span class="n">version</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"12.2.1"</span>
-<span class="n">sha256</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"..."</span>
+<h1 id="lock">lock 파일</h1>
+<p><code>stoke.lock</code>은 라이브러리마다 태그와 커밋을 기록합니다. 저장소에 커밋하면 다른 곳에서도 같은 소스를 사용합니다.</p>
+<h2 id="example">예시</h2>
+<div class="highlight"><pre><span></span><code>[dependencies."fmtlib/fmt"]
+tag = "12.2.1"
+commit = "&lt;커밋 해시&gt;"
 </code></pre></div>
-
-<p>내려받은 파일의 해시가 기록과 다르면 빌드가 중단됩니다.</p>
-<p>lock 파일을 삭제하려면 <code>stoke clean --all</code>을 실행합니다.</p>
     </article>
   </main>
   <div class="doc-toc-col"><nav class="page-toc"><div class="page-toc-title">이 페이지</div><ul>
-<li class=""><a href="#위치">위치</a></li>
-<li class=""><a href="#내용">내용</a></li>
+<li class=""><a href="#example">예시</a></li>
 </ul></nav></div>
 </div>
 <footer class="footer doc-footer">

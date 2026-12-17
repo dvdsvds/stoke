@@ -37,7 +37,7 @@
 <button class="side-group-toggle" type="button">라이브러리<svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></button>
 <ul class="side-group-list">
 <li><a class="" href="../../libraries/using/">라이브러리 사용</a></li>
-<li><a class="" href="../../libraries/recipes/">라이브러리 추가하기</a></li>
+<li><a class="" href="../../libraries/packages/">라이브러리 이름</a></li>
 </ul></div>
 <div class="side-group">
 <button class="side-group-toggle" type="button">명령어<svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></button>
@@ -49,15 +49,14 @@
 <li><a class="" href="../../commands/run/">run</a></li>
 <li><a class="" href="../../commands/test/">test</a></li>
 <li><a class="" href="../../commands/watch/">watch</a></li>
-<li><a class="" href="../../commands/hot-reload/">hot-reload</a></li>
 <li><a class="" href="../../commands/clean/">clean</a></li>
 <li><a class="" href="../../commands/install/">install</a></li>
-<li><a class="" href="../../commands/ide-sync/">ide-sync</a></li>
+<li><a class="" href="../../commands/self-update/">self-update</a></li>
 </ul></div>
 <div class="side-group">
 <button class="side-group-toggle" type="button">설정<svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></button>
 <ul class="side-group-list">
-<li><a class="" href="../../configuration/stoke-toml/">stoke.toml</a></li>
+<li><a class="" href="../../configuration/cmakelists/">CMakeLists.txt</a></li>
 <li><a class="" href="../../configuration/profiles/">프로파일</a></li>
 <li><a class="" href="../../configuration/lock-file/">lock 파일</a></li>
 </ul></div>
@@ -65,42 +64,25 @@
 <button class="side-group-toggle" type="button">고급<svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></button>
 <ul class="side-group-list">
 <li><a class="active" href="../../advanced/compilers/">컴파일러</a></li>
-<li><a class="" href="../../advanced/workspaces/">워크스페이스</a></li>
-<li><a class="" href="../../advanced/cmake/">CMake, Meson</a></li>
-<li><a class="" href="../../advanced/cache/">빌드 캐시 공유</a></li>
-<li><a class="" href="../../advanced/ide-integration/">IDE 연동</a></li>
 </ul></div>
 <div class="side-group"><a class="side-top" href="../../troubleshooting/">문제 해결</a></div>
 <div class="side-group"><a class="side-top" href="../../faq/">FAQ</a></div>
 </nav></div>
   <main class="doc-content">
     <article>
-<h1 id="컴파일러">컴파일러</h1>
-<p>기본 컴파일러는 GCC입니다. Clang 또는 MSVC는 <a href="../../configuration/profiles/">프로파일</a>에서 지정합니다.</p>
-<h2 id="컴파일러-확인">컴파일러 확인</h2>
-<p>다음 명령어를 실행합니다.</p>
-<div class="highlight"><pre><span></span><code>stoke<span class="w"> </span>cpp<span class="w"> </span>list<span class="w">      </span><span class="c1"># C++ 컴파일러 목록</span>
-stoke<span class="w"> </span>c<span class="w"> </span>list<span class="w">        </span><span class="c1"># C 컴파일러 목록</span>
-stoke<span class="w"> </span>doctor<span class="w">        </span><span class="c1"># 컴파일러와 프로젝트 설정 점검</span>
-</code></pre></div>
-
-<h2 id="컴파일러-지정">컴파일러 지정</h2>
-<p><code>stoke.toml</code>에 프로파일을 추가합니다.</p>
-<div class="highlight"><pre><span></span><code><span class="k">[profiles.clang]</span>
-<span class="n">compiler</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"clang"</span>
-<span class="n">compile_flags</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">"-O2"</span><span class="p">,</span><span class="w"> </span><span class="s2">"-Wall"</span><span class="p">,</span><span class="w"> </span><span class="s2">"-Wextra"</span><span class="p">]</span>
-</code></pre></div>
-
-<p>다음 명령어를 실행합니다.</p>
-<div class="highlight"><pre><span></span><code>stoke<span class="w"> </span>build<span class="w"> </span>--profile<span class="w"> </span>clang
-</code></pre></div>
-
-<p>Windows에서는 <a href="../../commands/install/"><code>stoke install cpp</code></a>로 프로젝트 전용 GCC를 설치할 수 있습니다.</p>
+<h1 id="">컴파일러</h1>
+<h2 id="selection">선택</h2>
+<p>Windows에서는 GCC가 있으면 GCC를 선택합니다. 그 외에는 CMake가 선택합니다.</p>
+<h2 id="choosing-another">다른 컴파일러 지정</h2>
+<p><code>CC</code>, <code>CXX</code>, <code>CMAKE_GENERATOR</code>, <code>CMAKE_TOOLCHAIN_FILE</code> 중 필요한 환경 변수를 설정한 뒤 <code>stoke build --force</code>를 실행합니다.</p>
+<h2 id="local-gcc">프로젝트 전용 GCC</h2>
+<p><a href="../../commands/install/"><code>stoke install</code></a>을 참고합니다.</p>
     </article>
   </main>
   <div class="doc-toc-col"><nav class="page-toc"><div class="page-toc-title">이 페이지</div><ul>
-<li class=""><a href="#컴파일러-확인">컴파일러 확인</a></li>
-<li class=""><a href="#컴파일러-지정">컴파일러 지정</a></li>
+<li class=""><a href="#selection">선택</a></li>
+<li class=""><a href="#choosing-another">다른 컴파일러 지정</a></li>
+<li class=""><a href="#local-gcc">프로젝트 전용 GCC</a></li>
 </ul></nav></div>
 </div>
 <footer class="footer doc-footer">

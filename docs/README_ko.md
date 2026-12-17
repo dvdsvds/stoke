@@ -106,12 +106,12 @@ stoke_add_package(gabime/spdlog v1.17.0 OPTIONS SPDLOG_FMT_EXTERNAL=ON)
 
 | 명령어 | 기능 |
 | --- | --- |
-| `stoke init` / `stoke new` | 프로젝트 생성, `add_subdirectory()`로 추가 |
+| `stoke init` | 프로젝트 생성 |
 | `stoke add` / `stoke remove` | 라이브러리 관리 |
 | `stoke build` / `stoke run` / `stoke test` | CMake configure와 빌드, 실행, ctest 테스트 |
-| `stoke watch` / `stoke hot-reload` | 파일 변경 시 빌드 또는 재시작 |
+| `stoke clean` | 빌드 폴더 삭제 |
+| `stoke watch` | 코드가 바뀔 때마다 빌드 후 실행 |
 | `stoke install cpp` | 프로젝트 전용 GCC 설치 (Windows 다운로드만 지원) |
-| `stoke doctor` | cmake, 컴파일러, lock 파일 점검 |
 | `stoke self-update` | stoke 업데이트 |
 
 전체 목록을 확인하려면 `stoke --help`를 실행합니다.

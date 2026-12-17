@@ -37,7 +37,7 @@
 <button class="side-group-toggle" type="button">Libraries<svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></button>
 <ul class="side-group-list">
 <li><a class="" href="../../libraries/using/">Using libraries</a></li>
-<li><a class="" href="../../libraries/recipes/">Adding a library</a></li>
+<li><a class="" href="../../libraries/packages/">Library names</a></li>
 </ul></div>
 <div class="side-group expanded">
 <button class="side-group-toggle" type="button">Commands<svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></button>
@@ -49,15 +49,14 @@
 <li><a class="" href="../../commands/run/">run</a></li>
 <li><a class="" href="../../commands/test/">test</a></li>
 <li><a class="" href="../../commands/watch/">watch</a></li>
-<li><a class="" href="../../commands/hot-reload/">hot-reload</a></li>
 <li><a class="" href="../../commands/clean/">clean</a></li>
 <li><a class="" href="../../commands/install/">install</a></li>
-<li><a class="" href="../../commands/ide-sync/">ide-sync</a></li>
+<li><a class="" href="../../commands/self-update/">self-update</a></li>
 </ul></div>
 <div class="side-group">
 <button class="side-group-toggle" type="button">Configuration<svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></button>
 <ul class="side-group-list">
-<li><a class="" href="../../configuration/stoke-toml/">stoke.toml</a></li>
+<li><a class="" href="../../configuration/cmakelists/">CMakeLists.txt</a></li>
 <li><a class="" href="../../configuration/profiles/">Profiles</a></li>
 <li><a class="" href="../../configuration/lock-file/">Lock file</a></li>
 </ul></div>
@@ -65,10 +64,6 @@
 <button class="side-group-toggle" type="button">Advanced<svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></button>
 <ul class="side-group-list">
 <li><a class="" href="../../advanced/compilers/">Compilers</a></li>
-<li><a class="" href="../../advanced/workspaces/">Workspaces</a></li>
-<li><a class="" href="../../advanced/cmake/">CMake and Meson</a></li>
-<li><a class="" href="../../advanced/cache/">Shared build cache</a></li>
-<li><a class="" href="../../advanced/ide-integration/">IDE integration</a></li>
 </ul></div>
 <div class="side-group"><a class="side-top" href="../../troubleshooting/">Troubleshooting</a></div>
 <div class="side-group"><a class="side-top" href="../../faq/">FAQ</a></div>
@@ -76,130 +71,25 @@
   <main class="doc-content">
     <article>
 <h1 id="commands">Commands</h1>
-<p>Run <code>stoke --help</code>, or <code>stoke &lt;command&gt; --help</code>, for the built-in help.</p>
-<h2 id="projects">Projects</h2>
+<p><code>stoke &lt;command&gt; --help</code> shows the options of a command.</p>
 <table>
-<thead>
-<tr>
-<th>Command</th>
-<th>What it does</th>
-</tr>
-</thead>
+<thead><tr><th>Command</th><th>Does</th></tr></thead>
 <tbody>
-<tr>
-<td><a href="../../commands/init/"><code>stoke init</code></a></td>
-<td>Create a project</td>
-</tr>
-<tr>
-<td><a href="../../advanced/workspaces/"><code>stoke new</code></a></td>
-<td>Add a project to a workspace</td>
-</tr>
-<tr>
-<td><a href="../../commands/add/"><code>stoke add</code> / <code>remove</code></a></td>
-<td>Manage libraries</td>
-</tr>
-</tbody>
-</table>
-<h2 id="build">Build</h2>
-<table>
-<thead>
-<tr>
-<th>Command</th>
-<th>What it does</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><a href="../../commands/build/"><code>stoke build</code></a></td>
-<td>Build a target</td>
-</tr>
-<tr>
-<td><a href="../../commands/run/"><code>stoke run</code></a></td>
-<td>Run a target</td>
-</tr>
-<tr>
-<td><a href="../../commands/test/"><code>stoke test</code></a></td>
-<td>Build and run tests</td>
-</tr>
-<tr>
-<td><a href="../../commands/watch/"><code>stoke watch</code></a></td>
-<td>Rebuild on changes</td>
-</tr>
-<tr>
-<td><a href="../../commands/hot-reload/"><code>stoke hot-reload</code></a></td>
-<td>Rebuild and restart on changes</td>
-</tr>
-<tr>
-<td><a href="../../commands/clean/"><code>stoke clean</code></a></td>
-<td>Delete build output</td>
-</tr>
-</tbody>
-</table>
-<h2 id="compilers">Compilers</h2>
-<table>
-<thead>
-<tr>
-<th>Command</th>
-<th>What it does</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><a href="../../advanced/compilers/"><code>stoke c list</code> / <code>cpp list</code></a></td>
-<td>Show detected compilers</td>
-</tr>
-<tr>
-<td><a href="../../commands/install/"><code>stoke install</code> / <code>uninstall</code></a></td>
-<td>Project-local gcc</td>
-</tr>
-<tr>
-<td><a href="../../commands/install/"><code>stoke exec</code> / <code>env</code></a></td>
-<td>Use that gcc from your terminal</td>
-</tr>
-</tbody>
-</table>
-<h2 id="other">Other</h2>
-<table>
-<thead>
-<tr>
-<th>Command</th>
-<th>What it does</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>stoke doctor</code></td>
-<td>Check the compiler and project setup (<code>--json</code> for scripts)</td>
-</tr>
-<tr>
-<td><code>stoke self-update</code></td>
-<td>Update stoke (<code>--check</code> to only look)</td>
-</tr>
-<tr>
-<td><code>stoke completions bash</code></td>
-<td>Shell completion script (<code>bash</code>, <code>zsh</code>, <code>fish</code>)</td>
-</tr>
-<tr>
-<td><code>stoke git</code></td>
-<td>Menu for git add, commit and push</td>
-</tr>
-<tr>
-<td><a href="../../advanced/cache/"><code>stoke cache-server</code></a></td>
-<td>Share build results</td>
-</tr>
-<tr>
-<td><a href="../../commands/ide-sync/"><code>stoke ide-sync</code></a></td>
-<td>VSCode workspace for several projects</td>
-</tr>
+<tr><td><a href="../../commands/init/"><code>init</code></a></td><td>Create a project</td></tr>
+<tr><td><a href="../../commands/add/"><code>add</code></a></td><td>Add or remove a library</td></tr>
+<tr><td><a href="../../commands/build/"><code>build</code></a></td><td>Configure and build</td></tr>
+<tr><td><a href="../../commands/run/"><code>run</code></a></td><td>Build and run</td></tr>
+<tr><td><a href="../../commands/test/"><code>test</code></a></td><td>Build and run the tests</td></tr>
+<tr><td><a href="../../commands/watch/"><code>watch</code></a></td><td>Run again when the code changes</td></tr>
+<tr><td><a href="../../commands/clean/"><code>clean</code></a></td><td>Delete build output</td></tr>
+<tr><td><a href="../../commands/install/"><code>install</code></a></td><td>Install or remove a GCC</td></tr>
+<tr><td><a href="../../commands/self-update/"><code>self-update</code></a></td><td>Update stoke</td></tr>
 </tbody>
 </table>
     </article>
   </main>
   <div class="doc-toc-col"><nav class="page-toc"><div class="page-toc-title">On this page</div><ul>
-<li class=""><a href="#projects">Projects</a></li>
-<li class=""><a href="#build">Build</a></li>
-<li class=""><a href="#compilers">Compilers</a></li>
-<li class=""><a href="#other">Other</a></li>
+
 </ul></nav></div>
 </div>
 <footer class="footer doc-footer">

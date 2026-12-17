@@ -37,7 +37,7 @@
 <button class="side-group-toggle" type="button">Libraries<svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></button>
 <ul class="side-group-list">
 <li><a class="" href="../libraries/using/">Using libraries</a></li>
-<li><a class="" href="../libraries/recipes/">Adding a library</a></li>
+<li><a class="" href="../libraries/packages/">Library names</a></li>
 </ul></div>
 <div class="side-group">
 <button class="side-group-toggle" type="button">Commands<svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></button>
@@ -49,15 +49,14 @@
 <li><a class="" href="../commands/run/">run</a></li>
 <li><a class="" href="../commands/test/">test</a></li>
 <li><a class="" href="../commands/watch/">watch</a></li>
-<li><a class="" href="../commands/hot-reload/">hot-reload</a></li>
 <li><a class="" href="../commands/clean/">clean</a></li>
 <li><a class="" href="../commands/install/">install</a></li>
-<li><a class="" href="../commands/ide-sync/">ide-sync</a></li>
+<li><a class="" href="../commands/self-update/">self-update</a></li>
 </ul></div>
 <div class="side-group">
 <button class="side-group-toggle" type="button">Configuration<svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></button>
 <ul class="side-group-list">
-<li><a class="" href="../configuration/stoke-toml/">stoke.toml</a></li>
+<li><a class="" href="../configuration/cmakelists/">CMakeLists.txt</a></li>
 <li><a class="" href="../configuration/profiles/">Profiles</a></li>
 <li><a class="" href="../configuration/lock-file/">Lock file</a></li>
 </ul></div>
@@ -65,10 +64,6 @@
 <button class="side-group-toggle" type="button">Advanced<svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></button>
 <ul class="side-group-list">
 <li><a class="" href="../advanced/compilers/">Compilers</a></li>
-<li><a class="" href="../advanced/workspaces/">Workspaces</a></li>
-<li><a class="" href="../advanced/cmake/">CMake and Meson</a></li>
-<li><a class="" href="../advanced/cache/">Shared build cache</a></li>
-<li><a class="" href="../advanced/ide-integration/">IDE integration</a></li>
 </ul></div>
 <div class="side-group"><a class="side-top active" href="../troubleshooting/">Troubleshooting</a></div>
 <div class="side-group"><a class="side-top" href="../faq/">FAQ</a></div>
@@ -76,27 +71,23 @@
   <main class="doc-content">
     <article>
 <h1 id="troubleshooting">Troubleshooting</h1>
-<p>Start with <code>stoke doctor</code>.</p>
-<h2 id="add-isnt-a-valid-command">'add' isn't a valid command</h2>
-<p>An older stoke is running. <code>stoke --version</code> must be 4.1.0 or newer. On Windows, <code>where.exe stoke</code> shows which file runs.</p>
-<h2 id="no-cpp-compiler-gcc-detected">No cpp compiler (gcc) detected</h2>
-<p>Install a compiler and put it on your <code>PATH</code>.</p>
-<h2 id="version-conflict">Version conflict</h2>
-<p>See <a href="../libraries/using/#dependencies-and-conflicts">Dependencies and conflicts</a>.</p>
-<h2 id="checksum-differs-from-stokelock">Checksum differs from stoke.lock</h2>
-<p>The file behind a recipe changed. If that is expected, delete the lock file and build again.</p>
-<h2 id="the-build-output-looks-wrong">The build output looks wrong</h2>
-<p>Run <code>stoke build --force</code>, or <code>stoke clean</code>.</p>
+<h2 id="common-messages">Common messages</h2>
+<table>
+<thead><tr><th>Message</th><th>What to check</th></tr></thead>
+<tbody>
+<tr><td><code>no CMakeLists.txt with project()</code></td><td>Run the command inside the project folder</td></tr>
+<tr><td><code>cmake configure failed</code></td><td>The compiler installation and <code>PATH</code></td></tr>
+<tr><td><code>Version conflict</code></td><td>Choose a tag with <code>stoke add owner/repo@&lt;tag&gt;</code></td></tr>
+<tr><td><code>can't tell which target</code></td><td>Pass <code>--target</code> to <code>stoke add</code></td></tr>
+<tr><td>Wrong build output</td><td><code>stoke build --force</code> or <code>stoke clean</code></td></tr>
+</tbody>
+</table>
 <h2 id="still-stuck">Still stuck</h2>
-<p>Open an <a href="https://github.com/dvdsvds/stoke/issues">issue</a> with the output of <code>stoke doctor</code>.</p>
+<p>Open an <a href="https://github.com/dvdsvds/stoke/issues">issue</a> with the output of <code>stoke build -v</code>.</p>
     </article>
   </main>
   <div class="doc-toc-col"><nav class="page-toc"><div class="page-toc-title">On this page</div><ul>
-<li class=""><a href="#add-isnt-a-valid-command">'add' isn't a valid command</a></li>
-<li class=""><a href="#no-cpp-compiler-gcc-detected">No cpp compiler (gcc) detected</a></li>
-<li class=""><a href="#version-conflict">Version conflict</a></li>
-<li class=""><a href="#checksum-differs-from-stokelock">Checksum differs from stoke.lock</a></li>
-<li class=""><a href="#the-build-output-looks-wrong">The build output looks wrong</a></li>
+<li class=""><a href="#common-messages">Common messages</a></li>
 <li class=""><a href="#still-stuck">Still stuck</a></li>
 </ul></nav></div>
 </div>

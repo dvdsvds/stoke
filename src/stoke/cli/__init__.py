@@ -11,22 +11,16 @@ from stoke.cli.packages import cmd_add, cmd_remove
 from stoke.cli.messages import get_message as _
 
 from stoke.cli.utils import resolve_profile_from_args, add_debug_release_profile_args
-from stoke.cli.build import cmd_build, cmd_run, cmd_watch, cmd_hot_reload, cmd_test
+from stoke.cli.build import cmd_build, cmd_run, cmd_watch, cmd_test
 from stoke.cli.clean import cmd_clean
-from stoke.cli.tools import cmd_c_list, cmd_cpp_list
 from stoke.cli.install_lang import (
     cmd_install_language,
     cmd_list_language_versions,
     cmd_uninstall_language,
     SUPPORTED_LANGUAGES,
 )
-from stoke.cli.exec_cmd import cmd_exec
-from stoke.cli.doctor import cmd_doctor
 from stoke.cli.self_update import cmd_self_update
-from stoke.cli.completions import cmd_completions, cmd_complete_targets
-from stoke.cli.git_cmd import cmd_git
-from stoke.cli.new_cmd import cmd_new
-from stoke.init import cmd_init, cmd_init_noninteractive, cmd_init_workspace
+from stoke.init import cmd_init, cmd_init_noninteractive
 
 def _help_formatter(prog):
     """기본 HelpFormatter보다 넓게(터미널 폭까지) + 설명 칸을 더 띄움."""
@@ -72,16 +66,6 @@ def _build_parser():
     build_parser.add_argument("--force", action="store_true", help=_("build.force"))
     add_debug_release_profile_args(build_parser, "build")
 
-    # stoke c list
-    c_parser = subparsers.add_parser("c", help=_("c.help"), formatter_class=_help_formatter)
-    c_sub = c_parser.add_subparsers(dest="c_command", required=True)
-    c_sub.add_parser("list", help=_("c.list.help"), formatter_class=_help_formatter)
-
-    # stoke cpp list
-    cpp_parser = subparsers.add_parser("cpp", help=_("cpp.help"), formatter_class=_help_formatter)
-    cpp_sub = cpp_parser.add_subparsers(dest="cpp_command", required=True)
-    cpp_sub.add_parser("list", help=_("cpp.list.help"), formatter_class=_help_formatter)
-
     # stoke install <c|cpp>
     install_parser = subparsers.add_parser("install", help=_("install.help"), formatter_class=_help_formatter)
     install_parser.add_argument("tool", choices=list(SUPPORTED_LANGUAGES), metavar="<tool>", help=_("install.tool"))
@@ -112,16 +96,10 @@ def _build_parser():
     init_parser.add_argument("standard", nargs="?", help=_("init.standard"))
     init_parser.add_argument("-l", "--language", choices=["c", "cpp"], help="'c' or 'cpp' (default: cpp, or c when the standard is like c17)")
     init_parser.add_argument("--yes", action="store_true", help="Overwrite an existing CMakeLists.txt without prompting")
-    init_parser.add_argument("-w", "--workspace", action="store_true", help="Create a workspace root: a CMakeLists.txt that 'stoke new' adds projects to")
-
-    # stoke new <name> [-l c|cpp] [-V <standard>]  (monorepo: add a project as its own subdirectory)
-    new_parser = subparsers.add_parser("new", help=_("new.help"), formatter_class=_help_formatter)
-    new_parser.add_argument("name", help=_("new.name"))
-    new_parser.add_argument("-l", "--language", choices=["c", "cpp"], help=_("new.language"))
-    new_parser.add_argument("-V", "--version", help=_("new.version"))
 
     # stoke watch
     watch_parser = subparsers.add_parser("watch", help=_("watch.help"), formatter_class=_help_formatter)
+    watch_parser.add_argument("target", nargs="?", help=_("watch.target"))
     add_debug_release_profile_args(watch_parser, "watch")
 
     # stoke run
@@ -134,47 +112,16 @@ def _build_parser():
     test_parser.add_argument("target", nargs="?", help=_("test.target"))
     add_debug_release_profile_args(test_parser, "test")
 
-    # stoke exec [--target=X] -- <command...>
-    exec_parser = subparsers.add_parser("exec", help=_("exec.help"), formatter_class=_help_formatter)
-    exec_parser.add_argument("command_args", nargs=argparse.REMAINDER, help=_("exec.command"), metavar="command")
-
-    # stoke env [--shell=X] [--off]
-    env_parser = subparsers.add_parser("env", help=_("env.help"), formatter_class=_help_formatter)
-    env_parser.add_argument("--shell", choices=["bash", "zsh", "sh", "powershell", "pwsh"], help=_("env.shell"))
-    env_parser.add_argument("--off", action="store_true", help=_("env.off"))
-
-    # stoke doctor [--target=X]
-    doctor_parser = subparsers.add_parser("doctor", help=_("doctor.help"), formatter_class=_help_formatter)
-    doctor_parser.add_argument("--json", action="store_true", help=_("doctor.json"))
-
     # stoke self-update [--check] [--yes]
     self_update_parser = subparsers.add_parser("self-update", help=_("self-update.help"), formatter_class=_help_formatter)
     self_update_parser.add_argument("--check", action="store_true", help=_("self-update.check"))
     self_update_parser.add_argument("--yes", action="store_true", help=_("self-update.yes"))
-
-    # stoke completions <bash|zsh|fish>
-    completions_parser = subparsers.add_parser("completions", help=_("completions.help"), formatter_class=_help_formatter)
-    completions_parser.add_argument("shell", choices=["bash", "zsh", "fish"], help=_("completions.shell"))
-
-    # stoke complete-targets -- hidden, used by the generated shell completion scripts.
-    # help=SUPPRESS doesn't actually drop the row from the subcommand listing, so remove
-    # its pseudo-action from the listing directly (it stays reachable via .choices for parsing).
-    subparsers.add_parser("complete-targets")
-    subparsers._choices_actions = [a for a in subparsers._choices_actions if a.dest != "complete-targets"]
-
-    # stoke git -- interactive add/commit/push menu
-    subparsers.add_parser("git", help=_("git.help"), formatter_class=_help_formatter)
 
     # stoke cmake-deps <source> <out> -- hidden, called by cmake/stoke.cmake during configure.
     deps_parser = subparsers.add_parser("cmake-deps")
     deps_parser.add_argument("source_dir")
     deps_parser.add_argument("output")
     subparsers._choices_actions = [a for a in subparsers._choices_actions if a.dest != "cmake-deps"]
-
-    # stoke hot-reload
-    hotreload_parser = subparsers.add_parser("hot-reload", help=_("hot-reload.help"), formatter_class=_help_formatter)
-    hotreload_parser.add_argument("target", nargs="?", help=_("hot-reload.target"))
-    add_debug_release_profile_args(hotreload_parser, "hot-reload")
 
     return parser
 
@@ -214,12 +161,6 @@ def _dispatch(args):
         cmd_remove(args.package)
     elif args.command == "clean":
         cmd_clean(delete_lock=args.all)
-    elif args.command == "c":
-        if args.c_command == "list":
-            cmd_c_list()
-    elif args.command == "cpp":
-        if args.cpp_command == "list":
-            cmd_cpp_list()
     elif args.command == "install":
         if args.list:
             cmd_list_language_versions(args.tool, base_url=args.base_url)
@@ -228,9 +169,7 @@ def _dispatch(args):
     elif args.command == "uninstall":
         cmd_uninstall_language(args.tool, args.version)
     elif args.command == "init":
-        if args.workspace:
-            cmd_init_workspace(project_name=args.name, yes=args.yes)
-        elif args.name or args.standard or args.language or args.yes:
+        if args.name or args.standard or args.language or args.yes:
             cmd_init_noninteractive(
                 language=args.language,
                 project_name=args.name,
@@ -240,28 +179,10 @@ def _dispatch(args):
             )
         else:
             cmd_init()
-    elif args.command == "new":
-        cmd_new(name=args.name, language=args.language, version=args.version)
     elif args.command == "watch":
-        cmd_watch(profile=resolve_profile_from_args(args), verbose=args.verbose)
-    elif args.command == "hot-reload":
-        profile_name = resolve_profile_from_args(args)
-        cmd_hot_reload(args.target, profile=profile_name, verbose=args.verbose)
-    elif args.command == "exec":
-        cmd_exec(args.command_args)
-    elif args.command == "env":
-        from stoke.cli.env import cmd_env
-        cmd_env(args.shell, args.off)
-    elif args.command == "doctor":
-        cmd_doctor(args.json)
+        cmd_watch(args.target, profile=resolve_profile_from_args(args), verbose=args.verbose)
     elif args.command == "self-update":
         cmd_self_update(args.check, args.yes)
-    elif args.command == "completions":
-        cmd_completions(args.shell)
-    elif args.command == "complete-targets":
-        cmd_complete_targets()
-    elif args.command == "git":
-        cmd_git()
     elif args.command == "run":
         profile_name = resolve_profile_from_args(args)
         cmd_run(args.target, profile=profile_name)

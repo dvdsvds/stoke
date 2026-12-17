@@ -37,7 +37,7 @@
 <button class="side-group-toggle" type="button">Libraries<svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></button>
 <ul class="side-group-list">
 <li><a class="" href="../../libraries/using/">Using libraries</a></li>
-<li><a class="" href="../../libraries/recipes/">Adding a library</a></li>
+<li><a class="" href="../../libraries/packages/">Library names</a></li>
 </ul></div>
 <div class="side-group">
 <button class="side-group-toggle" type="button">Commands<svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></button>
@@ -49,15 +49,14 @@
 <li><a class="" href="../../commands/run/">run</a></li>
 <li><a class="" href="../../commands/test/">test</a></li>
 <li><a class="" href="../../commands/watch/">watch</a></li>
-<li><a class="" href="../../commands/hot-reload/">hot-reload</a></li>
 <li><a class="" href="../../commands/clean/">clean</a></li>
 <li><a class="" href="../../commands/install/">install</a></li>
-<li><a class="" href="../../commands/ide-sync/">ide-sync</a></li>
+<li><a class="" href="../../commands/self-update/">self-update</a></li>
 </ul></div>
 <div class="side-group">
 <button class="side-group-toggle" type="button">Configuration<svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></button>
 <ul class="side-group-list">
-<li><a class="" href="../../configuration/stoke-toml/">stoke.toml</a></li>
+<li><a class="" href="../../configuration/cmakelists/">CMakeLists.txt</a></li>
 <li><a class="" href="../../configuration/profiles/">Profiles</a></li>
 <li><a class="" href="../../configuration/lock-file/">Lock file</a></li>
 </ul></div>
@@ -65,10 +64,6 @@
 <button class="side-group-toggle" type="button">Advanced<svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></button>
 <ul class="side-group-list">
 <li><a class="" href="../../advanced/compilers/">Compilers</a></li>
-<li><a class="" href="../../advanced/workspaces/">Workspaces</a></li>
-<li><a class="" href="../../advanced/cmake/">CMake and Meson</a></li>
-<li><a class="" href="../../advanced/cache/">Shared build cache</a></li>
-<li><a class="" href="../../advanced/ide-integration/">IDE integration</a></li>
 </ul></div>
 <div class="side-group"><a class="side-top" href="../../troubleshooting/">Troubleshooting</a></div>
 <div class="side-group"><a class="side-top" href="../../faq/">FAQ</a></div>
@@ -78,45 +73,29 @@
 <h1 id="quick-start">Quick Start</h1>
 <p>Create a project, add a library and run it.</p>
 <h2 id="create-a-project">Create a project</h2>
-<div class="highlight"><pre><span></span><code>stoke<span class="w"> </span>init<span class="w"> </span>hello
-<span class="nb">cd</span><span class="w"> </span>hello
+<div class="highlight"><pre><span></span><code>stoke init hello
+cd hello
+stoke run
 </code></pre></div>
-
-<p>This creates a C++20 project with <code>stoke.toml</code> and <code>src/main.cpp</code>.</p>
 <h2 id="add-a-library">Add a library</h2>
-<div class="highlight"><pre><span></span><code>stoke<span class="w"> </span>add<span class="w"> </span>fmt
+<div class="highlight"><pre><span></span><code>stoke add fmt        <span class="c1"># pick a tag from the list</span>
 </code></pre></div>
-
-<p>stoke downloads the source, checks its SHA-256 and writes the version to <code>[dependencies]</code> in <code>stoke.toml</code>.</p>
-<h2 id="use-it">Use it</h2>
 <p>Replace <code>src/main.cpp</code>:</p>
-<div class="highlight"><pre><span></span><code><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;fmt/core.h&gt;</span>
+<div class="highlight"><pre><span></span><code>#include &lt;fmt/core.h&gt;
 
-<span class="kt">int</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
-<span class="w">    </span><span class="n">fmt</span><span class="o">::</span><span class="n">print</span><span class="p">(</span><span class="s">"Hello {}</span><span class="se">\n</span><span class="s">"</span><span class="p">,</span><span class="w"> </span><span class="mi">42</span><span class="p">);</span>
-<span class="p">}</span>
+int main() {
+    fmt::print("Hello {}\n", 42);
+}
 </code></pre></div>
-
-<h2 id="build-and-run">Build and run</h2>
-<div class="highlight"><pre><span></span><code>stoke<span class="w"> </span>build
-stoke<span class="w"> </span>run
+<h2 id="run-it">Run it</h2>
+<div class="highlight"><pre><span></span><code>stoke run
 </code></pre></div>
-
-<p><code>stoke build</code> compiles the library with your compiler. There are no include or link paths to set up.</p>
-<h2 id="next">Next</h2>
-<ul>
-<li><a href="../../libraries/using/">Using libraries</a>: versions, dependencies and conflicts</li>
-<li><a href="../../commands/init/">stoke init</a>: other standards and C projects</li>
-<li><a href="../../configuration/stoke-toml/">stoke.toml</a>: every setting</li>
-</ul>
     </article>
   </main>
   <div class="doc-toc-col"><nav class="page-toc"><div class="page-toc-title">On this page</div><ul>
 <li class=""><a href="#create-a-project">Create a project</a></li>
 <li class=""><a href="#add-a-library">Add a library</a></li>
-<li class=""><a href="#use-it">Use it</a></li>
-<li class=""><a href="#build-and-run">Build and run</a></li>
-<li class=""><a href="#next">Next</a></li>
+<li class=""><a href="#run-it">Run it</a></li>
 </ul></nav></div>
 </div>
 <footer class="footer doc-footer">

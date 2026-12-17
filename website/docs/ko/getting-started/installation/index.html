@@ -37,7 +37,7 @@
 <button class="side-group-toggle" type="button">라이브러리<svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></button>
 <ul class="side-group-list">
 <li><a class="" href="../../libraries/using/">라이브러리 사용</a></li>
-<li><a class="" href="../../libraries/recipes/">라이브러리 추가하기</a></li>
+<li><a class="" href="../../libraries/packages/">라이브러리 이름</a></li>
 </ul></div>
 <div class="side-group">
 <button class="side-group-toggle" type="button">명령어<svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></button>
@@ -49,15 +49,14 @@
 <li><a class="" href="../../commands/run/">run</a></li>
 <li><a class="" href="../../commands/test/">test</a></li>
 <li><a class="" href="../../commands/watch/">watch</a></li>
-<li><a class="" href="../../commands/hot-reload/">hot-reload</a></li>
 <li><a class="" href="../../commands/clean/">clean</a></li>
 <li><a class="" href="../../commands/install/">install</a></li>
-<li><a class="" href="../../commands/ide-sync/">ide-sync</a></li>
+<li><a class="" href="../../commands/self-update/">self-update</a></li>
 </ul></div>
 <div class="side-group">
 <button class="side-group-toggle" type="button">설정<svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></button>
 <ul class="side-group-list">
-<li><a class="" href="../../configuration/stoke-toml/">stoke.toml</a></li>
+<li><a class="" href="../../configuration/cmakelists/">CMakeLists.txt</a></li>
 <li><a class="" href="../../configuration/profiles/">프로파일</a></li>
 <li><a class="" href="../../configuration/lock-file/">lock 파일</a></li>
 </ul></div>
@@ -65,10 +64,6 @@
 <button class="side-group-toggle" type="button">고급<svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></button>
 <ul class="side-group-list">
 <li><a class="" href="../../advanced/compilers/">컴파일러</a></li>
-<li><a class="" href="../../advanced/workspaces/">워크스페이스</a></li>
-<li><a class="" href="../../advanced/cmake/">CMake, Meson</a></li>
-<li><a class="" href="../../advanced/cache/">빌드 캐시 공유</a></li>
-<li><a class="" href="../../advanced/ide-integration/">IDE 연동</a></li>
 </ul></div>
 <div class="side-group"><a class="side-top" href="../../troubleshooting/">문제 해결</a></div>
 <div class="side-group"><a class="side-top" href="../../faq/">FAQ</a></div>
@@ -96,7 +91,7 @@ tar<span class="w"> </span>xzf<span class="w"> </span>stoke-*.tar.gz<span class=
 <p>실행 파일에는 코드 서명이 없습니다. macOS의 Gatekeeper가 실행을 차단하면 <code>stoke</code> 파일을 Ctrl+클릭하고 <strong>열기</strong>를 선택합니다.</p>
 <h2 id="cc-컴파일러">C/C++ 컴파일러</h2>
 <p>C/C++ 프로젝트를 빌드하려면 GCC, Clang 또는 MSVC가 필요합니다.</p>
-<p>Windows에서는 프로젝트 전용 GCC를 설치할 수 있습니다. <code>stoke.toml</code>이 있는 프로젝트 폴더에서 다음 명령어를 실행합니다.</p>
+<p>Windows에서는 프로젝트 전용 GCC를 설치할 수 있습니다. 프로젝트 폴더에서 다음 명령어를 실행합니다.</p>
 <div class="highlight"><pre><span></span><code>stoke<span class="w"> </span>install<span class="w"> </span>cpp
 </code></pre></div>
 
@@ -116,13 +111,13 @@ tar<span class="w"> </span>xzf<span class="w"> </span>stoke-*.tar.gz<span class=
 <div class="highlight"><pre><span></span><code>gh<span class="w"> </span>attestation<span class="w"> </span>verify<span class="w"> </span>&lt;받은<span class="w"> </span>파일&gt;<span class="w"> </span>--owner<span class="w"> </span>dvdsvds
 </code></pre></div>
 
-<h2 id="소스에서-설치">소스에서 설치</h2>
-<p>Python 3.11 이상이 필요합니다. 다음 명령어를 실행합니다.</p>
-<div class="highlight"><pre><span></span><code>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/dvdsvds/stoke.git
-<span class="nb">cd</span><span class="w"> </span>stoke
-pip<span class="w"> </span>install<span class="w"> </span>-e<span class="w"> </span>.
-</code></pre></div>
-
+<h2 id="a-cc-compiler">CMake, git, C/C++ 컴파일러</h2>
+<p>다음 도구가 필요합니다.</p>
+<ul>
+<li>CMake 3.20 이상</li>
+<li>git (라이브러리 다운로드에 사용)</li>
+<li>GCC, Clang, MSVC 중 하나. Windows에서는 <a href="../../commands/install/"><code>stoke install cpp</code></a>로 프로젝트에 GCC를 내려받을 수 있습니다.</li>
+</ul>
 <h2 id="업데이트">업데이트</h2>
 <p>다음 명령어를 실행합니다.</p>
 <div class="highlight"><pre><span></span><code>stoke<span class="w"> </span>self-update<span class="w"> </span>--check<span class="w">   </span><span class="c1"># 업데이트 확인</span>
@@ -139,7 +134,7 @@ stoke<span class="w"> </span>self-update<span class="w">           </span><span 
 <li class=""><a href="#cc-컴파일러">C/C++ 컴파일러</a></li>
 <li class=""><a href="#설치-확인">설치 확인</a></li>
 <li class=""><a href="#다운로드-파일-검증-선택">다운로드 파일 검증 (선택)</a></li>
-<li class=""><a href="#소스에서-설치">소스에서 설치</a></li>
+<li class=""><a href="#a-cc-compiler">CMake, git, C/C++ 컴파일러</a></li>
 <li class=""><a href="#업데이트">업데이트</a></li>
 </ul></nav></div>
 </div>

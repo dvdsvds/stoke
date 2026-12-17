@@ -37,7 +37,7 @@
 <button class="side-group-toggle" type="button">라이브러리<svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></button>
 <ul class="side-group-list">
 <li><a class="" href="../../libraries/using/">라이브러리 사용</a></li>
-<li><a class="" href="../../libraries/recipes/">라이브러리 추가하기</a></li>
+<li><a class="" href="../../libraries/packages/">라이브러리 이름</a></li>
 </ul></div>
 <div class="side-group expanded">
 <button class="side-group-toggle" type="button">명령어<svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></button>
@@ -49,15 +49,14 @@
 <li><a class="active" href="../../commands/run/">run</a></li>
 <li><a class="" href="../../commands/test/">test</a></li>
 <li><a class="" href="../../commands/watch/">watch</a></li>
-<li><a class="" href="../../commands/hot-reload/">hot-reload</a></li>
 <li><a class="" href="../../commands/clean/">clean</a></li>
 <li><a class="" href="../../commands/install/">install</a></li>
-<li><a class="" href="../../commands/ide-sync/">ide-sync</a></li>
+<li><a class="" href="../../commands/self-update/">self-update</a></li>
 </ul></div>
 <div class="side-group">
 <button class="side-group-toggle" type="button">설정<svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></button>
 <ul class="side-group-list">
-<li><a class="" href="../../configuration/stoke-toml/">stoke.toml</a></li>
+<li><a class="" href="../../configuration/cmakelists/">CMakeLists.txt</a></li>
 <li><a class="" href="../../configuration/profiles/">프로파일</a></li>
 <li><a class="" href="../../configuration/lock-file/">lock 파일</a></li>
 </ul></div>
@@ -65,10 +64,6 @@
 <button class="side-group-toggle" type="button">고급<svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></button>
 <ul class="side-group-list">
 <li><a class="" href="../../advanced/compilers/">컴파일러</a></li>
-<li><a class="" href="../../advanced/workspaces/">워크스페이스</a></li>
-<li><a class="" href="../../advanced/cmake/">CMake, Meson</a></li>
-<li><a class="" href="../../advanced/cache/">빌드 캐시 공유</a></li>
-<li><a class="" href="../../advanced/ide-integration/">IDE 연동</a></li>
 </ul></div>
 <div class="side-group"><a class="side-top" href="../../troubleshooting/">문제 해결</a></div>
 <div class="side-group"><a class="side-top" href="../../faq/">FAQ</a></div>
@@ -76,20 +71,16 @@
   <main class="doc-content">
     <article>
 <h1 id="stoke-run">stoke run</h1>
-<p>빌드한 타겟을 실행합니다. 먼저 <code>stoke build</code>를 실행해야 합니다.</p>
-<h2 id="사용법">사용법</h2>
-<div class="highlight"><pre><span></span><code>stoke<span class="w"> </span>run<span class="w"> </span><span class="o">[</span>타겟<span class="o">]</span><span class="w"> </span><span class="o">[</span>--release<span class="w"> </span><span class="p">|</span><span class="w"> </span>--profile<span class="w"> </span>&lt;이름&gt;<span class="o">]</span>
-</code></pre></div>
-
-<h2 id="소스-파일-실행">소스 파일 실행</h2>
-<p>타겟에 없는 이름을 지정하면 같은 이름의 소스 파일을 빌드하고 실행합니다. 해당 파일에는 <code>main()</code>이 있어야 합니다. <code>main()</code>이 없는 소스 파일은 함께 링크합니다.</p>
-<div class="highlight"><pre><span></span><code>stoke<span class="w"> </span>run<span class="w"> </span>sim<span class="w">      </span><span class="c1"># src/sim.cpp 빌드 후 실행</span>
+<p>빌드한 뒤 실행 파일을 실행합니다.</p>
+<h2 id="usage">사용법</h2>
+<div class="highlight"><pre><span></span><code>stoke run                   <span class="c1"># 프로젝트 이름과 같은 타겟</span>
+stoke run &lt;target&gt;
+stoke run --release
 </code></pre></div>
     </article>
   </main>
   <div class="doc-toc-col"><nav class="page-toc"><div class="page-toc-title">이 페이지</div><ul>
-<li class=""><a href="#사용법">사용법</a></li>
-<li class=""><a href="#소스-파일-실행">소스 파일 실행</a></li>
+<li class=""><a href="#usage">사용법</a></li>
 </ul></nav></div>
 </div>
 <footer class="footer doc-footer">

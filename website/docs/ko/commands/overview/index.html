@@ -37,7 +37,7 @@
 <button class="side-group-toggle" type="button">라이브러리<svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></button>
 <ul class="side-group-list">
 <li><a class="" href="../../libraries/using/">라이브러리 사용</a></li>
-<li><a class="" href="../../libraries/recipes/">라이브러리 추가하기</a></li>
+<li><a class="" href="../../libraries/packages/">라이브러리 이름</a></li>
 </ul></div>
 <div class="side-group expanded">
 <button class="side-group-toggle" type="button">명령어<svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></button>
@@ -49,15 +49,14 @@
 <li><a class="" href="../../commands/run/">run</a></li>
 <li><a class="" href="../../commands/test/">test</a></li>
 <li><a class="" href="../../commands/watch/">watch</a></li>
-<li><a class="" href="../../commands/hot-reload/">hot-reload</a></li>
 <li><a class="" href="../../commands/clean/">clean</a></li>
 <li><a class="" href="../../commands/install/">install</a></li>
-<li><a class="" href="../../commands/ide-sync/">ide-sync</a></li>
+<li><a class="" href="../../commands/self-update/">self-update</a></li>
 </ul></div>
 <div class="side-group">
 <button class="side-group-toggle" type="button">설정<svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></button>
 <ul class="side-group-list">
-<li><a class="" href="../../configuration/stoke-toml/">stoke.toml</a></li>
+<li><a class="" href="../../configuration/cmakelists/">CMakeLists.txt</a></li>
 <li><a class="" href="../../configuration/profiles/">프로파일</a></li>
 <li><a class="" href="../../configuration/lock-file/">lock 파일</a></li>
 </ul></div>
@@ -65,141 +64,32 @@
 <button class="side-group-toggle" type="button">고급<svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></button>
 <ul class="side-group-list">
 <li><a class="" href="../../advanced/compilers/">컴파일러</a></li>
-<li><a class="" href="../../advanced/workspaces/">워크스페이스</a></li>
-<li><a class="" href="../../advanced/cmake/">CMake, Meson</a></li>
-<li><a class="" href="../../advanced/cache/">빌드 캐시 공유</a></li>
-<li><a class="" href="../../advanced/ide-integration/">IDE 연동</a></li>
 </ul></div>
 <div class="side-group"><a class="side-top" href="../../troubleshooting/">문제 해결</a></div>
 <div class="side-group"><a class="side-top" href="../../faq/">FAQ</a></div>
 </nav></div>
   <main class="doc-content">
     <article>
-<h1 id="명령어">명령어</h1>
-<p>도움말을 확인하려면 <code>stoke --help</code> 또는 <code>stoke &lt;명령어&gt; --help</code>를 실행합니다.</p>
-<h2 id="프로젝트">프로젝트</h2>
+<h1 id="">명령어</h1>
+<p><code>stoke &lt;command&gt; --help</code>는 명령어의 옵션을 보여줍니다.</p>
 <table>
-<thead>
-<tr>
-<th>명령어</th>
-<th>기능</th>
-</tr>
-</thead>
+<thead><tr><th>명령어</th><th>기능</th></tr></thead>
 <tbody>
-<tr>
-<td><a href="../../commands/init/"><code>stoke init</code></a></td>
-<td>프로젝트 생성</td>
-</tr>
-<tr>
-<td><a href="../../advanced/workspaces/"><code>stoke new</code></a></td>
-<td>워크스페이스에 프로젝트 추가</td>
-</tr>
-<tr>
-<td><a href="../../commands/add/"><code>stoke add</code> / <code>remove</code></a></td>
-<td>라이브러리 추가, 삭제</td>
-</tr>
-</tbody>
-</table>
-<h2 id="빌드">빌드</h2>
-<table>
-<thead>
-<tr>
-<th>명령어</th>
-<th>기능</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><a href="../../commands/build/"><code>stoke build</code></a></td>
-<td>타겟 빌드</td>
-</tr>
-<tr>
-<td><a href="../../commands/run/"><code>stoke run</code></a></td>
-<td>타겟 실행</td>
-</tr>
-<tr>
-<td><a href="../../commands/test/"><code>stoke test</code></a></td>
-<td>테스트 빌드와 실행</td>
-</tr>
-<tr>
-<td><a href="../../commands/watch/"><code>stoke watch</code></a></td>
-<td>파일 변경 시 빌드</td>
-</tr>
-<tr>
-<td><a href="../../commands/hot-reload/"><code>stoke hot-reload</code></a></td>
-<td>파일 변경 시 빌드와 재시작</td>
-</tr>
-<tr>
-<td><a href="../../commands/clean/"><code>stoke clean</code></a></td>
-<td>빌드 결과 삭제</td>
-</tr>
-</tbody>
-</table>
-<h2 id="컴파일러">컴파일러</h2>
-<table>
-<thead>
-<tr>
-<th>명령어</th>
-<th>기능</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><a href="../../advanced/compilers/"><code>stoke c list</code> / <code>cpp list</code></a></td>
-<td>감지된 컴파일러 표시</td>
-</tr>
-<tr>
-<td><a href="../../commands/install/"><code>stoke install</code> / <code>uninstall</code></a></td>
-<td>프로젝트 전용 GCC 설치, 삭제</td>
-</tr>
-<tr>
-<td><a href="../../commands/install/"><code>stoke exec</code> / <code>env</code></a></td>
-<td>프로젝트 전용 GCC를 터미널에서 사용</td>
-</tr>
-</tbody>
-</table>
-<h2 id="기타">기타</h2>
-<table>
-<thead>
-<tr>
-<th>명령어</th>
-<th>기능</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>stoke doctor</code></td>
-<td>컴파일러와 프로젝트 설정 점검 (<code>--json</code> 지원)</td>
-</tr>
-<tr>
-<td><code>stoke self-update</code></td>
-<td>stoke 업데이트 (<code>--check</code>는 확인만 실행)</td>
-</tr>
-<tr>
-<td><code>stoke completions bash</code></td>
-<td>셸 자동완성 스크립트 출력 (<code>bash</code>, <code>zsh</code>, <code>fish</code>)</td>
-</tr>
-<tr>
-<td><code>stoke git</code></td>
-<td>git add, commit, push 메뉴</td>
-</tr>
-<tr>
-<td><a href="../../advanced/cache/"><code>stoke cache-server</code></a></td>
-<td>빌드 캐시 서버 실행</td>
-</tr>
-<tr>
-<td><a href="../../commands/ide-sync/"><code>stoke ide-sync</code></a></td>
-<td>여러 프로젝트의 VSCode 워크스페이스 생성</td>
-</tr>
+<tr><td><a href="../../commands/init/"><code>init</code></a></td><td>프로젝트 생성</td></tr>
+<tr><td><a href="../../commands/add/"><code>add</code></a></td><td>라이브러리 추가와 제거</td></tr>
+<tr><td><a href="../../commands/build/"><code>build</code></a></td><td>configure와 빌드</td></tr>
+<tr><td><a href="../../commands/run/"><code>run</code></a></td><td>빌드 후 실행</td></tr>
+<tr><td><a href="../../commands/test/"><code>test</code></a></td><td>테스트 빌드와 실행</td></tr>
+<tr><td><a href="../../commands/watch/"><code>watch</code></a></td><td>코드가 바뀌면 다시 실행</td></tr>
+<tr><td><a href="../../commands/clean/"><code>clean</code></a></td><td>빌드 결과 삭제</td></tr>
+<tr><td><a href="../../commands/install/"><code>install</code></a></td><td>GCC 설치와 제거</td></tr>
+<tr><td><a href="../../commands/self-update/"><code>self-update</code></a></td><td>stoke 업데이트</td></tr>
 </tbody>
 </table>
     </article>
   </main>
   <div class="doc-toc-col"><nav class="page-toc"><div class="page-toc-title">이 페이지</div><ul>
-<li class=""><a href="#프로젝트">프로젝트</a></li>
-<li class=""><a href="#빌드">빌드</a></li>
-<li class=""><a href="#컴파일러">컴파일러</a></li>
-<li class=""><a href="#기타">기타</a></li>
+
 </ul></nav></div>
 </div>
 <footer class="footer doc-footer">

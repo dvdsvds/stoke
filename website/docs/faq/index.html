@@ -37,7 +37,7 @@
 <button class="side-group-toggle" type="button">Libraries<svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></button>
 <ul class="side-group-list">
 <li><a class="" href="../libraries/using/">Using libraries</a></li>
-<li><a class="" href="../libraries/recipes/">Adding a library</a></li>
+<li><a class="" href="../libraries/packages/">Library names</a></li>
 </ul></div>
 <div class="side-group">
 <button class="side-group-toggle" type="button">Commands<svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></button>
@@ -49,15 +49,14 @@
 <li><a class="" href="../commands/run/">run</a></li>
 <li><a class="" href="../commands/test/">test</a></li>
 <li><a class="" href="../commands/watch/">watch</a></li>
-<li><a class="" href="../commands/hot-reload/">hot-reload</a></li>
 <li><a class="" href="../commands/clean/">clean</a></li>
 <li><a class="" href="../commands/install/">install</a></li>
-<li><a class="" href="../commands/ide-sync/">ide-sync</a></li>
+<li><a class="" href="../commands/self-update/">self-update</a></li>
 </ul></div>
 <div class="side-group">
 <button class="side-group-toggle" type="button">Configuration<svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></button>
 <ul class="side-group-list">
-<li><a class="" href="../configuration/stoke-toml/">stoke.toml</a></li>
+<li><a class="" href="../configuration/cmakelists/">CMakeLists.txt</a></li>
 <li><a class="" href="../configuration/profiles/">Profiles</a></li>
 <li><a class="" href="../configuration/lock-file/">Lock file</a></li>
 </ul></div>
@@ -65,10 +64,6 @@
 <button class="side-group-toggle" type="button">Advanced<svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></button>
 <ul class="side-group-list">
 <li><a class="" href="../advanced/compilers/">Compilers</a></li>
-<li><a class="" href="../advanced/workspaces/">Workspaces</a></li>
-<li><a class="" href="../advanced/cmake/">CMake and Meson</a></li>
-<li><a class="" href="../advanced/cache/">Shared build cache</a></li>
-<li><a class="" href="../advanced/ide-integration/">IDE integration</a></li>
 </ul></div>
 <div class="side-group"><a class="side-top" href="../troubleshooting/">Troubleshooting</a></div>
 <div class="side-group"><a class="side-top active" href="../faq/">FAQ</a></div>
@@ -76,25 +71,21 @@
   <main class="doc-content">
     <article>
 <h1 id="faq">FAQ</h1>
-<p>Common questions.</p>
-<h2 id="which-languages-are-supported">Which languages are supported?</h2>
-<p>C and C++. Releases up to 3.0.0 also built other languages; that support was removed in 4.0.0. To keep using them, stay on <a href="https://github.com/dvdsvds/stoke/releases">3.0.0</a>.</p>
-<h2 id="does-it-replace-cmake">Does it replace CMake?</h2>
-<p>For new projects you don't need it. Existing CMake projects can keep their <code>CMakeLists.txt</code>, see <a href="../advanced/cmake/">CMake and Meson</a>.</p>
-<h2 id="how-many-libraries-are-there">How many libraries are there?</h2>
-<p>Two so far, fmt and spdlog. You can <a href="../libraries/recipes/">add one</a>.</p>
-<h2 id="does-it-use-vcpkg-or-conan">Does it use vcpkg or Conan?</h2>
-<p>No. stoke has its own recipes. vcpkg support was removed in 4.0.0.</p>
-<h2 id="is-it-ready-for-production">Is it ready for production?</h2>
-<p>stoke is at an early stage. Verify it on a small project first.</p>
+<h2 id="does-stoke-replace-cmake">Does stoke replace CMake?</h2>
+<p>No. stoke creates a CMake project, adds libraries to it and runs CMake and ctest.</p>
+<h2 id="is-stoke-toml-still-used">Is stoke.toml still used?</h2>
+<p>No. The project is described by <code>CMakeLists.txt</code>.</p>
+<h2 id="do-i-need-vcpkg-or-conan">Do I need vcpkg or Conan?</h2>
+<p>No. Libraries come from their GitHub repositories.</p>
+<h2 id="which-platforms-are-supported">Which platforms are supported?</h2>
+<p>Release builds are provided for Windows, macOS and Linux.</p>
     </article>
   </main>
   <div class="doc-toc-col"><nav class="page-toc"><div class="page-toc-title">On this page</div><ul>
-<li class=""><a href="#which-languages-are-supported">Which languages are supported?</a></li>
-<li class=""><a href="#does-it-replace-cmake">Does it replace CMake?</a></li>
-<li class=""><a href="#how-many-libraries-are-there">How many libraries are there?</a></li>
-<li class=""><a href="#does-it-use-vcpkg-or-conan">Does it use vcpkg or Conan?</a></li>
-<li class=""><a href="#is-it-ready-for-production">Is it ready for production?</a></li>
+<li class=""><a href="#does-stoke-replace-cmake">Does stoke replace CMake?</a></li>
+<li class=""><a href="#is-stoke-toml-still-used">Is stoke.toml still used?</a></li>
+<li class=""><a href="#do-i-need-vcpkg-or-conan">Do I need vcpkg or Conan?</a></li>
+<li class=""><a href="#which-platforms-are-supported">Which platforms are supported?</a></li>
 </ul></nav></div>
 </div>
 <footer class="footer doc-footer">

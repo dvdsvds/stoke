@@ -1,4 +1,4 @@
-"""stoke watch / hot-reload: 파일이 바뀌면 다시 빌드 (hot-reload는 실행 파일도 재시작)."""
+"""stoke watch: 빌드해서 실행 결과를 보여주고, 파일이 바뀌면 다시 빌드해서 실행."""
 import subprocess
 import sys
 import threading
@@ -54,6 +54,7 @@ class _DebouncedHandler(FileSystemEventHandler):
 def _stop(process: subprocess.Popen | None) -> None:
     if process is None or process.poll() is not None:
         return
+    process.stopped = True
     process.terminate()
     try:
         process.wait(timeout=GRACEFUL_TIMEOUT_SECONDS)
@@ -62,9 +63,14 @@ def _stop(process: subprocess.Popen | None) -> None:
         process.wait(timeout=2)
 
 
-def watch(root: Path, profile: str = "debug", target: str | None = None,
-          verbose: bool = False, restart: bool = False) -> None:
-    label = "[hot-reload]" if restart else "[watch]"
+def _report_exit(process: subprocess.Popen) -> None:
+    """프로그램이 스스로 끝나면 알림 (재시작하려고 종료시킨 경우는 제외)."""
+    code = process.wait()
+    if not getattr(process, "stopped", False):
+        print(f"\n[watch] Exited with code {code}. Waiting for changes... (Ctrl+C to stop)", flush=True)
+
+
+def watch(root: Path, profile: str = "debug", target: str | None = None, verbose: bool = False) -> None:
     process: subprocess.Popen | None = None
     lock = threading.Lock()
 
@@ -75,13 +81,12 @@ def watch(root: Path, profile: str = "debug", target: str | None = None,
             process = None
             try:
                 directory = cmake.build(root, profile, verbose=verbose)
-                if restart:
-                    executable = cmake.pick_executable(root, directory, profile, target)
-                    print(f"{label} Starting: {executable}", flush=True)
-                    process = subprocess.Popen([str(executable)], cwd=str(root), env=cmake.run_env(directory))
+                executable = cmake.pick_executable(root, directory, profile, target)
+                print(f"\n[watch] Running: {executable}", flush=True)
+                process = subprocess.Popen([str(executable)], cwd=str(root), env=cmake.run_env(directory))
+                threading.Thread(target=_report_exit, args=(process,), daemon=True).start()
             except (RuntimeError, OSError) as e:
-                print(f"\n{label} {e}", file=sys.stderr)
-            print(f"{label} Waiting for changes... (Ctrl+C to stop)", flush=True)
+                print(f"\n[watch] {e}\n[watch] Waiting for changes... (Ctrl+C to stop)", file=sys.stderr, flush=True)
 
     rebuild()
     observer = Observer()
@@ -91,7 +96,7 @@ def watch(root: Path, profile: str = "debug", target: str | None = None,
         while True:
             time.sleep(1)
     except KeyboardInterrupt:
-        print(f"\n{label} Stopping...")
+        print("\n[watch] Stopping...")
     finally:
         observer.stop()
         _stop(process)

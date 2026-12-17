@@ -37,7 +37,7 @@
 <button class="side-group-toggle" type="button">Libraries<svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></button>
 <ul class="side-group-list">
 <li><a class="" href="../../libraries/using/">Using libraries</a></li>
-<li><a class="" href="../../libraries/recipes/">Adding a library</a></li>
+<li><a class="" href="../../libraries/packages/">Library names</a></li>
 </ul></div>
 <div class="side-group expanded">
 <button class="side-group-toggle" type="button">Commands<svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></button>
@@ -49,15 +49,14 @@
 <li><a class="" href="../../commands/run/">run</a></li>
 <li><a class="" href="../../commands/test/">test</a></li>
 <li><a class="" href="../../commands/watch/">watch</a></li>
-<li><a class="" href="../../commands/hot-reload/">hot-reload</a></li>
 <li><a class="" href="../../commands/clean/">clean</a></li>
 <li><a class="" href="../../commands/install/">install</a></li>
-<li><a class="" href="../../commands/ide-sync/">ide-sync</a></li>
+<li><a class="" href="../../commands/self-update/">self-update</a></li>
 </ul></div>
 <div class="side-group">
 <button class="side-group-toggle" type="button">Configuration<svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></button>
 <ul class="side-group-list">
-<li><a class="" href="../../configuration/stoke-toml/">stoke.toml</a></li>
+<li><a class="" href="../../configuration/cmakelists/">CMakeLists.txt</a></li>
 <li><a class="" href="../../configuration/profiles/">Profiles</a></li>
 <li><a class="" href="../../configuration/lock-file/">Lock file</a></li>
 </ul></div>
@@ -65,10 +64,6 @@
 <button class="side-group-toggle" type="button">Advanced<svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></button>
 <ul class="side-group-list">
 <li><a class="" href="../../advanced/compilers/">Compilers</a></li>
-<li><a class="" href="../../advanced/workspaces/">Workspaces</a></li>
-<li><a class="" href="../../advanced/cmake/">CMake and Meson</a></li>
-<li><a class="" href="../../advanced/cache/">Shared build cache</a></li>
-<li><a class="" href="../../advanced/ide-integration/">IDE integration</a></li>
 </ul></div>
 <div class="side-group"><a class="side-top" href="../../troubleshooting/">Troubleshooting</a></div>
 <div class="side-group"><a class="side-top" href="../../faq/">FAQ</a></div>
@@ -78,53 +73,27 @@
 <h1 id="stoke-init">stoke init</h1>
 <p>Create a C or C++ project.</p>
 <h2 id="usage">Usage</h2>
-<div class="highlight"><pre><span></span><code>stoke<span class="w"> </span>init<span class="w">                  </span><span class="c1"># asks questions</span>
-stoke<span class="w"> </span>init<span class="w"> </span>myapp<span class="w">            </span><span class="c1"># new folder myapp, C++20</span>
-stoke<span class="w"> </span>init<span class="w"> </span>myapp<span class="w"> </span><span class="m">23</span><span class="w">         </span><span class="c1"># C++23</span>
-stoke<span class="w"> </span>init<span class="w"> </span>mylib<span class="w"> </span>c17<span class="w">        </span><span class="c1"># C17</span>
+<div class="highlight"><pre><span></span><code>stoke init                      <span class="c1"># interactive</span>
+stoke init myapp                <span class="c1"># C++20 project in ./myapp</span>
+stoke init myapp 23             <span class="c1"># C++23</span>
+stoke init mylib c17            <span class="c1"># C17</span>
 </code></pre></div>
-
-<p>With a name, stoke creates that folder. The standard can be written as <code>20</code>, <code>c++23</code>, <code>cpp17</code> or <code>c17</code>.</p>
-<p>C standards: <code>c89</code>, <code>c99</code>, <code>c11</code>, <code>c17</code>. C++ standards: <code>c++11</code>, <code>c++14</code>, <code>c++17</code>, <code>c++20</code>, <code>c++23</code>.</p>
 <h2 id="options">Options</h2>
 <table>
-<thead>
-<tr>
-<th>Option</th>
-<th>Meaning</th>
-</tr>
-</thead>
+<thead><tr><th>Option</th><th>Meaning</th></tr></thead>
 <tbody>
-<tr>
-<td><code>-l c</code>, <code>-l cpp</code></td>
-<td>Language (default C++, or C for a standard like <code>c17</code>)</td>
-</tr>
-<tr>
-<td><code>--lock-mode commit</code></td>
-<td>Keep <code>stoke.lock</code> in the project and commit it (default)</td>
-</tr>
-<tr>
-<td><code>--lock-mode local</code></td>
-<td>Keep the lock file inside <code>.stoke/</code></td>
-</tr>
-<tr>
-<td><code>--yes</code></td>
-<td>Overwrite an existing <code>stoke.toml</code> without asking</td>
-</tr>
-<tr>
-<td><code>-w</code>, <code>--workspace</code></td>
-<td>Create a <a href="../../advanced/workspaces/">workspace</a> root</td>
-</tr>
+<tr><td><code>-l c</code>, <code>-l cpp</code></td><td>Language. C++ by default; a standard like <code>c17</code> means C</td></tr>
+<tr><td><code>--yes</code></td><td>Overwrite an existing <code>CMakeLists.txt</code> without asking</td></tr>
 </tbody>
 </table>
-<h2 id="interactive-setup">Interactive setup</h2>
-<p><code>stoke init</code> with no arguments asks for the project name, git setup, language, standard, lock file mode and IDE integration.</p>
+<h2 id="what-is-created">What is created</h2>
+<p><code>CMakeLists.txt</code>, <code>cmake/stoke.cmake</code>, <code>include/</code>, <code>src/</code>, <code>tests/</code> and <code>.gitignore</code>. Example sources are not written when <code>src/</code> already has files.</p>
     </article>
   </main>
   <div class="doc-toc-col"><nav class="page-toc"><div class="page-toc-title">On this page</div><ul>
 <li class=""><a href="#usage">Usage</a></li>
 <li class=""><a href="#options">Options</a></li>
-<li class=""><a href="#interactive-setup">Interactive setup</a></li>
+<li class=""><a href="#what-is-created">What is created</a></li>
 </ul></nav></div>
 </div>
 <footer class="footer doc-footer">

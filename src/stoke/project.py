@@ -223,18 +223,6 @@ def remove_package(root: Path, name: str) -> bool:
     return bool(spans)
 
 
-def add_subdirectory(root: Path, name: str) -> None:
-    """루트 CMakeLists.txt에 add_subdirectory(name) 추가."""
-    path = root / "CMakeLists.txt"
-    content = _read(path)
-    if name in _SUBDIRECTORY_RE.findall(_without_comments(content)):
-        return
-    newline = "\r\n" if "\r\n" in content else "\n"
-    if content and not content.endswith("\n"):
-        content += newline
-    _write(path, content + f"add_subdirectory({name}){newline}")
-
-
 def ensure_gitignore(root: Path) -> None:
     path = root / ".gitignore"
     existing = path.read_text(encoding="utf-8") if path.is_file() else ""

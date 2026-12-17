@@ -1,7 +1,6 @@
 """CLI 메시지 다국어 지원."""
 import os
 
-
 MESSAGES = {
     "en": {
         # stoke
@@ -15,12 +14,6 @@ MESSAGES = {
         "build.release": "Release build",
         "build.profile": "CMake build type (e.g. RelWithDebInfo, MinSizeRel)",
         "build.verbose": "Show detailed build output",
-
-        # c/cpp tools
-        "c.help": "C compiler tools",
-        "c.list.help": "List installed C compilers",
-        "cpp.help": "C++ compiler tools",
-        "cpp.list.help": "List installed C++ compilers",
 
         # install/uninstall
         "add.help": "Add a library from a GitHub repository",
@@ -44,7 +37,8 @@ MESSAGES = {
         "init.standard": "C/C++ standard, e.g. 20, c++23, c17 (default: c++20)",
 
         # watch
-        "watch.help": "Watch for file changes and rebuild automatically",
+        "watch.help": "Build and run, and do it again whenever the code changes",
+        "watch.target": "Executable target (default: the one named after the project)",
         "watch.debug": "Debug build (default)",
         "watch.release": "Release build",
         "watch.profile": "CMake build type",
@@ -57,14 +51,6 @@ MESSAGES = {
         "run.release": "Run release build",
         "run.profile": "CMake build type",
 
-        # hot-reload
-        "hot-reload.help": "Watch, rebuild, and restart the running process on changes",
-        "hot-reload.target": "Executable target",
-        "hot-reload.debug": "Debug build (default)",
-        "hot-reload.release": "Release build",
-        "hot-reload.profile": "CMake build type",
-        "hot-reload.verbose": "Show detailed build output",
-
         # test
         "test.help": "Build and run the tests with ctest",
         "test.target": "Only run tests whose name matches this regex",
@@ -73,36 +59,10 @@ MESSAGES = {
         "test.profile": "CMake build type",
         "test.verbose": "Show detailed test output",
 
-        # exec
-        "exec.help": "Run a command with the project-local gcc on PATH (e.g. 'stoke exec -- gcc --version')",
-        "exec.command": "Command to run (put -- before it to separate from stoke's own flags)",
-
-        # env
-        "env.help": "Print a script that puts the project-local gcc on PATH",
-        "env.shell": "Shell to generate for (default: powershell on Windows, bash elsewhere)",
-        "env.off": "Print a script that removes what 'stoke env' added",
-
-        # doctor
-        "doctor.help": "Check cmake, compiler and lock file without building",
-        "doctor.json": "Print machine-readable JSON instead of human-readable text",
-
         # self-update
         "self-update.help": "Update the standalone stoke binary to the latest release",
         "self-update.check": "Only check whether a newer version is available, don't install it",
         "self-update.yes": "Don't prompt for confirmation before updating",
-
-        # completions
-        "completions.help": "Print a shell completion script for bash/zsh/fish",
-        "completions.shell": "Shell to generate a completion script for",
-
-        # git
-        "git.help": "Interactive menu to add/commit/push (requires an existing git repo)",
-
-        # new
-        "new.help": "Create a project in a subdirectory and add_subdirectory() it from here",
-        "new.name": "Project name (also the subdirectory name)",
-        "new.language": "'c' or 'cpp' (default: cpp)",
-        "new.version": "C/C++ standard, e.g. 20, c++23, c17",
     },
     "ko": {
         # stoke
@@ -116,12 +76,6 @@ MESSAGES = {
         "build.release": "Release 빌드",
         "build.profile": "CMake 빌드 타입 (예: RelWithDebInfo, MinSizeRel)",
         "build.verbose": "상세 빌드 출력 표시",
-
-        # c/cpp tools
-        "c.help": "C 컴파일러 도구",
-        "c.list.help": "설치된 C 컴파일러 목록",
-        "cpp.help": "C++ 컴파일러 도구",
-        "cpp.list.help": "설치된 C++ 컴파일러 목록",
 
         # install/uninstall
         "add.help": "GitHub 저장소의 라이브러리 추가",
@@ -145,7 +99,8 @@ MESSAGES = {
         "init.standard": "C/C++ 표준, 예: 20, c++23, c17 (기본값: c++20)",
 
         # watch
-        "watch.help": "파일 변경 감시 및 자동 재빌드",
+        "watch.help": "빌드해 실행하고, 코드가 바뀌면 다시 빌드해 실행",
+        "watch.target": "실행 파일 타겟 (기본: 프로젝트 이름과 같은 것)",
         "watch.debug": "Debug 빌드 (기본)",
         "watch.release": "Release 빌드",
         "watch.profile": "CMake 빌드 타입",
@@ -158,14 +113,6 @@ MESSAGES = {
         "run.release": "Release 빌드 실행",
         "run.profile": "CMake 빌드 타입",
 
-        # hot-reload
-        "hot-reload.help": "감시, 재빌드, 실행 프로세스 재시작",
-        "hot-reload.target": "실행 파일 타겟",
-        "hot-reload.debug": "Debug 빌드 (기본)",
-        "hot-reload.release": "Release 빌드",
-        "hot-reload.profile": "CMake 빌드 타입",
-        "hot-reload.verbose": "상세 빌드 출력 표시",
-
         # test
         "test.help": "빌드 후 ctest로 테스트 실행",
         "test.target": "이름이 이 정규식에 맞는 테스트만 실행",
@@ -174,36 +121,10 @@ MESSAGES = {
         "test.profile": "CMake 빌드 타입",
         "test.verbose": "상세 테스트 출력 표시",
 
-        # exec
-        "exec.help": "프로젝트 로컬 gcc를 PATH에 얹은 채로 명령 실행 (예: 'stoke exec -- gcc --version')",
-        "exec.command": "실행할 명령 (stoke 자체 플래그와 구분하려면 앞에 -- 를 붙일 것)",
-
-        # env
-        "env.help": "프로젝트 로컬 gcc를 PATH에 올리는 스크립트 출력",
-        "env.shell": "생성할 셸 (기본: Windows는 powershell, 그 외 bash)",
-        "env.off": "'stoke env'가 추가한 항목을 제거하는 스크립트 출력",
-
-        # doctor
-        "doctor.help": "빌드 없이 cmake, 컴파일러, lock 파일 점검",
-        "doctor.json": "사람이 읽는 텍스트 대신 기계가 읽는 JSON 출력",
-
         # self-update
         "self-update.help": "단일 실행 파일 배포판 stoke를 최신 릴리스로 업데이트",
         "self-update.check": "새 버전이 있는지 확인만 하고 설치는 안 함",
         "self-update.yes": "업데이트 전 확인 프롬프트 생략",
-
-        # completions
-        "completions.help": "bash/zsh/fish용 셸 자동완성 스크립트 출력",
-        "completions.shell": "자동완성 스크립트를 생성할 셸",
-
-        # git
-        "git.help": "add/commit/push 대화형 메뉴 (기존 git 저장소 필요)",
-
-        # new
-        "new.help": "하위 폴더에 프로젝트를 만들고 여기서 add_subdirectory()로 연결",
-        "new.name": "프로젝트 이름 (서브디렉토리 이름으로도 씀)",
-        "new.language": "'c' 또는 'cpp' (기본값: cpp)",
-        "new.version": "C/C++ 표준, 예: 20, c++23, c17",
     },
 }
 
