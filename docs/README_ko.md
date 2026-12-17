@@ -22,7 +22,7 @@ stoke build
 stoke run
 ```
 
-> **초기 단계입니다.** stoke는 CMake 프로젝트를 빌드하며 `stoke.toml`은 더 이상 읽지 않습니다. 4.1.0까지의 릴리스는 `stoke.toml`을 사용합니다. 라이브러리는 GitHub 저장소에서 바로 가져옵니다. 문서는 [문서 사이트](https://dvdsvds.github.io/stoke/ko/)에 있습니다.
+> **초기 단계입니다.** stoke는 CMake 프로젝트를 빌드합니다. 라이브러리는 GitHub 저장소에서 바로 가져옵니다. 문서는 [문서 사이트](https://dvdsvds.github.io/stoke/ko/)에 있습니다.
 
 사용법은 [사용 설명서](HOW_TO_USE_KO.md)에 있습니다.
 
@@ -53,7 +53,7 @@ echo 'export PATH="$HOME/.local/share/stoke:$PATH"' >> ~/.bashrc   # zsh는 ~/.z
 모든 릴리스 파일은 GitHub Actions가 빌드하며 [빌드 증명(provenance attestation)](https://docs.github.com/en/actions/security-guides/using-artifact-attestations-to-establish-provenance-for-builds)이 붙어 있습니다. [GitHub CLI](https://cli.github.com)로 검증하려면 다음 명령어를 실행합니다.
 
 ```bash
-gh attestation verify stoke-4.0.1-linux-x86_64.tar.gz --owner dvdsvds
+gh attestation verify stoke-1.0.0-linux-x86_64.tar.gz --owner dvdsvds
 ```
 
 ### 소스에서 설치

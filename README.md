@@ -22,7 +22,7 @@ stoke build
 stoke run
 ```
 
-> **Early stage.** stoke builds CMake projects and no longer reads `stoke.toml`; releases up to 4.1.0 use it. Libraries come straight from their GitHub repositories. See the [documentation site](https://dvdsvds.github.io/stoke/).
+> **Early stage.** stoke builds CMake projects. Libraries come straight from their GitHub repositories. See the [documentation site](https://dvdsvds.github.io/stoke/).
 
 ## Installation
 
@@ -47,7 +47,7 @@ You also need [CMake](https://cmake.org/download/) 3.20+ and a C/C++ compiler: g
 Every release asset is built by GitHub Actions and has a [build provenance attestation](https://docs.github.com/en/actions/security-guides/using-artifact-attestations-to-establish-provenance-for-builds). Verify a downloaded file with the [GitHub CLI](https://cli.github.com):
 
 ```bash
-gh attestation verify stoke-4.0.1-linux-x86_64.tar.gz --owner dvdsvds
+gh attestation verify stoke-1.0.0-linux-x86_64.tar.gz --owner dvdsvds
 ```
 
 ### From source
