@@ -97,6 +97,8 @@ def _build_parser():
     init_parser.add_argument("-l", "--language", choices=["c", "cpp"], help="'c' or 'cpp' (default: cpp, or c when the standard is like c17)")
     init_parser.add_argument("--yes", action="store_true", help="Overwrite an existing CMakeLists.txt without prompting")
 
+    init_parser.add_argument("--editor", choices=["vscode", "vim", "none"], help="Editor settings to create (default: none)")
+
     # stoke watch
     watch_parser = subparsers.add_parser("watch", help=_("watch.help"), formatter_class=_help_formatter)
     watch_parser.add_argument("target", nargs="?", help=_("watch.target"))
@@ -169,13 +171,14 @@ def _dispatch(args):
     elif args.command == "uninstall":
         cmd_uninstall_language(args.tool, args.version)
     elif args.command == "init":
-        if args.name or args.standard or args.language or args.yes:
+        if args.name or args.standard or args.language or args.yes or args.editor:
             cmd_init_noninteractive(
                 language=args.language,
                 project_name=args.name,
                 standard=args.standard,
                 yes=args.yes,
                 create_dir=args.name is not None,
+                editor=args.editor or "none",
             )
         else:
             cmd_init()

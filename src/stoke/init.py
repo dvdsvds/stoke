@@ -4,6 +4,7 @@ from pathlib import Path
 from stoke import __version__
 from stoke import git_setup
 from stoke import project
+from stoke.editor import write_editor_files
 from stoke.prompts import _prompt, _prompt_choice, _prompt_yes_no, _sanitize_project_name
 from stoke.templates import write_project
 
@@ -155,6 +156,15 @@ def _select_standard(language: str) -> str:
     return standards[_prompt_choice(label, standards, default_index=default)]
 
 
+def _select_editor() -> str:
+    choices = [
+        "VSCode      - .vscode/ (IntelliSense, build and F5 debugging)",
+        "Vim/Neovim  - .clangd",
+        "None",
+    ]
+    return ("vscode", "vim", "none")[_prompt_choice("Editor", choices, default_index=0)]
+
+
 def cmd_init() -> None:
     """대화형 프로젝트 초기화."""
     cwd = Path.cwd()
@@ -184,8 +194,12 @@ def cmd_init() -> None:
     language = _select_language()
     standard = _select_standard(language)
 
+    # 3. 에디터
+    editor = _select_editor()
+
     write_project(cwd, name, language, standard)
     print(f"\nCreated {cmakelists}")
+    write_editor_files(cwd, name, editor)
     _apply_git_setup(cwd, git_choice, name)
     print("Next: run 'stoke build' to build your project.")
 
@@ -247,6 +261,7 @@ def cmd_init_noninteractive(
     standard: str | None = None,
     yes: bool = False,
     create_dir: bool = False,
+    editor: str = "none",
 ) -> None:
     """비대화형 프로젝트 초기화 (create_dir=True면 ./<project_name>/ 을 만들고 그 안에 생성)."""
     language, standard = _resolve_standard(language, standard)
@@ -261,5 +276,6 @@ def cmd_init_noninteractive(
     write_project(root, name, language, standard)
 
     print(f"Created {cmakelists}")
+    write_editor_files(root, name, editor)
     cd_hint = f"cd {name} && " if create_dir else ""
     print(f"Next: run '{cd_hint}stoke build' to build your project.")

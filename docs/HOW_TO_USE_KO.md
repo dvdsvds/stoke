@@ -66,6 +66,7 @@ stoke init mylib c17          # C17
 | --- | --- |
 | `-l c`, `-l cpp` | 언어 지정. 기본값은 C++이며, `c17` 형식의 표준은 C |
 | `--yes` | 기존 `CMakeLists.txt`를 확인 없이 덮어쓰기 |
+| `--editor vscode`, `vim` | 에디터 설정 생성. `.vscode/` 또는 `.clangd`. 대화형에서는 선택 |
 
 `CMakeLists.txt`, `include/`, `src/`, `tests/`, `.gitignore`를 생성합니다. `src/`에 파일이 있으면 예시 소스는 생성하지 않습니다.
 
