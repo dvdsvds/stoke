@@ -80,7 +80,7 @@ stoke build -v                # 자세한 출력
 stoke run                     # 빌드 후 실행
 stoke run myapp               # 실행 파일 타겟 지정
 stoke clean                   # 빌드 결과 삭제
-stoke clean --all             # 빌드 결과와 stoke.lock 삭제
+stoke clean --all             # 빌드 결과와 stoke.lock의 라이브러리 목록 삭제
 ```
 
 빌드 결과는 `.stoke/build/`에 저장됩니다.
@@ -133,9 +133,40 @@ CMake로 빌드하지 않는 라이브러리는 시스템에 설치해야 합니
 
 두 라이브러리가 같은 저장소의 다른 태그를 요구하면 오류를 출력합니다. `stoke add owner/repo@<tag>`로 프로젝트에서 사용할 태그를 정합니다.
 
+### 업데이트
+
+`stoke.lock`에 기록된 커밋은 저장소가 바뀌어도 그대로 사용합니다. 새 버전은 직접 확인하고 적용합니다.
+
+```bash
+stoke check                   # 새 버전이 있는 라이브러리 목록
+stoke update                  # 목록의 버전으로 전부 업데이트
+stoke update fmt              # 하나만 업데이트
+```
+
+```
+Updates available:
+  fmtlib/fmt     12.0.0 -> 12.2.1
+  cx-cpp/gui     main (54a857b) -> main (9c1e2f0)
+```
+
+태그로 지정한 라이브러리는 같은 형식의 더 높은 태그로 바뀝니다. `release-3.4.22`라면 `release-`로 시작하는 태그만 보고, `-rc` 같은 시험판은 제외합니다. 브랜치로 지정한 라이브러리는 그 브랜치의 최신 커밋으로 바뀝니다. 커밋 해시로 지정한 라이브러리는 바뀌지 않습니다.
+
 ### 저장 위치
 
-내려받은 소스는 `~/.stoke`(또는 `STOKE_HOME`)에 저장되며 프로젝트가 공유합니다. `stoke.lock`에는 태그와 커밋 해시가 기록됩니다.
+내려받은 소스의 위치는 `stoke.lock`의 `packages` 설정을 따릅니다. `stoke.lock`에는 태그와 커밋 해시도 기록됩니다.
+
+| `packages` | 위치 | 특징 |
+| --- | --- | --- |
+| `project` | `.stoke/packages/` | 이 프로젝트만 사용합니다. `stoke init`의 기본값입니다. |
+| `global` | `~/.stoke/src/`(또는 `STOKE_HOME`) | 모든 프로젝트가 공유하며, 같은 커밋은 한 번만 내려받습니다. |
+
+```bash
+stoke change                  # 현재 설정 확인
+stoke change packages global  # 전역으로 변경
+stoke init myapp --packages global
+```
+
+설정을 바꾸면 다음 빌드부터 새 위치를 사용합니다. `project`일 때 전역에 같은 커밋이 있으면 내려받지 않고 복사합니다. `packages` 설정이 없는 이전 프로젝트는 `global`로 동작합니다.
 
 ## 테스트
 

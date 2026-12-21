@@ -93,8 +93,26 @@ stoke add owner/repo@v1.0.0 --target mylib
 <li>Libraries that are not built with CMake have to be installed on the system.</li>
 <li>If two libraries ask for different tags of one repository, stoke stops. Choose the tag with <code>stoke add owner/repo@&lt;tag&gt;</code>.</li>
 </ul>
+<h2 id="updating">Updating</h2>
+<p>The commits in <code>stoke.lock</code> stay the same when a repository changes. Check for new versions and apply them yourself.</p>
+<div class="highlight"><pre><span></span><code>stoke check                     <span class="c1"># list libraries with a new version</span>
+stoke update                    <span class="c1"># apply them all</span>
+stoke update fmt                <span class="c1"># apply one</span>
+</code></pre></div>
+<p>A library given by tag moves to the highest tag of the same form: for <code>release-3.4.22</code>, only tags starting with <code>release-</code>, and no pre-releases like <code>-rc1</code>. A library given by branch moves to the newest commit of that branch. A library given by commit hash does not change.</p>
 <h2 id="where-files-go">Where files go</h2>
-<p>Sources are kept in <code>~/.stoke</code> (or <code>STOKE_HOME</code>) and shared between projects. <code>stoke.lock</code> records the tag and commit.</p>
+<p>Sources go where the <code>packages</code> setting in <code>stoke.lock</code> says. <code>stoke.lock</code> also records the tag and commit.</p>
+<table>
+<thead><tr><th><code>packages</code></th><th>Location</th><th>Notes</th></tr></thead>
+<tbody>
+<tr><td><code>project</code></td><td><code>.stoke/packages/</code></td><td>Used by this project only. The default of <code>stoke init</code></td></tr>
+<tr><td><code>global</code></td><td><code>~/.stoke/src/</code> (or <code>STOKE_HOME</code>)</td><td>Shared by every project; each commit is downloaded once</td></tr>
+</tbody>
+</table>
+<div class="highlight"><pre><span></span><code>stoke change                    <span class="c1"># show the setting</span>
+stoke change packages global    <span class="c1"># share sources between projects</span>
+</code></pre></div>
+<p>The next build uses the new location. With <code>project</code>, a commit already in the global folder is copied instead of downloaded. Projects without the setting use <code>global</code>.</p>
     </article>
   </main>
   <div class="doc-toc-col"><nav class="page-toc"><div class="page-toc-title">On this page</div><ul>

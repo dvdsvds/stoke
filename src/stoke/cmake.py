@@ -5,9 +5,10 @@ import re
 import shutil
 import subprocess
 import sys
+import threading
 from pathlib import Path
 
-from stoke import project
+from stoke import progress, project
 from stoke.languages.c.versions import find_compiler
 from stoke.runtime_env import compiler_runtime_env
 from stoke.tool_install import find_local_gcc_bin
@@ -125,10 +126,36 @@ def configure(root: Path, profile: str = "debug", force: bool = False) -> tuple[
         f"-DCMAKE_BUILD_TYPE={build_type(profile)}", "-DCMAKE_EXPORT_COMPILE_COMMANDS=ON",
         *toolchain_args,
     ]
-    proc = subprocess.run(command, env=env, capture_output=True, text=True, encoding="utf-8", errors="replace")
+    proc = _run_configure(command, env)
     if proc.returncode != 0:
         _drop_unfinished_cache(directory)
     return proc, directory, env
+
+
+def _run_configure(command: list[str], env: dict) -> subprocess.CompletedProcess:
+    """cmake configure를 실행하며 현재 단계를 한 줄로 보여 줌. 출력은 모아서 반환."""
+    env = {**env, progress.PIPE_ENV: "1"}   # cmake가 부르는 stoke cmake-deps의 다운로드 막대를 여기서 그림
+    proc = subprocess.Popen(command, env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                            text=True, encoding="utf-8", errors="replace")
+    errors: list[str] = []
+    reader = threading.Thread(target=lambda: errors.extend(proc.stderr), daemon=True)
+    reader.start()
+    status = progress.StatusLine()
+    if not status.enabled:
+        print("Configuring with CMake...", flush=True)
+    status.show("Configuring...")
+    output: list[str] = []
+    for line in proc.stdout:
+        if line.startswith(progress.MARKER):
+            status.handle_marker(line)
+            continue
+        output.append(line)
+        if line.startswith("-- "):
+            status.show(f"Configuring: {line[3:].strip()}")
+    proc.wait()
+    reader.join()
+    status.clear()
+    return subprocess.CompletedProcess(command, proc.returncode, "".join(output), "".join(errors))
 
 
 def build(root: Path, profile: str = "debug", target: str | None = None,

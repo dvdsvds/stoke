@@ -85,10 +85,11 @@ stoke init mylib c17            <span class="c1"># C17</span>
 <tr><td><code>-l c</code>, <code>-l cpp</code></td><td>Language. C++ by default; a standard like <code>c17</code> means C</td></tr>
 <tr><td><code>--yes</code></td><td>Overwrite an existing <code>CMakeLists.txt</code> without asking</td></tr>
 <tr><td><code>--editor vscode</code>, <code>vim</code></td><td>Create editor settings: <code>.vscode/</code> or <code>.clangd</code>. Asked in interactive mode</td></tr>
+<tr><td><code>--packages project</code>, <code>global</code></td><td>Where library sources go: <code>.stoke/packages/</code> (default) or <code>~/.stoke/src/</code>. Asked in interactive mode</td></tr>
 </tbody>
 </table>
 <h2 id="what-is-created">What is created</h2>
-<p><code>CMakeLists.txt</code>, <code>include/</code>, <code>src/</code>, <code>tests/</code> and <code>.gitignore</code>. Example sources are not written when <code>src/</code> already has files.</p>
+<p><code>CMakeLists.txt</code>, <code>include/</code>, <code>src/</code>, <code>tests/</code>, <code>.gitignore</code> and <code>stoke.lock</code>. Example sources are not written when <code>src/</code> already has files.</p>
     </article>
   </main>
   <div class="doc-toc-col"><nav class="page-toc"><div class="page-toc-title">On this page</div><ul>

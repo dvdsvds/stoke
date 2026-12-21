@@ -22,6 +22,9 @@ MESSAGES = {
         "add.target": "Library target to link, if stoke can't tell (repeatable)",
         "remove.help": "Remove a library from CMakeLists.txt",
         "remove.package": "owner/repo, or the repository name",
+        "check.help": "List libraries with a newer tag or new commits on their branch",
+        "update.help": "Move libraries to the versions 'stoke check' lists",
+        "update.package": "Only this library: owner/repo, or the repository name (default: all)",
         "install.help": "Install a gcc toolchain into the project",
         "install.tool": "'c' or 'cpp'",
         "uninstall.help": "Uninstall a project-local gcc toolchain",
@@ -35,6 +38,12 @@ MESSAGES = {
         "init.help": "Initialize a new C/C++ project",
         "init.name": "Project name; creates a directory of that name (default: initialize the current directory)",
         "init.standard": "C/C++ standard, e.g. 20, c++23, c17 (default: c++20)",
+        "init.packages": "Where library sources go: 'project' (.stoke/packages) or 'global' (~/.stoke/src, shared) (default: project)",
+
+        # change
+        "change.help": "Show or change project settings in stoke.lock",
+        "change.key": "Setting: packages",
+        "change.value": "New value. packages: 'project' (.stoke/packages) or 'global' (~/.stoke/src, shared)",
 
         # watch
         "watch.help": "Build and run, and do it again whenever the code changes",
@@ -84,6 +93,9 @@ MESSAGES = {
         "add.target": "링크할 라이브러리 타겟. stoke가 못 고를 때 지정 (반복 가능)",
         "remove.help": "CMakeLists.txt에서 라이브러리 제거",
         "remove.package": "owner/repo 또는 저장소 이름",
+        "check.help": "새 태그나 브랜치의 새 커밋이 있는 라이브러리 목록",
+        "update.help": "'stoke check'가 보여 준 버전으로 라이브러리 업데이트",
+        "update.package": "이 라이브러리만: owner/repo 또는 저장소 이름 (기본: 전체)",
         "install.help": "프로젝트에 gcc 툴체인 설치",
         "install.tool": "'c' 또는 'cpp'",
         "uninstall.help": "프로젝트 로컬 gcc 툴체인 제거",
@@ -97,6 +109,12 @@ MESSAGES = {
         "init.help": "새 C/C++ 프로젝트 초기화",
         "init.name": "프로젝트 이름. 그 이름의 폴더를 만듦 (생략하면 현재 폴더를 초기화)",
         "init.standard": "C/C++ 표준, 예: 20, c++23, c17 (기본값: c++20)",
+        "init.packages": "라이브러리 소스를 둘 곳: 'project'(.stoke/packages) 또는 'global'(~/.stoke/src, 공유) (기본값: project)",
+
+        # change
+        "change.help": "stoke.lock의 프로젝트 설정 확인·변경",
+        "change.key": "설정: packages",
+        "change.value": "바꿀 값. packages: 'project'(.stoke/packages) 또는 'global'(~/.stoke/src, 공유)",
 
         # watch
         "watch.help": "빌드해 실행하고, 코드가 바뀌면 다시 빌드해 실행",

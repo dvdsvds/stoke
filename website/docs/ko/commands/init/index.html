@@ -85,10 +85,11 @@ stoke init mylib c17            <span class="c1"># C17</span>
 <tr><td><code>-l c</code>, <code>-l cpp</code></td><td>언어. 기본값은 C++이며 <code>c17</code> 형식의 표준은 C</td></tr>
 <tr><td><code>--yes</code></td><td>기존 <code>CMakeLists.txt</code>를 확인 없이 덮어쓰기</td></tr>
 <tr><td><code>--editor vscode</code>, <code>vim</code></td><td>에디터 설정 생성: <code>.vscode/</code> 또는 <code>.clangd</code>. 대화형에서는 선택</td></tr>
+<tr><td><code>--packages project</code>, <code>global</code></td><td>라이브러리 소스를 둘 곳: <code>.stoke/packages/</code>(기본값) 또는 <code>~/.stoke/src/</code>. 대화형에서는 선택</td></tr>
 </tbody>
 </table>
 <h2 id="files">생성 파일</h2>
-<p><code>CMakeLists.txt</code>, <code>include/</code>, <code>src/</code>, <code>tests/</code>, <code>.gitignore</code>를 생성합니다. <code>src/</code>에 파일이 있으면 예시 소스는 생성하지 않습니다.</p>
+<p><code>CMakeLists.txt</code>, <code>include/</code>, <code>src/</code>, <code>tests/</code>, <code>.gitignore</code>, <code>stoke.lock</code>을 생성합니다. <code>src/</code>에 파일이 있으면 예시 소스는 생성하지 않습니다.</p>
     </article>
   </main>
   <div class="doc-toc-col"><nav class="page-toc"><div class="page-toc-title">이 페이지</div><ul>

@@ -3,7 +3,7 @@ from pathlib import Path
 
 from stoke import __version__
 from stoke import git_setup
-from stoke import project
+from stoke import lock, project
 from stoke.editor import write_editor_files
 from stoke.prompts import _prompt, _prompt_choice, _prompt_yes_no, _sanitize_project_name
 from stoke.templates import write_project
@@ -165,6 +165,14 @@ def _select_editor() -> str:
     return ("vscode", "vim", "none")[_prompt_choice("Editor", choices, default_index=0)]
 
 
+def _select_packages() -> str:
+    choices = [
+        "This project  - .stoke/packages (deleted with the project)",
+        "Global        - ~/.stoke/src (shared by every project, downloaded once)",
+    ]
+    return (lock.PACKAGES_PROJECT, lock.PACKAGES_GLOBAL)[_prompt_choice("Library sources", choices, default_index=0)]
+
+
 def cmd_init() -> None:
     """대화형 프로젝트 초기화."""
     cwd = Path.cwd()
@@ -197,7 +205,11 @@ def cmd_init() -> None:
     # 3. 에디터
     editor = _select_editor()
 
+    # 4. 라이브러리 소스를 둘 곳 ('stoke change packages'로 나중에 바꿀 수 있음)
+    packages = _select_packages()
+
     write_project(cwd, name, language, standard)
+    lock.set_packages_mode(cwd, packages)
     print(f"\nCreated {cmakelists}")
     write_editor_files(cwd, name, editor)
     _apply_git_setup(cwd, git_choice, name)
@@ -262,6 +274,7 @@ def cmd_init_noninteractive(
     yes: bool = False,
     create_dir: bool = False,
     editor: str = "none",
+    packages: str = lock.PACKAGES_PROJECT,
 ) -> None:
     """비대화형 프로젝트 초기화 (create_dir=True면 ./<project_name>/ 을 만들고 그 안에 생성)."""
     language, standard = _resolve_standard(language, standard)
@@ -274,6 +287,7 @@ def cmd_init_noninteractive(
     root.mkdir(parents=True, exist_ok=True)
     print(f"Initializing {standard} project '{name}'...")
     write_project(root, name, language, standard)
+    lock.set_packages_mode(root, packages)
 
     print(f"Created {cmakelists}")
     write_editor_files(root, name, editor)

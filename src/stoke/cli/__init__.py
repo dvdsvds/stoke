@@ -13,6 +13,8 @@ from stoke.cli.messages import get_message as _
 from stoke.cli.utils import resolve_profile_from_args, add_debug_release_profile_args
 from stoke.cli.build import cmd_build, cmd_run, cmd_watch, cmd_test
 from stoke.cli.clean import cmd_clean
+from stoke.cli.change import cmd_change
+from stoke.cli.update import cmd_check, cmd_update
 from stoke.cli.install_lang import (
     cmd_install_language,
     cmd_list_language_versions,
@@ -86,6 +88,12 @@ def _build_parser():
     remove_parser = subparsers.add_parser("remove", help=_("remove.help"), formatter_class=_help_formatter)
     remove_parser.add_argument("package", help=_("remove.package"), metavar="<name>")
 
+    # stoke check [name] / update [name]
+    check_parser = subparsers.add_parser("check", help=_("check.help"), formatter_class=_help_formatter)
+    check_parser.add_argument("package", nargs="?", help=_("update.package"), metavar="<name>")
+    update_parser = subparsers.add_parser("update", help=_("update.help"), formatter_class=_help_formatter)
+    update_parser.add_argument("package", nargs="?", help=_("update.package"), metavar="<name>")
+
     # stoke clean
     clean_parser = subparsers.add_parser("clean", help=_("clean.help"), formatter_class=_help_formatter)
     clean_parser.add_argument("--all", action="store_true", help=_("clean.all"))
@@ -98,6 +106,12 @@ def _build_parser():
     init_parser.add_argument("--yes", action="store_true", help="Overwrite an existing CMakeLists.txt without prompting")
 
     init_parser.add_argument("--editor", choices=["vscode", "vim", "none"], help="Editor settings to create (default: none)")
+    init_parser.add_argument("--packages", choices=["project", "global"], help=_("init.packages"))
+
+    # stoke change [packages [project|global]]
+    change_parser = subparsers.add_parser("change", help=_("change.help"), formatter_class=_help_formatter)
+    change_parser.add_argument("key", nargs="?", choices=["packages"], help=_("change.key"))
+    change_parser.add_argument("value", nargs="?", choices=["project", "global"], help=_("change.value"))
 
     # stoke watch
     watch_parser = subparsers.add_parser("watch", help=_("watch.help"), formatter_class=_help_formatter)
@@ -171,7 +185,7 @@ def _dispatch(args):
     elif args.command == "uninstall":
         cmd_uninstall_language(args.tool, args.version)
     elif args.command == "init":
-        if args.name or args.standard or args.language or args.yes or args.editor:
+        if args.name or args.standard or args.language or args.yes or args.editor or args.packages:
             cmd_init_noninteractive(
                 language=args.language,
                 project_name=args.name,
@@ -179,9 +193,16 @@ def _dispatch(args):
                 yes=args.yes,
                 create_dir=args.name is not None,
                 editor=args.editor or "none",
+                packages=args.packages or "project",
             )
         else:
             cmd_init()
+    elif args.command == "check":
+        cmd_check(args.package)
+    elif args.command == "update":
+        cmd_update(args.package)
+    elif args.command == "change":
+        cmd_change(args.key, args.value)
     elif args.command == "watch":
         cmd_watch(args.target, profile=resolve_profile_from_args(args), verbose=args.verbose)
     elif args.command == "self-update":

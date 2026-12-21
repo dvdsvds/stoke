@@ -33,7 +33,7 @@ def resolve_project(root: Path, requested: dict | None = None) -> list:
         entry = locked.get(spec.repo, {})
         commit = entry.get("commit") if entry.get("tag") == spec.tag else None
         commit = commit or packages.resolve_commit(spec.repo, spec.tag)
-        source = packages.fetch_source(spec.repo, commit)
+        source = packages.fetch_source(spec.repo, commit, root)
         if not (source / "CMakeLists.txt").is_file():
             raise RuntimeError(f"{spec.repo} {spec.tag} has no CMakeLists.txt, so stoke can't build it")
         inner = project.packages(source)
@@ -236,7 +236,7 @@ def _known_names() -> dict[str, str]:
 
 def sync(source_dir: Path, output: Path) -> None:
     resolved = resolve_project(source_dir)
-    sources = {p.repo: packages.fetch_source(p.repo, p.commit) for p in resolved}
+    sources = {p.repo: packages.fetch_source(p.repo, p.commit, source_dir) for p in resolved}
     save_lock(source_dir, resolved)
     content = render(resolved, sources, _known_names())
     output.parent.mkdir(parents=True, exist_ok=True)

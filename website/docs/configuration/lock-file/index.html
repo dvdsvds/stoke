@@ -73,10 +73,14 @@
 <h1 id="lock-file">Lock file</h1>
 <p><code>stoke.lock</code> records the tag and commit of every library. Commit it to get the same sources elsewhere.</p>
 <h2 id="example">Example</h2>
-<div class="highlight"><pre><span></span><code>[dependencies."fmtlib/fmt"]
+<div class="highlight"><pre><span></span><code>packages = "project"
+
+[dependencies."fmtlib/fmt"]
 tag = "12.2.1"
 commit = "&lt;commit hash&gt;"
 </code></pre></div>
+<h2 id="packages">packages</h2>
+<p>Where library sources go: <code>project</code> for <code>.stoke/packages/</code> in this project, <code>global</code> for <code>~/.stoke/src/</code> shared by every project. Change it with <code>stoke change packages project|global</code>.</p>
     </article>
   </main>
   <div class="doc-toc-col"><nav class="page-toc"><div class="page-toc-title">On this page</div><ul>
