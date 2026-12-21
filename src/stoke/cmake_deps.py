@@ -1,4 +1,5 @@
 """stoke cmake-deps: CMake configure 중에 .stoke/stoke.cmake가 호출. 라이브러리를 받아 add_subdirectory 스크립트를 씀."""
+import re
 from pathlib import Path
 
 from stoke import packages, project, registry
@@ -106,21 +107,99 @@ function(_stoke_select repo source wanted)
         "Add TARGETS <name> to its stoke_add_package() line. Libraries found: ${libraries}")
     endif()
   endif()
+  # find_package(... QUIET)가 실패하면 라이브러리가 타겟을 만들지 않고 넘어가므로 여기서 원인을 알림
+  foreach(target IN LISTS wanted)
+    if(NOT TARGET ${target})
+      get_cmake_property(variables CACHE_VARIABLES)
+      set(missing)
+      foreach(variable IN LISTS variables)
+        if("${${variable}}" MATCHES "-NOTFOUND$" AND variable MATCHES "^(.+)_DIR$")
+          list(APPEND missing ${CMAKE_MATCH_1})
+        endif()
+      endforeach()
+      list(JOIN missing ", " missing)
+      message(FATAL_ERROR "${repo} did not create the target ${target}. "
+        "It is usually made only when a library it needs is found. Not found: ${missing}\n"
+        "Add the library that provides it with 'stoke add <owner>/<repo>' "
+        "(and PROVIDES <name> on its line if the names differ).")
+    endif()
+  endforeach()
   set_property(GLOBAL PROPERTY "STOKE_LIBS_${repo}" ${wanted})
 endfunction()
 """
 
 
-def _find_package_names(package, known: dict[str, str]) -> list[str]:
-    """이 라이브러리를 가리키는 find_package 이름 (packages.toml, PROVIDES, 저장소 이름)."""
-    names = [package.repo.split("/")[1], *package.provides]
+_FIND_PACKAGE_RE = re.compile(r"^[ \t]*find_package[ \t]*\([ \t]*([A-Za-z0-9_.+-]+)", re.MULTILINE | re.IGNORECASE)
+_CONFIG_RE = re.compile(r"^(.+?)(?:Config|-config)\.cmake(?:\.in)?$")
+
+
+def _cmake_files(source: Path):
+    """라이브러리의 CMake 파일 (숨김 폴더 제외)."""
+    for path in source.rglob("*"):
+        if path.is_file() and (path.name == "CMakeLists.txt" or ".cmake" in path.name) \
+                and not any(part.startswith(".") for part in path.relative_to(source).parts):
+            yield path
+
+
+def _owning_project(source: Path, directory: Path) -> Path:
+    """directory가 속한 project()의 폴더. 라이브러리 안에 들어 있는 다른 프로젝트(SDL의 hidapi 등)를 구분."""
+    while directory != source and source in directory.parents:
+        if project._project_args(directory) is not None:
+            return directory
+        directory = directory.parent
+    return source
+
+
+def _find_package_names(package, source: Path, known: dict[str, str]) -> list[str]:
+    """이 라이브러리를 가리키는 find_package 이름.
+
+    저장소 이름, project() 이름, 설치용 config 파일 이름(SDL3Config.cmake.in -> SDL3), PROVIDES, packages.toml.
+    """
+    names = [package.repo.split("/")[1], project.project_name(source), *package.provides]
+    names += [m.group(1) for path in _cmake_files(source)
+              if (m := _CONFIG_RE.match(path.name)) and not m.group(1).startswith("CPack")
+              and _owning_project(source, path.parent) == source]
     names += [name for name, repo in known.items() if repo.lower() == package.repo.lower()]
     return sorted({name.lower() for name in names})
 
 
+def _found_names(source: Path) -> set[str]:
+    """라이브러리가 find_package로 찾는 이름."""
+    found = set()
+    for path in _cmake_files(source):
+        text = path.read_text(encoding="utf-8", errors="replace")
+        found |= {name.lower() for name in _FIND_PACKAGE_RE.findall(text)}
+    return found
+
+
+def _order(resolved: list, sources: dict[str, Path], provided: dict[str, list[str]]) -> list:
+    """find_package로 찾는 라이브러리가 먼저 추가되게 정렬. 그 밖에는 원래 순서 유지.
+
+    _stoke_provide는 그 뒤에 나오는 find_package에만 효과가 있음.
+    """
+    owner = {name: p.repo for p in resolved for name in provided[p.repo]}
+    needs = {p.repo: {owner[n] for n in _found_names(sources[p.repo]) if owner.get(n, p.repo) != p.repo}
+             for p in resolved}
+    order, visiting = [], set()
+
+    def visit(package) -> None:
+        if package in order or package.repo in visiting:   # 서로 찾는 경우는 원래 순서대로
+            return
+        visiting.add(package.repo)
+        for other in resolved:
+            if other.repo in needs[package.repo]:
+                visit(other)
+        order.append(package)
+
+    for package in resolved:
+        visit(package)
+    return order
+
+
 def render(resolved: list, sources: dict[str, Path], known: dict[str, str] | None = None) -> str:
     blocks = [_PRELUDE]
-    for index, package in enumerate(resolved):
+    provided = {p.repo: _find_package_names(p, sources[p.repo], known or {}) for p in resolved}
+    for index, package in enumerate(_order(resolved, sources, provided)):
         # 블록을 함수로 감싸 옵션 변수가 다른 라이브러리로 새지 않게 함
         lines = [
             f"# {package.repo} {package.tag}",
@@ -140,7 +219,7 @@ def render(resolved: list, sources: dict[str, Path], known: dict[str, str] | Non
         lines += [
             f"  add_subdirectory({source} {binary} EXCLUDE_FROM_ALL)",
             f"  _stoke_select({_literal(package.repo)} {source} {_literal(';'.join(package.targets)) if package.targets else chr(34) * 2})",
-            *(f"  _stoke_provide({_literal(name)})" for name in _find_package_names(package, known or {})),
+            *(f"  _stoke_provide({_literal(name)})" for name in provided[package.repo]),
             "endfunction()",
             f"_stoke_package_{index}()",
         ]
