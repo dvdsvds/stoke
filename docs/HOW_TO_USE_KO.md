@@ -79,11 +79,12 @@ stoke build --force           # 빌드 폴더를 지우고 다시 빌드
 stoke build -v                # 자세한 출력
 stoke run                     # 빌드 후 실행
 stoke run myapp               # 실행 파일 타겟 지정
+stoke run -- font.ttf         # -- 뒤의 인자를 프로그램에 전달
 stoke clean                   # 빌드 결과 삭제
 stoke clean --all             # 빌드 결과와 stoke.lock의 라이브러리 목록 삭제
 ```
 
-빌드 결과는 `.stoke/build/`에 저장됩니다.
+빌드 중에는 진행 중인 단계를 한 줄로 보여 주고, 성공하면 지웁니다. 실패하면 실패한 단계를 빨간색으로, 그 아래에 컴파일러 오류를 보여 줍니다. 전체 출력은 `-v`로 봅니다. 빌드 결과는 `.stoke/build/`에 저장됩니다. Windows에서는 실행 파일이 쓰는 라이브러리 DLL(`SDL3.dll` 등)을 실행 파일 옆에 복사합니다.
 
 코드를 고칠 때마다 결과를 확인하려면 다음 명령어를 사용합니다.
 

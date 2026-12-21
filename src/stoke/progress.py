@@ -1,8 +1,8 @@
-"""진행 표시. 터미널이면 한 줄을 덮어써서 [=====>    ] 막대나 현재 단계를 보여 줌.
+"""진행 상황 출력. 터미널이면 한 줄을 덮어써서 현재 단계를 보여 줌.
 
-CMake configure 중에는 stoke cmake-deps가 CMake의 자식이라 터미널에 직접 쓰지 못함.
-그때는 부모 stoke가 STOKE_PROGRESS_PIPE를 넘기고, 자식은 MARKER로 시작하는 줄을 쓰고,
-부모가 그 줄을 읽어 대신 그림 (cmake.configure).
+CMake configure 중에는 stoke cmake-deps가 CMake의 자식이라 출력이 부모 stoke에 모임.
+그때는 부모가 STOKE_PROGRESS_PIPE를 넘기고, 자식은 MARKER로 시작하는 줄을 쓰고,
+부모가 그 줄을 읽어 대신 씀 (cmake.configure).
 """
 import os
 import shutil
@@ -10,14 +10,6 @@ import sys
 
 PIPE_ENV = "STOKE_PROGRESS_PIPE"
 MARKER = "@@stoke-progress "
-_BAR_WIDTH = 24
-
-
-def bar(label: str, percent: int, detail: str = "") -> str:
-    percent = max(0, min(100, percent))
-    filled = _BAR_WIDTH * percent // 100
-    inner = ("=" * filled + (">" if filled < _BAR_WIDTH else "")).ljust(_BAR_WIDTH)
-    return f"{label} [{inner}] {percent:3d}% {detail}".rstrip()
 
 
 class StatusLine:
@@ -54,39 +46,54 @@ class StatusLine:
         print(text, flush=True)
 
     def handle_marker(self, line: str) -> None:
-        """자식 stoke가 쓴 MARKER 줄을 그림."""
+        """자식 stoke가 쓴 MARKER 줄을 씀. 'status'는 다음 줄이 덮어쓰는 줄 (git의 진행 표시)."""
         kind, _, rest = line[len(MARKER):].rstrip("\r\n").partition(" ")
-        if kind == "message":
+        if kind == "status":
+            self.show(rest)
+        else:
             self.print(rest)
-        elif kind == "bar":
-            percent, _, rest = rest.partition(" ")
-            label, _, detail = rest.partition("\t")
-            self.show(bar(label, int(percent) if percent.isdigit() else 0, detail))
 
 
-_line = StatusLine()
-
-
-def _piped() -> bool:
+def piped() -> bool:
     return bool(os.environ.get(PIPE_ENV))
 
 
-def start(message: str) -> None:
-    """작업 시작. 막대를 그릴 수 없을 때만 한 줄을 씀."""
-    if not _piped() and not _line.enabled:
-        print(message, flush=True)
-
-
-def update(label: str, percent: int, detail: str = "") -> None:
-    if _piped():
-        print(f"{MARKER}bar {percent} {label}\t{detail}", flush=True)
+def message(text: str) -> None:
+    """남겨 둘 한 줄."""
+    if piped():
+        print(f"{MARKER}message {text}", flush=True)
     else:
-        _line.show(bar(label, percent, detail))
+        print(text, flush=True)
 
 
-def finish(message: str) -> None:
-    """막대를 지우고 결과 한 줄을 남김."""
-    if _piped():
-        print(f"{MARKER}message {message}", flush=True)
-    elif _line.enabled:
-        _line.print(message)
+def status(text: str) -> None:
+    """다음 줄이 덮어쓸 한 줄. configure 중에만 쓰임 (터미널에서는 git이 직접 씀)."""
+    print(f"{MARKER}status {text}", flush=True)
+
+
+def red(text: str) -> str:
+    """터미널이면 빨간색."""
+    if not sys.stdout.isatty():
+        return text
+    _enable_ansi()
+    return f"\033[31m{text}\033[0m"
+
+
+_ansi_enabled = False
+
+
+def _enable_ansi() -> None:
+    """Windows 콘솔에서 ANSI 색 코드를 켬."""
+    global _ansi_enabled
+    if _ansi_enabled or os.name != "nt":
+        return
+    _ansi_enabled = True
+    try:
+        import ctypes
+        kernel32 = ctypes.windll.kernel32
+        handle = kernel32.GetStdHandle(-11)
+        mode = ctypes.c_uint32()
+        if kernel32.GetConsoleMode(handle, ctypes.byref(mode)):
+            kernel32.SetConsoleMode(handle, mode.value | 0x0004)   # ENABLE_VIRTUAL_TERMINAL_PROCESSING
+    except (AttributeError, OSError):
+        pass

@@ -76,7 +76,9 @@
 <div class="highlight"><pre><span></span><code>stoke run                   <span class="c1"># 프로젝트 이름과 같은 타겟</span>
 stoke run &lt;target&gt;
 stoke run --release
+stoke run -- font.ttf        <span class="c1"># -- 뒤의 인자는 프로그램에 전달</span>
 </code></pre></div>
+<p>Windows에서는 실행 파일이 쓰는 라이브러리 DLL(<code>SDL3.dll</code> 등)을 빌드할 때 실행 파일 옆에 복사합니다. <code>stoke_project()</code>가 만드는 실행 파일과 테스트에 적용됩니다.</p>
     </article>
   </main>
   <div class="doc-toc-col"><nav class="page-toc"><div class="page-toc-title">이 페이지</div><ul>

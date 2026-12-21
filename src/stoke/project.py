@@ -89,6 +89,7 @@ function(_stoke_project)
     list(GET main 0 main)
     add_executable(${PROJECT_NAME} ${main})
     target_link_libraries(${PROJECT_NAME} PRIVATE ${core})
+    stoke_copy_runtime_dlls(${PROJECT_NAME})
   endif()
 
   if(BUILD_TESTING)
@@ -96,8 +97,20 @@ function(_stoke_project)
       get_filename_component(test ${source} NAME_WE)
       add_executable(${PROJECT_NAME}_${test} ${source})
       target_link_libraries(${PROJECT_NAME}_${test} PRIVATE ${core})
+      stoke_copy_runtime_dlls(${PROJECT_NAME}_${test})
       add_test(NAME ${PROJECT_NAME}_${test} COMMAND ${PROJECT_NAME}_${test})
     endforeach()
+  endif()
+endfunction()
+
+# Windows looks for DLLs next to the program, so copy the ones it links (SDL3.dll and so on) there.
+function(stoke_copy_runtime_dlls target)
+  if(WIN32 AND NOT CMAKE_VERSION VERSION_LESS 3.21)
+    set(dlls "$<TARGET_RUNTIME_DLLS:${target}>")
+    add_custom_command(TARGET ${target} POST_BUILD
+      COMMAND "$<IF:$<BOOL:${dlls}>,${CMAKE_COMMAND};-E;copy_if_different;${dlls};$<TARGET_FILE_DIR:${target}>,${CMAKE_COMMAND};-E;true>"
+      COMMAND_EXPAND_LISTS
+      VERBATIM)
   endif()
 endfunction()
 """

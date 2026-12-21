@@ -7,6 +7,7 @@ import os
 import re
 import shutil
 import subprocess
+import sys
 import tempfile
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -71,42 +72,35 @@ def _git(*args: str, cwd: Path | None = None) -> str:
 
 
 # git의 진행 출력: "Receiving objects:  45% (123/456), 12.30 MiB | 4.10 MiB/s"
-_GIT_PROGRESS_RE = re.compile(r"^(?:remote: )?([A-Za-z ]+):\s+(\d+)%(?:\s*\([^)]*\))?(?:,\s*([^,]*?))?(?:,?\s*done\.)?\s*$")
-# git 단계 -> 전체 막대에서 차지하는 구간 (시작 %, 끝 %). 단계마다 0%로 돌아가지 않게 함
-_GIT_PHASES = {
-    "Counting objects": (0, 5), "Compressing objects": (5, 10), "Receiving objects": (10, 85),
-    "Resolving deltas": (85, 95), "Updating files": (95, 100),
-}
-
-
-def _git_progress(label: str, *args: str, cwd: Path | None = None) -> None:
-    """--progress를 붙인 git 명령. 진행률을 막대로 보여 줌."""
+def _git_logged(*args: str, cwd: Path | None = None) -> None:
+    """git 명령을 실행하며 git의 출력을 그대로 보여 줌."""
     if shutil.which("git") is None:
         raise RuntimeError("git not found in PATH. It is needed to download libraries.")
     env = {**os.environ, "GIT_TERMINAL_PROMPT": "0"}
-    proc = subprocess.Popen(["git", *args], cwd=cwd, env=env, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
-    output = []
+    name = next(a for i, a in enumerate(args) if a != "-c" and (i == 0 or args[i - 1] != "-c"))
+    if not progress.piped():
+        # 터미널에 직접 씀: git이 진행 표시를 알아서 그림
+        sys.stdout.flush()
+        if subprocess.run(["git", *args], cwd=cwd, env=env, stdout=subprocess.DEVNULL).returncode != 0:
+            raise RuntimeError(f"git {name} failed")
+        return
+
+    # configure 중: 부모 stoke가 대신 쓰도록 넘김. '\r'로 끝나는 줄은 다음 줄이 덮어씀
+    proc = subprocess.Popen(["git", *args], cwd=cwd, env=env,
+                            stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
     pending = b""
-    while chunk := proc.stderr.read1(4096):
+    while chunk := proc.stdout.read1(4096):
         pending += chunk
-        *parts, pending = re.split(rb"[\r\n]", pending)
-        for part in parts:
-            text = part.decode("utf-8", errors="replace").strip()
-            if not text:
-                continue
-            match = _GIT_PROGRESS_RE.match(text)
-            if match:
-                phase, percent, size = match.groups()
-                start, end = _GIT_PHASES.get(phase, (0, 100))
-                detail = "" if phase == "Receiving objects" else phase   # 받는 중에는 크기와 속도만
-                if size and size != "done.":
-                    detail = f"{detail} {size}".strip()
-                progress.update(label, start + (end - start) * int(percent) // 100, detail)
-            else:
-                output.append(text)
+        *parts, pending = re.split(rb"(\r\n|\r|\n)", pending)
+        for text, end in zip(parts[0::2], parts[1::2]):
+            text = text.decode("utf-8", errors="replace").rstrip()
+            if text:
+                (progress.status if end == b"\r" else progress.message)(text)
+    if pending.strip():
+        progress.message(pending.decode("utf-8", errors="replace").rstrip())
     proc.wait()
     if proc.returncode != 0:
-        raise RuntimeError(f"git {args[2] if args[0] == '-c' else args[0]} failed:\n" + "\n".join(output))
+        raise RuntimeError(f"git {name} failed")
 
 
 def list_tags(repo: str) -> dict[str, str]:
@@ -171,26 +165,24 @@ def fetch_source(repo: str, commit: str, root: Path | None = None) -> Path:
     # 프로젝트에 두는 설정이어도 전역에 같은 커밋이 있으면 받지 않고 복사
     shared = stoke_home() / "src" / repo / commit
     if shared != target and shared.is_dir():
-        progress.start(f"Copying {repo} ({commit[:12]}) from {shared.parent.parent.parent}...")
+        progress.message(f"Copying {repo} ({commit[:12]}) from {shared.parent.parent.parent}...")
         with tempfile.TemporaryDirectory(dir=target.parent, ignore_cleanup_errors=True) as temp:
             work = Path(temp) / "source"
             shutil.copytree(shared, work, symlinks=True)
             _move_into_place(work, target)
-        progress.finish(f"Copied {repo} ({commit[:12]}) into this project")
+        progress.message(f"Copied {repo} ({commit[:12]}) into this project")
         return target
 
-    label = f"Downloading {repo}"
-    progress.start(f"{label} ({commit[:12]})...")
+    progress.message(f"Downloading {repo} ({commit[:12]}) from {url_of(repo)}")
     with tempfile.TemporaryDirectory(dir=target.parent, ignore_cleanup_errors=True) as temp:
         work = Path(temp) / "source"
         _git("init", "--quiet", str(work))
-        progress.update(label, 0, "Connecting")
-        _git_progress(label, "-c", "core.longpaths=true", "fetch", "--progress", "--depth", "1",
-                      url_of(repo), commit, cwd=work)
-        _git_progress(label, "-c", "core.longpaths=true", "checkout", "--progress", "FETCH_HEAD", cwd=work)
+        _git_logged("-c", "core.longpaths=true", "fetch", "--progress", "--depth", "1",
+                    url_of(repo), commit, cwd=work)
+        _git_logged("-c", "core.longpaths=true", "-c", "advice.detachedHead=false", "checkout", "--progress", "FETCH_HEAD", cwd=work)
         if (work / ".gitmodules").is_file():
-            _git_progress(label, "-c", "core.longpaths=true", "submodule", "update", "--progress", "--init",
-                          "--recursive", "--depth", "1", cwd=work)
+            _git_logged("-c", "core.longpaths=true", "submodule", "update", "--progress", "--init",
+                        "--recursive", "--depth", "1", cwd=work)
         _move_into_place(work, target)
-    progress.finish(f"Downloaded {repo} ({commit[:12]})")
+    progress.message(f"Downloaded {repo} ({commit[:12]})")
     return target

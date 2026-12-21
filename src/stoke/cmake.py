@@ -158,6 +158,85 @@ def _run_configure(command: list[str], env: dict) -> subprocess.CompletedProcess
     return subprocess.CompletedProcess(command, proc.returncode, "".join(output), "".join(errors))
 
 
+def _generator(directory: Path) -> str:
+    cache = directory / "CMakeCache.txt"
+    text = cache.read_text(encoding="utf-8", errors="replace") if cache.is_file() else ""
+    match = re.search(r"^CMAKE_GENERATOR:INTERNAL=(.+)$", text, re.MULTILINE)
+    return match.group(1).strip() if match else ""
+
+
+# Make: "[ 50%] Building CXX object ...", Ninja: "[3/40] Building CXX object ..."
+_STEP_RE = re.compile(r"^\[\s*\d+%\]|^\[\d+/\d+\]")
+_MAKE_ERROR_RE = re.compile(r"^\S*make(?:\.exe)?(?:\[\d+\])?: \*\*\* (?:\[(.+?)\])?", re.IGNORECASE)
+_NOISE_RE = re.compile(r"^\S*make(?:\.exe)?(?:\[\d+\])?: |^ninja: build stopped", re.IGNORECASE)
+_WARNING_RE = re.compile(r":\d+(?::\d+)?: warning:|: warning [A-Z]+\d+:")
+
+
+def _run_build(command: list[str], env: dict) -> bool:
+    """cmake --build. 진행 중인 단계는 한 줄에 덮어쓰고 끝나면 지움.
+    실패하면 실패한 단계 줄을 빨간색으로, 그 아래에 오류를 보여 줌."""
+    proc = subprocess.Popen(command, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                            text=True, encoding="utf-8", errors="replace")
+    status = progress.StatusLine()
+    lines: list[str] = []
+    for line in proc.stdout:
+        line = line.rstrip("\r\n")
+        lines.append(line)
+        if _STEP_RE.match(line):
+            status.show(line)
+    proc.wait()
+    status.clear()
+    if proc.returncode == 0:
+        warnings = sum(1 for line in lines if _WARNING_RE.search(line))
+        if warnings:
+            print(f"{warnings} compiler warning{'s' if warnings != 1 else ''}. "
+                  "See them with 'stoke build --force -v'.", flush=True)
+        return True
+    step, details = _build_failure(lines)
+    if step:
+        print(progress.red(step))
+    for line in details:
+        print(line)
+    sys.stdout.flush()
+    return False
+
+
+def _build_failure(lines: list[str]) -> tuple[str | None, list[str]]:
+    """실패한 단계 줄과 그 오류 줄들."""
+    steps = [i for i, line in enumerate(lines) if _STEP_RE.match(line)]
+
+    # Ninja: 실패한 단계 줄, "FAILED: <출력>", 컴파일 명령, 오류 순서
+    failed = next((i for i, line in enumerate(lines) if line.startswith("FAILED: ")), None)
+    if failed is not None:
+        step = next((lines[i] for i in reversed(steps) if i < failed), None)
+        details = []
+        for line in lines[failed + 2:]:
+            if _STEP_RE.match(line) or line.startswith("FAILED: ") or _NOISE_RE.match(line):
+                break
+            details.append(line)
+        return step, details
+
+    # Make: 단계 줄은 시작할 때 찍히고, 오류 다음에 "make[2]: *** [<출력>] Error 1"
+    first_error = next((i for i, line in enumerate(lines) if _MAKE_ERROR_RE.match(line)), len(lines))
+    output = None
+    for line in lines[first_error:]:
+        match = _MAKE_ERROR_RE.match(line)
+        if match and match.group(1):
+            # GNU make 4: "[build.make:79: CMakeFiles/app.dir/src/main.cpp.obj]"
+            output = match.group(1).replace("\\", "/").rsplit(": ", 1)[-1]
+            break
+    start = None
+    if output:
+        start = next((i for i in reversed(steps) if output in lines[i].replace("\\", "/")
+                      or lines[i].endswith(" " + output.rsplit("/", 1)[-1])), None)
+    if start is None:
+        start = next((i for i in reversed(steps) if i < first_error), None)
+    begin = start + 1 if start is not None else 0
+    details = [line for line in lines[begin:first_error]
+               if not _STEP_RE.match(line) and not _NOISE_RE.match(line)]
+    return (lines[start] if start is not None else None), details
+
+
 def build(root: Path, profile: str = "debug", target: str | None = None,
           force: bool = False, verbose: bool = False) -> Path:
     """configure + build. 빌드 폴더를 반환."""
@@ -174,7 +253,11 @@ def build(root: Path, profile: str = "debug", target: str | None = None,
     if verbose:
         command.append("--verbose")
     sys.stdout.flush()
-    if subprocess.run(command, env=env).returncode != 0:
+    if verbose or _generator(directory).startswith("Visual Studio"):
+        ok = subprocess.run(command, env=env).returncode == 0
+    else:
+        ok = _run_build(command, env)
+    if not ok:
         raise RuntimeError("cmake build failed")
 
     # clangd 등이 찾을 수 있게 루트로 복사 (Visual Studio generator는 만들지 않음)

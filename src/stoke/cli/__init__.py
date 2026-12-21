@@ -148,7 +148,14 @@ def main():
         parser.parse_args(sys.argv[2:3] + ["--help"] if sys.argv[2:3] else ["--help"])
         return
 
-    args = parser.parse_args()
+    # stoke run [target] -- <program args>: '--' 뒤는 실행할 프로그램에 그대로 넘김
+    argv = sys.argv[1:]
+    program_args = []
+    if argv[:1] == ["run"] and "--" in argv:
+        split = argv.index("--")
+        argv, program_args = argv[:split], argv[split + 1:]
+    args = parser.parse_args(argv)
+    args.program_args = program_args
 
     # CMake configure 중에 불리는 내부 명령: 업데이트 알림 없이 끝냄
     if args.command == "cmake-deps":
@@ -209,6 +216,6 @@ def _dispatch(args):
         cmd_self_update(args.check, args.yes)
     elif args.command == "run":
         profile_name = resolve_profile_from_args(args)
-        cmd_run(args.target, profile=profile_name)
+        cmd_run(args.target, profile=profile_name, args=args.program_args)
     elif args.command == "test":
         cmd_test(args.target, profile=resolve_profile_from_args(args), verbose=args.verbose)
