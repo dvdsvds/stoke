@@ -1,5 +1,6 @@
 """CMake 프로젝트 찾기, CMakeLists.txt의 stoke_add_package 줄 읽고 쓰기."""
 import re
+import sys
 from pathlib import Path
 
 from stoke.packages import Spec
@@ -41,6 +42,63 @@ function(stoke_add_package repo)
     message(FATAL_ERROR "Unknown library '${repo}': write it as a literal stoke_add_package() line")
   endif()
   link_libraries(${libraries})
+endfunction()
+
+# Builds src/main.* as the program, the rest of src/ as <project>_core, and each file in tests/ as a test.
+# Files are found again whenever they are added or removed, so CMakeLists.txt needs no list of sources.
+# enable_testing() has no effect inside a function, so it is called from this macro.
+macro(stoke_project)
+  option(BUILD_TESTING "Build the tests" ON)
+  if(BUILD_TESTING)
+    enable_testing()
+  endif()
+  _stoke_project()
+endmacro()
+
+function(_stoke_project)
+  set(patterns)
+  get_property(languages GLOBAL PROPERTY ENABLED_LANGUAGES)
+  if(CXX IN_LIST languages)
+    list(APPEND patterns *.cpp *.cc *.cxx)
+  endif()
+  if(C IN_LIST languages)
+    list(APPEND patterns *.c)
+  endif()
+  set(sources)
+  set(tests)
+  foreach(pattern IN LISTS patterns)
+    file(GLOB_RECURSE found CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/src/${pattern}")
+    list(APPEND sources ${found})
+    file(GLOB found CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/tests/${pattern}")
+    list(APPEND tests ${found})
+  endforeach()
+  set(main ${sources})
+  list(FILTER main INCLUDE REGEX "/src/main\\.[^/]+$")
+  list(FILTER sources EXCLUDE REGEX "/src/main\\.[^/]+$")
+
+  set(core ${PROJECT_NAME}_core)
+  if(sources)
+    add_library(${core} STATIC ${sources})
+    target_include_directories(${core} PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/include")
+  else()
+    add_library(${core} INTERFACE)
+    target_include_directories(${core} INTERFACE "${CMAKE_CURRENT_SOURCE_DIR}/include")
+  endif()
+
+  if(main)
+    list(GET main 0 main)
+    add_executable(${PROJECT_NAME} ${main})
+    target_link_libraries(${PROJECT_NAME} PRIVATE ${core})
+  endif()
+
+  if(BUILD_TESTING)
+    foreach(source IN LISTS tests)
+      get_filename_component(test ${source} NAME_WE)
+      add_executable(${PROJECT_NAME}_${test} ${source})
+      target_link_libraries(${PROJECT_NAME}_${test} PRIVATE ${core})
+      add_test(NAME ${PROJECT_NAME}_${test} COMMAND ${PROJECT_NAME}_${test})
+    endforeach()
+  endif()
 endfunction()
 """
 
@@ -155,6 +213,88 @@ def write_helper(root: Path) -> None:
     if not path.is_file() or path.read_text(encoding="utf-8") != HELPER:
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(HELPER, encoding="utf-8")
+
+
+_OLD_INCLUDE = "include(cmake/stoke.cmake)"
+_OLD_RULES_COMMENT = "# Everything in src/ except main goes into a library that the tests can link.\n"
+_OLD_LIBRARY = """\
+add_library(@NAME@_core STATIC ${sources})
+target_include_directories(@NAME@_core PUBLIC include)
+"""
+_OLD_LIBRARY_OR_INTERFACE = """\
+if(sources)
+  add_library(@NAME@_core STATIC ${sources})
+  target_include_directories(@NAME@_core PUBLIC include)
+else()
+  add_library(@NAME@_core INTERFACE)
+  target_include_directories(@NAME@_core INTERFACE include)
+endif()
+"""
+_OLD_RULES = _OLD_RULES_COMMENT + """\
+file(GLOB_RECURSE sources CONFIGURE_DEPENDS src/*.@EXT@)
+list(FILTER sources EXCLUDE REGEX "/src/main\\\\.@EXT@$")
+@LIBRARY@
+add_executable(@NAME@ src/main.@EXT@)
+target_link_libraries(@NAME@ PRIVATE @NAME@_core)
+
+option(BUILD_TESTING "Build the tests" ON)
+if(BUILD_TESTING)
+  enable_testing()
+  file(GLOB tests CONFIGURE_DEPENDS tests/*.@EXT@)
+  foreach(source IN LISTS tests)
+    get_filename_component(test ${source} NAME_WE)
+    add_executable(@NAME@_${test} ${source})
+    target_link_libraries(@NAME@_${test} PRIVATE @NAME@_core)
+    add_test(NAME @NAME@_${test} COMMAND @NAME@_${test})
+  endforeach()
+endif()
+"""
+NEW_RULES = ("# Builds src/main as the program, the rest of src/ as a library, and each file in tests/ as a test.\n"
+             "stoke_project()\n")
+
+
+def _old_rules(name: str) -> list[str]:
+    return [_OLD_RULES.replace("@LIBRARY@", library).replace("@NAME@", name).replace("@EXT@", ext)
+            for library in (_OLD_LIBRARY, _OLD_LIBRARY_OR_INTERFACE) for ext in ("cpp", "c")]
+
+
+def migrate(root: Path) -> list[str]:
+    """이전 stoke init이 CMakeLists.txt에 복사한 규칙을 helper 호출로 바꿈. 바꾼 내용을 반환.
+
+    사용자가 고친 부분은 건드리지 않음 (생성된 그대로일 때만 교체).
+    """
+    path = root / "CMakeLists.txt"
+    if not path.is_file():
+        return []
+    original = _read(path)
+    newline = "\r\n" if "\r\n" in original else "\n"
+    content = original.replace("\r\n", "\n")
+    if not content.endswith("\n"):   # 마지막 줄의 줄바꿈이 지워진 파일
+        content += "\n"
+    changes = []
+
+    old_helper = root / "cmake" / "stoke.cmake"
+    if re.search(rf"^[ \t]*{re.escape(_OLD_INCLUDE)}", content, re.MULTILINE):
+        content = content.replace(_OLD_INCLUDE, HELPER_INCLUDE)
+        changes.append(f"{_OLD_INCLUDE} -> {HELPER_INCLUDE}")
+        if old_helper.is_file() and old_helper.read_text(encoding="utf-8", errors="replace").startswith("# Generated by stoke"):
+            old_helper.unlink()
+            if not any(old_helper.parent.iterdir()):
+                old_helper.parent.rmdir()
+
+    for rules in _old_rules(project_name(root)):
+        if rules in content:
+            content = content.replace(rules, NEW_RULES)
+            changes.append("build rules -> stoke_project()")
+            break
+    else:
+        if _OLD_RULES_COMMENT in content:
+            print("Note: CMakeLists.txt has build rules from an older 'stoke init' that were edited, so stoke left them."
+                  "\n  To let stoke handle src/ and tests/, replace them with: stoke_project()", file=sys.stderr)
+
+    if changes:
+        _write(path, content.replace("\n", newline))
+    return changes
 
 
 def _insert_after(content: str, position: int, block: str, newline: str) -> str:

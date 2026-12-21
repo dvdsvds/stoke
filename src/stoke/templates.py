@@ -14,58 +14,20 @@ set(CMAKE_@LANGUAGE@_EXTENSIONS OFF)
 # 'stoke add' lists libraries below. They are linked to every target declared after them.
 include(.stoke/stoke.cmake)
 
-# Everything in src/ except main goes into a library that the tests can link.
-file(GLOB_RECURSE sources CONFIGURE_DEPENDS src/*.@EXT@)
-list(FILTER sources EXCLUDE REGEX "/src/main\\\\.@EXT@$")
-if(sources)
-  add_library(@NAME@_core STATIC ${sources})
-  target_include_directories(@NAME@_core PUBLIC include)
-else()
-  add_library(@NAME@_core INTERFACE)
-  target_include_directories(@NAME@_core INTERFACE include)
-endif()
-
-add_executable(@NAME@ src/main.@EXT@)
-target_link_libraries(@NAME@ PRIVATE @NAME@_core)
-
-option(BUILD_TESTING "Build the tests" ON)
-if(BUILD_TESTING)
-  enable_testing()
-  file(GLOB tests CONFIGURE_DEPENDS tests/*.@EXT@)
-  foreach(source IN LISTS tests)
-    get_filename_component(test ${source} NAME_WE)
-    add_executable(@NAME@_${test} ${source})
-    target_link_libraries(@NAME@_${test} PRIVATE @NAME@_core)
-    add_test(NAME @NAME@_${test} COMMAND @NAME@_${test})
-  endforeach()
-endif()
+# Builds src/main as the program, the rest of src/ as a library, and each file in tests/ as a test.
+stoke_project()
 """
 
 _SOURCES = {
     "cpp": {
-        "include/@NAME@/greet.hpp":
-            "#pragma once\n\n#include <string>\n\nstd::string greet(const std::string& name);\n",
-        "src/greet.cpp":
-            '#include "@NAME@/greet.hpp"\n\n'
-            'std::string greet(const std::string& name) {\n    return "Hello from " + name + "!";\n}\n',
         "src/main.cpp":
-            '#include <iostream>\n\n#include "@NAME@/greet.hpp"\n\n'
-            'int main() {\n    std::cout << greet("stoke") << std::endl;\n    return 0;\n}\n',
-        "tests/test_greet.cpp":
-            '#include "@NAME@/greet.hpp"\n\n'
-            'int main() {\n    return greet("test") == "Hello from test!" ? 0 : 1;\n}\n',
+            '#include <iostream>\n\n'
+            'int main() {\n    std::cout << "Hello from stoke!" << std::endl;\n    return 0;\n}\n',
     },
     "c": {
-        "include/@NAME@/greet.h":
-            "#pragma once\n\nconst char *greeting(void);\n",
-        "src/greet.c":
-            '#include "@NAME@/greet.h"\n\nconst char *greeting(void) {\n    return "Hello from stoke!";\n}\n',
         "src/main.c":
-            '#include <stdio.h>\n\n#include "@NAME@/greet.h"\n\n'
-            'int main(void) {\n    puts(greeting());\n    return 0;\n}\n',
-        "tests/test_greet.c":
-            '#include <string.h>\n\n#include "@NAME@/greet.h"\n\n'
-            'int main(void) {\n    return strcmp(greeting(), "Hello from stoke!") == 0 ? 0 : 1;\n}\n',
+            '#include <stdio.h>\n\n'
+            'int main(void) {\n    puts("Hello from stoke!");\n    return 0;\n}\n',
     },
 }
 
@@ -90,7 +52,7 @@ def write_project(root: Path, name: str, language: str, standard: str) -> None:
             path.parent.mkdir(parents=True, exist_ok=True)
             if not path.exists():
                 path.write_text(content.replace("@NAME@", name), encoding="utf-8")
-    for folder in ("include", "src"):
+    for folder in ("include", "src", "tests"):
         (root / folder).mkdir(exist_ok=True)
 
     project.write_helper(root)

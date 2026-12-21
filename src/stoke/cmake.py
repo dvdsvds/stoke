@@ -106,6 +106,8 @@ def configure(root: Path, profile: str = "debug", force: bool = False) -> tuple[
     if force and directory.exists():
         shutil.rmtree(directory)
     directory.mkdir(parents=True, exist_ok=True)
+    for change in project.migrate(root):   # 이전 버전 stoke init이 만든 CMakeLists.txt
+        print(f"Updated CMakeLists.txt: {change}")
     project.write_helper(root)   # 새로 clone했거나 stoke를 업데이트한 경우
     _drop_unfinished_cache(directory)
     toolchain_args, bin_dir = _toolchain(root, directory)

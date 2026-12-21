@@ -67,7 +67,7 @@ pip install -e .
 ```
 myapp/
   CMakeLists.txt
-  include/myapp/
+  include/
   src/
   tests/
 ```

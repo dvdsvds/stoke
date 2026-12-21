@@ -75,14 +75,9 @@
 <div class="highlight"><pre><span></span><code>include(.stoke/stoke.cmake)
 stoke_add_package(fmtlib/fmt 12.2.1)
 
-file(GLOB_RECURSE sources CONFIGURE_DEPENDS src/*.cpp)
-list(FILTER sources EXCLUDE REGEX "/src/main\\.cpp$")
-add_library(myapp_core STATIC ${sources})
-target_include_directories(myapp_core PUBLIC include)
-
-add_executable(myapp src/main.cpp)
-target_link_libraries(myapp PRIVATE myapp_core)
+stoke_project()
 </code></pre></div>
+<p><code>stoke_project()</code> builds <code>src/main.*</code> as the program, the rest of <code>src/</code> as the <code>myapp_core</code> library, and each file in <code>tests/</code> as a test. Adding or removing files does not change <code>CMakeLists.txt</code>. <code>stoke build</code> replaces the build rules written by older versions of <code>stoke init</code> with this line, unless they were edited.</p>
 <h2 id="stoke-add-package">stoke_add_package</h2>
 <div class="highlight"><pre><span></span><code>stoke_add_package(&lt;owner&gt;/&lt;repo&gt; &lt;tag&gt; [TARGETS &lt;name&gt;...] [PROVIDES &lt;name&gt;...] [OPTIONS &lt;NAME=VALUE&gt;...])
 </code></pre></div>

@@ -142,16 +142,14 @@ CMake로 빌드하지 않는 라이브러리는 시스템에 설치해야 합니
 `tests/`의 파일 하나가 테스트 프로그램 하나가 됩니다. 종료 코드가 0이면 통과합니다.
 
 ```cpp
-#include "myapp/greet.hpp"
-
 int main() {
-    return greet("test") == "Hello from test!" ? 0 : 1;
+    return 1 + 1 == 2 ? 0 : 1;
 }
 ```
 
 ```bash
 stoke test                    # 전체 테스트
-stoke test greet              # 이름이 일치하는 테스트
+stoke test math               # 이름이 일치하는 테스트
 ```
 
 테스트는 `src/`에서 `main.cpp`를 제외한 코드와 링크됩니다.
@@ -164,14 +162,10 @@ stoke test greet              # 이름이 일치하는 테스트
 include(.stoke/stoke.cmake)
 stoke_add_package(spdlog 1.17.0)
 
-file(GLOB_RECURSE sources CONFIGURE_DEPENDS src/*.cpp)
-list(FILTER sources EXCLUDE REGEX "/src/main\\.cpp$")
-add_library(myapp_core STATIC ${sources})
-target_include_directories(myapp_core PUBLIC include)
-
-add_executable(myapp src/main.cpp)
-target_link_libraries(myapp PRIVATE myapp_core)
+stoke_project()
 ```
+
+`stoke_project()`는 `src/main.*`을 프로그램으로, 나머지 `src/` 파일을 `myapp_core` 라이브러리로, `tests/`의 파일을 각각 테스트로 빌드합니다. 파일을 추가하거나 지워도 `CMakeLists.txt`는 바뀌지 않습니다. 이전 버전 `stoke init`이 만든 빌드 규칙은 `stoke build`가 이 한 줄로 바꿉니다. 직접 고친 규칙은 바꾸지 않습니다.
 
 `stoke_add_package()` 줄은 타겟 선언보다 앞에 있어야 합니다. 패키지 이름과 버전은 변수 없이 직접 작성합니다. `.stoke/stoke.cmake`는 stoke가 빌드할 때 만들며 git에 올리지 않습니다. 새로 clone한 프로젝트는 `stoke build`를 한 번 실행해야 `cmake` 명령과 IDE에서 configure할 수 있습니다.
 

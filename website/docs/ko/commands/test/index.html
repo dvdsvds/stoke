@@ -74,14 +74,12 @@
 <p>프로젝트를 빌드하고 ctest로 테스트를 실행합니다.</p>
 <h2 id="usage">사용법</h2>
 <div class="highlight"><pre><span></span><code>stoke test
-stoke test greet            <span class="c1"># 이름이 일치하는 테스트</span>
+stoke test math             <span class="c1"># 이름이 일치하는 테스트</span>
 </code></pre></div>
 <h2 id="writing-tests">테스트 작성</h2>
 <p><code>tests/</code>의 파일 하나가 테스트 프로그램 하나입니다. 종료 코드가 0이면 통과합니다. 테스트는 <code>src/</code>에서 <code>main</code>을 제외한 코드와 링크됩니다.</p>
-<div class="highlight"><pre><span></span><code>#include "myapp/greet.hpp"
-
-int main() {
-    return greet("test") == "Hello from test!" ? 0 : 1;
+<div class="highlight"><pre><span></span><code>int main() {
+    return 1 + 1 == 2 ? 0 : 1;
 }
 </code></pre></div>
     </article>

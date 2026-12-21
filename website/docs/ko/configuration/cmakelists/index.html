@@ -75,14 +75,9 @@
 <div class="highlight"><pre><span></span><code>include(.stoke/stoke.cmake)
 stoke_add_package(fmtlib/fmt 12.2.1)
 
-file(GLOB_RECURSE sources CONFIGURE_DEPENDS src/*.cpp)
-list(FILTER sources EXCLUDE REGEX "/src/main\\.cpp$")
-add_library(myapp_core STATIC ${sources})
-target_include_directories(myapp_core PUBLIC include)
-
-add_executable(myapp src/main.cpp)
-target_link_libraries(myapp PRIVATE myapp_core)
+stoke_project()
 </code></pre></div>
+<p><code>stoke_project()</code>는 <code>src/main.*</code>을 프로그램으로, 나머지 <code>src/</code> 파일을 <code>myapp_core</code> 라이브러리로, <code>tests/</code>의 파일을 각각 테스트로 빌드합니다. 파일을 추가하거나 지워도 <code>CMakeLists.txt</code>는 바뀌지 않습니다. 이전 버전 <code>stoke init</code>이 만든 빌드 규칙은 <code>stoke build</code>가 이 한 줄로 바꿉니다. 직접 고친 규칙은 바꾸지 않습니다.</p>
 <h2 id="stoke-add-package">stoke_add_package</h2>
 <div class="highlight"><pre><span></span><code>stoke_add_package(&lt;owner&gt;/&lt;repo&gt; &lt;tag&gt; [TARGETS &lt;name&gt;...] [PROVIDES &lt;name&gt;...] [OPTIONS &lt;NAME=VALUE&gt;...])
 </code></pre></div>
