@@ -80,7 +80,7 @@ stoke build --force         <span class="c1"># 빌드 폴더를 지우고 빌드
 stoke build -v              <span class="c1"># 자세한 출력</span>
 </code></pre></div>
 <p>결과는 <code>.stoke/build/&lt;profile&gt;/</code>에 저장되며 <code>compile_commands.json</code>은 프로젝트 루트에 복사됩니다.</p>
-<p>빌드 중에는 진행 중인 단계를 한 줄로 보여 주고, 성공하면 지웁니다. 실패하면 실패한 단계(<code>[ 50%] Building CXX object ...</code>)를 빨간색으로, 그 아래에 컴파일러 오류를 보여 주고 멈춥니다. 전체 출력은 <code>-v</code>로 봅니다.</p>
+<p>빌드 중에는 진행 막대(<code>[=====&gt;    ] [50%]</code>)를 보여 주고, 성공하면 지웁니다. 실패하면 실패한 단계(<code>[ 50%] Building CXX object ...</code>)를 빨간색으로, 그 아래에 컴파일러 오류를 보여 주고 멈춥니다. 전체 출력은 <code>-v</code>로 봅니다.</p>
     </article>
   </main>
   <div class="doc-toc-col"><nav class="page-toc"><div class="page-toc-title">이 페이지</div><ul>

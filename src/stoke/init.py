@@ -1,3 +1,4 @@
+import re
 import sys
 from pathlib import Path
 
@@ -173,30 +174,57 @@ def _select_packages() -> str:
     return (lock.PACKAGES_PROJECT, lock.PACKAGES_GLOBAL)[_prompt_choice("Library sources", choices, default_index=0)]
 
 
+def _prompt_location() -> Path:
+    """프로젝트 폴더를 만들 위치. 기본값은 현재 폴더, 상대 경로는 현재 폴더 기준."""
+    while True:
+        text = _prompt("Location", default=str(Path.cwd())).strip("\"' ")
+        try:
+            location = Path(text).expanduser().resolve()
+            existing = next(p for p in (location, *location.parents) if p.exists())
+        except (OSError, RuntimeError, ValueError, StopIteration):   # 없는 드라이브 등
+            print(f"Can't use this location: {text}")
+            continue
+        if sys.platform == "win32" and re.search(r'[<>:"|?*]', str(location)[len(location.drive):]):
+            print('A folder name can\'t contain any of < > : " | ? *')
+            continue
+        if existing.is_dir():
+            return location
+        print(f"Not a folder: {existing}")
+
+
+def _confirm_existing(root: Path) -> bool:
+    """이미 있는 폴더에 만들어도 되는지. 비어 있으면 묻지 않음."""
+    if (root / "CMakeLists.txt").exists():
+        print(f"CMakeLists.txt already exists at {root / 'CMakeLists.txt'}")
+        return _prompt_yes_no("Overwrite it?", default=False)
+    if root.is_dir() and any(root.iterdir()):
+        print(f"{root} already exists and is not empty")
+        return _prompt_yes_no("Create the project in it?", default=False)
+    return True
+
+
 def cmd_init() -> None:
-    """대화형 프로젝트 초기화."""
-    cwd = Path.cwd()
-    cmakelists = cwd / "CMakeLists.txt"
-
-    if cmakelists.exists():
-        print(f"CMakeLists.txt already exists at {cmakelists}")
-        if not _prompt_yes_no("Overwrite it?", default=False):
-            print("Aborted.")
-            return
-
+    """대화형 프로젝트 초기화. <위치>/<프로젝트 이름>/ 폴더를 만들고 그 안에 생성."""
     _print_banner()
 
-    # 1. 프로젝트 이름
-    default_name = _sanitize_project_name(cwd.name, "myapp")
-    raw_name = _prompt("Project name", default=default_name)
+    # 1. 위치 + 프로젝트 이름
+    location = _prompt_location()
+    raw_name = _prompt("Project name", default="myapp")
     name = _sanitize_project_name(raw_name, "myapp")
     if name.lower() in _RESERVED_NAMES:
         name = f"{name}-app"
     if name != raw_name:
         print(f"Note: project name changed to '{name}' (letters/digits/-/_ only, not a CMake reserved word)")
+    root = location / name
+    if root.exists() and not root.is_dir():
+        print(f"Error: {root} already exists and is not a folder", file=sys.stderr)
+        sys.exit(1)
+    if not _confirm_existing(root):
+        print("Aborted.")
+        return
 
     # 1.5. git 저장소 초기화 + GitHub 원격 생성 여부 (실제 실행은 파일 다 쓴 뒤 마지막에)
-    git_choice = _prompt_git_setup(cwd, name)
+    git_choice = _prompt_git_setup(root, name)
 
     # 2. 언어 + 표준
     language = _select_language()
@@ -208,12 +236,19 @@ def cmd_init() -> None:
     # 4. 라이브러리 소스를 둘 곳 ('stoke change packages'로 나중에 바꿀 수 있음)
     packages = _select_packages()
 
-    write_project(cwd, name, language, standard)
-    lock.set_packages_mode(cwd, packages)
-    print(f"\nCreated {cmakelists}")
-    write_editor_files(cwd, name, editor)
-    _apply_git_setup(cwd, git_choice, name)
-    print("Next: run 'stoke build' to build your project.")
+    try:
+        write_project(root, name, language, standard)
+    except OSError as e:
+        print(f"Error: could not create the project in {root}: {e}", file=sys.stderr)
+        sys.exit(1)
+    lock.set_packages_mode(root, packages)
+    print(f"\nCreated {root / 'CMakeLists.txt'}")
+    write_editor_files(root, name, editor)
+    _apply_git_setup(root, git_choice, name)
+    folder = name if location == Path.cwd().resolve() else str(root)
+    print("Next:")
+    print(f'  cd "{folder}"' if " " in folder else f"  cd {folder}")
+    print("  stoke build")
 
 
 _STANDARDS = {

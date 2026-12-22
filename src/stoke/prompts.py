@@ -17,6 +17,7 @@ try:
     from prompt_toolkit.layout.containers import HSplit, VSplit, Window
     from prompt_toolkit.layout.layout import Layout
     from prompt_toolkit.styles import Style as PTStyle
+    from prompt_toolkit.utils import get_cwidth
     from prompt_toolkit.widgets import Label, TextArea
     from prompt_toolkit.widgets.base import Border as _PTBorder
     from questionary.prompts import common as _questionary_common
@@ -145,7 +146,7 @@ def _prompt_boxed(question: str, default: str = "") -> str | None:
     def _cancel(event) -> None:
         event.app.exit(result=None)
 
-    box_width = max(len(question) + 6, len(default) + 10, 35)
+    box_width = max(len(question) + 6, get_cwidth(default) + 10, 35)
     box = _boxed_container(text_area, question, box_width)
     left_pad = Window(width=1)  # 박스를 왼쪽 끝에서 한 칸 띄움
     app = Application(

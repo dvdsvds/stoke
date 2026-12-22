@@ -6,9 +6,10 @@ import shutil
 import subprocess
 import sys
 import threading
+import time
 from pathlib import Path
 
-from stoke import progress, project
+from stoke import __version__, lock, progress, project
 from stoke.languages.c.versions import find_compiler
 from stoke.runtime_env import compiler_runtime_env
 from stoke.tool_install import find_local_gcc_bin
@@ -100,8 +101,67 @@ def _require(tool: str) -> str:
     return path
 
 
-def configure(root: Path, profile: str = "debug", force: bool = False) -> tuple[subprocess.CompletedProcess, Path, dict]:
-    """cmake configure만 실행. (결과, 빌드 폴더, 환경변수) 반환."""
+def _reply(directory: Path, kind: str) -> dict | None:
+    """configure가 남긴 CMake file API 응답."""
+    reply = directory / ".cmake" / "api" / "v1" / "reply"
+    indexes = sorted(reply.glob("index-*.json"))
+    if not indexes:
+        return None
+    index = json.loads(indexes[-1].read_text(encoding="utf-8"))
+    name = next((o["jsonFile"] for o in index["objects"] if o["kind"] == kind), None)
+    return json.loads((reply / name).read_text(encoding="utf-8")) if name else None
+
+
+def _stamp(directory: Path) -> Path:
+    return directory / "stoke" / "configured.json"
+
+
+def _configure_settings() -> dict:
+    """파일 말고 configure 결과를 바꾸는 것."""
+    names = ("CC", "CXX", "CFLAGS", "CXXFLAGS", "LDFLAGS")
+    return {"stoke": __version__,
+            "env": {k: v for k, v in sorted(os.environ.items()) if k in names or k.startswith("CMAKE_")}}
+
+
+def _mtime(path: str) -> int | None:
+    try:
+        return os.stat(path).st_mtime_ns
+    except OSError:
+        return None
+
+
+def _is_configured(directory: Path) -> bool:
+    """마지막으로 성공한 configure 뒤에 읽은 파일과 설정이 그대로인지.
+
+    src/나 tests/에 추가되거나 지워진 파일은 cmake --build가 확인함 (CONFIGURE_DEPENDS).
+    """
+    try:
+        stamp = json.loads(_stamp(directory).read_text(encoding="utf-8"))
+        return (stamp["settings"] == _configure_settings()
+                and (directory / "CMakeCache.txt").is_file()
+                and all(_mtime(path) == mtime for path, mtime in stamp["files"].items()))
+    except (OSError, ValueError, KeyError):
+        return False
+
+
+def _save_stamp(root: Path, directory: Path, started: int) -> None:
+    data = _reply(directory, "cmakeFiles")
+    if data is None:   # file API가 없는 CMake: 매번 configure
+        return
+    source = Path(data["paths"]["source"])
+    inputs = [source / i["path"] for i in data["inputs"] if not i.get("isGenerated") and not i.get("isCMake")]
+    files = {str(path): _mtime(str(path)) for path in inputs}
+    if any(mtime is None or mtime >= started for mtime in files.values()):
+        return   # configure 중에 고친 파일은 반영됐는지 알 수 없음
+    files[str(lock.lock_path(root))] = _mtime(str(lock.lock_path(root)))   # configure가 직접 쓰기도 함
+    path = _stamp(directory)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps({"settings": _configure_settings(), "files": files}), encoding="utf-8")
+
+
+def configure(root: Path, profile: str = "debug", force: bool = False,
+              reuse: bool = False) -> tuple[subprocess.CompletedProcess, Path, dict]:
+    """cmake configure만 실행. (결과, 빌드 폴더, 환경변수) 반환. reuse=True면 바뀐 것이 없을 때 건너뜀."""
     cmake = _require("cmake")
     directory = build_dir(root, profile)
     if force and directory.exists():
@@ -115,10 +175,15 @@ def configure(root: Path, profile: str = "debug", force: bool = False) -> tuple[
     env = (compiler_runtime_env(bin_dir) if bin_dir else run_env(directory)) or dict(os.environ)
     env["STOKE_COMMAND"] = _stoke_command()
 
-    # CMake file API: configure가 타겟 목록을 JSON으로 남기게 함
+    if reuse and _is_configured(directory):
+        return subprocess.CompletedProcess([], 0, "", ""), directory, env
+    _stamp(directory).unlink(missing_ok=True)
+
+    # CMake file API: configure가 타겟 목록과 읽은 파일 목록을 JSON으로 남기게 함
     query = directory / ".cmake" / "api" / "v1" / "query"
     query.mkdir(parents=True, exist_ok=True)
     (query / "codemodel-v2").touch()
+    (query / "cmakeFiles-v1").touch()
 
     sys.stdout.flush()
     command = [
@@ -126,9 +191,12 @@ def configure(root: Path, profile: str = "debug", force: bool = False) -> tuple[
         f"-DCMAKE_BUILD_TYPE={build_type(profile)}", "-DCMAKE_EXPORT_COMPILE_COMMANDS=ON",
         *toolchain_args,
     ]
+    started = time.time_ns()
     proc = _run_configure(command, env)
     if proc.returncode != 0:
         _drop_unfinished_cache(directory)
+    else:
+        _save_stamp(root, directory, started)
     return proc, directory, env
 
 
@@ -166,24 +234,32 @@ def _generator(directory: Path) -> str:
 
 
 # Make: "[ 50%] Building CXX object ...", Ninja: "[3/40] Building CXX object ..."
-_STEP_RE = re.compile(r"^\[\s*\d+%\]|^\[\d+/\d+\]")
+_STEP_RE = re.compile(r"^\[\s*(\d+)%\]|^\[(\d+)/(\d+)\]")
 _MAKE_ERROR_RE = re.compile(r"^\S*make(?:\.exe)?(?:\[\d+\])?: \*\*\* (?:\[(.+?)\])?", re.IGNORECASE)
 _NOISE_RE = re.compile(r"^\S*make(?:\.exe)?(?:\[\d+\])?: |^ninja: build stopped", re.IGNORECASE)
 _WARNING_RE = re.compile(r":\d+(?::\d+)?: warning:|: warning [A-Z]+\d+:")
 
 
+def _step_percent(match: re.Match) -> int:
+    percent, done, total = match.groups()
+    return int(percent) if percent else 100 * int(done) // max(1, int(total))
+
+
 def _run_build(command: list[str], env: dict) -> bool:
-    """cmake --build. 진행 중인 단계는 한 줄에 덮어쓰고 끝나면 지움.
+    """cmake --build. 진행 막대를 한 줄에 그리고 끝나면 지움.
     실패하면 실패한 단계 줄을 빨간색으로, 그 아래에 오류를 보여 줌."""
     proc = subprocess.Popen(command, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                             text=True, encoding="utf-8", errors="replace")
     status = progress.StatusLine()
+    percent = 0
+    status.show(progress.bar(percent))
     lines: list[str] = []
     for line in proc.stdout:
         line = line.rstrip("\r\n")
         lines.append(line)
-        if _STEP_RE.match(line):
-            status.show(line)
+        if match := _STEP_RE.match(line):
+            percent = max(percent, _step_percent(match))   # 병렬 빌드에서는 순서가 섞여 나옴
+            status.show(progress.bar(percent))
     proc.wait()
     status.clear()
     if proc.returncode == 0:
@@ -240,7 +316,7 @@ def _build_failure(lines: list[str]) -> tuple[str | None, list[str]]:
 def build(root: Path, profile: str = "debug", target: str | None = None,
           force: bool = False, verbose: bool = False) -> Path:
     """configure + build. 빌드 폴더를 반환."""
-    proc, directory, env = configure(root, profile, force)
+    proc, directory, env = configure(root, profile, force, reuse=not force)
     cmake = _require("cmake")
     if proc.returncode != 0:
         raise RuntimeError(f"cmake configure failed:\n{proc.stderr.strip() or proc.stdout.strip()}")
@@ -270,13 +346,11 @@ def build(root: Path, profile: str = "debug", target: str | None = None,
 
 def executables(directory: Path, profile: str) -> dict[str, Path]:
     """실행 파일 타겟 이름 -> 경로."""
-    reply = directory / ".cmake" / "api" / "v1" / "reply"
-    indexes = sorted(reply.glob("index-*.json"))
-    if not indexes:
+    codemodel = _reply(directory, "codemodel")
+    if codemodel is None:
         return {}
-    index = json.loads(indexes[-1].read_text(encoding="utf-8"))
-    codemodel_file = next(o["jsonFile"] for o in index["objects"] if o["kind"] == "codemodel")
-    configurations = json.loads((reply / codemodel_file).read_text(encoding="utf-8"))["configurations"]
+    reply = directory / ".cmake" / "api" / "v1" / "reply"
+    configurations = codemodel["configurations"]
     wanted = build_type(profile)
     configuration = next((c for c in configurations if c["name"] == wanted), configurations[0])
 

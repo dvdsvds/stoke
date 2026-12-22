@@ -36,7 +36,7 @@ MESSAGES = {
 
         # init
         "init.help": "Initialize a new C/C++ project",
-        "init.name": "Project name; creates a directory of that name (default: initialize the current directory)",
+        "init.name": "Project name; creates a directory of that name (default: ask for the location and name)",
         "init.standard": "C/C++ standard, e.g. 20, c++23, c17 (default: c++20)",
         "init.packages": "Where library sources go: 'project' (.stoke/packages) or 'global' (~/.stoke/src, shared) (default: project)",
 
@@ -107,7 +107,7 @@ MESSAGES = {
 
         # init
         "init.help": "새 C/C++ 프로젝트 초기화",
-        "init.name": "프로젝트 이름. 그 이름의 폴더를 만듦 (생략하면 현재 폴더를 초기화)",
+        "init.name": "프로젝트 이름. 그 이름의 폴더를 만듦 (생략하면 위치와 이름을 물어봄)",
         "init.standard": "C/C++ 표준, 예: 20, c++23, c17 (기본값: c++20)",
         "init.packages": "라이브러리 소스를 둘 곳: 'project'(.stoke/packages) 또는 'global'(~/.stoke/src, 공유) (기본값: project)",
 

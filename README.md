@@ -62,7 +62,7 @@ pip install -e .
 
 ## Projects
 
-`stoke init [name] [standard]` creates a project. The standard can be `20`, `c++23`, `c17`, and so on. Without a name it initializes the current directory, and with no arguments at all it asks interactively.
+`stoke init [name] [standard]` creates a project. The standard can be `20`, `c++23`, `c17`, and so on. With no arguments it asks for the location (the current directory by default) and the project name, and creates a folder with that name there. With options but no name, it initializes the current directory.
 
 ```
 myapp/

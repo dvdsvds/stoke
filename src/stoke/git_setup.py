@@ -68,16 +68,16 @@ def install_git_globally() -> bool:
     return False
 
 def git_init(project_dir: Path) -> bool:
-    result = subprocess.run(["git", "init"], cwd=str(project_dir), capture_output=True, text=True)
+    result = subprocess.run(["git", "init"], cwd=str(project_dir), capture_output=True, text=True, encoding="utf-8", errors="replace")
     return result.returncode == 0
 
 def git_commit_all(project_dir: Path, message: str) -> bool:
     """git add -A + commit. lock_mode(commit/local)에 상관없이 항상 동작 -- .gitignore가 이미
     lock_mode="local"의 lock 파일 등을 제외해두므로, 뭘 커밋에 넣을지 여기서 따로 안 가려도 됨."""
-    add = subprocess.run(["git", "add", "-A"], cwd=str(project_dir), capture_output=True, text=True)
+    add = subprocess.run(["git", "add", "-A"], cwd=str(project_dir), capture_output=True, text=True, encoding="utf-8", errors="replace")
     if add.returncode != 0:
         return False
-    commit = subprocess.run(["git", "commit", "-m", message], cwd=str(project_dir), capture_output=True, text=True)
+    commit = subprocess.run(["git", "commit", "-m", message], cwd=str(project_dir), capture_output=True, text=True, encoding="utf-8", errors="replace")
     return commit.returncode == 0
 
 # ============================================================
@@ -88,29 +88,29 @@ def is_gh_available() -> bool:
     """gh CLI가 설치돼 있고 로그인까지 돼 있는지."""
     if shutil.which("gh") is None:
         return False
-    result = subprocess.run(["gh", "auth", "status"], capture_output=True, text=True)
+    result = subprocess.run(["gh", "auth", "status"], capture_output=True, text=True, encoding="utf-8", errors="replace")
     return result.returncode == 0
 
 def list_github_owners() -> list[str]:
     """[내 계정, 소속 조직들...] -- 실패하면 빈 리스트."""
     owners = []
-    me = subprocess.run(["gh", "api", "user", "-q", ".login"], capture_output=True, text=True)
+    me = subprocess.run(["gh", "api", "user", "-q", ".login"], capture_output=True, text=True, encoding="utf-8", errors="replace")
     if me.returncode == 0 and me.stdout.strip():
         owners.append(me.stdout.strip())
-    orgs = subprocess.run(["gh", "api", "user/orgs", "-q", ".[].login"], capture_output=True, text=True)
+    orgs = subprocess.run(["gh", "api", "user/orgs", "-q", ".[].login"], capture_output=True, text=True, encoding="utf-8", errors="replace")
     if orgs.returncode == 0:
         owners.extend(line.strip() for line in orgs.stdout.splitlines() if line.strip())
     return owners
 
 def github_repo_exists(owner: str, name: str) -> bool:
-    result = subprocess.run(["gh", "repo", "view", f"{owner}/{name}"], capture_output=True, text=True)
+    result = subprocess.run(["gh", "repo", "view", f"{owner}/{name}"], capture_output=True, text=True, encoding="utf-8", errors="replace")
     return result.returncode == 0
 
 def list_github_repos(owner: str) -> list[str]:
     """owner 소유의 저장소 이름 목록 (최근 업데이트 순, 최대 100개) -- 실패하면 빈 리스트."""
     result = subprocess.run(
         ["gh", "repo", "list", owner, "--limit", "100", "--json", "name", "-q", ".[].name"],
-        capture_output=True, text=True,
+        capture_output=True, text=True, encoding="utf-8", errors="replace",
     )
     if result.returncode != 0:
         return []
@@ -121,7 +121,7 @@ def create_github_remote(project_dir: Path, owner: str, name: str, private: bool
     visibility = "--private" if private else "--public"
     result = subprocess.run(
         ["gh", "repo", "create", f"{owner}/{name}", visibility],
-        cwd=str(project_dir), capture_output=True, text=True,
+        cwd=str(project_dir), capture_output=True, text=True, encoding="utf-8", errors="replace",
     )
     if result.returncode != 0:
         print(f"Warning: failed to create GitHub repo: {result.stderr.strip()}")
@@ -135,7 +135,7 @@ def link_github_remote(project_dir: Path, owner: str, name: str) -> str | None:
 def _add_origin_remote(project_dir: Path, owner: str, name: str) -> str | None:
     url = f"https://github.com/{owner}/{name}.git"
     remote_result = subprocess.run(
-        ["git", "remote", "add", "origin", url], cwd=str(project_dir), capture_output=True, text=True,
+        ["git", "remote", "add", "origin", url], cwd=str(project_dir), capture_output=True, text=True, encoding="utf-8", errors="replace",
     )
     if remote_result.returncode != 0:
         print(f"Warning: failed to add git remote: {remote_result.stderr.strip()}")

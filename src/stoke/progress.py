@@ -10,6 +10,15 @@ import sys
 
 PIPE_ENV = "STOKE_PROGRESS_PIPE"
 MARKER = "@@stoke-progress "
+_BAR_WIDTH = 30
+
+
+def bar(percent: int) -> str:
+    """'[=======>      ] [25%]'"""
+    percent = max(0, min(100, percent))
+    filled = _BAR_WIDTH * percent // 100
+    inner = ("=" * filled + (">" if filled < _BAR_WIDTH else "")).ljust(_BAR_WIDTH)
+    return f"[{inner}] [{percent}%]"
 
 
 class StatusLine:

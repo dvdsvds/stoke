@@ -80,7 +80,7 @@ stoke build --force         <span class="c1"># delete the build directory first<
 stoke build -v              <span class="c1"># detailed output</span>
 </code></pre></div>
 <p>Output goes to <code>.stoke/build/&lt;profile&gt;/</code>, and <code>compile_commands.json</code> is copied to the project root.</p>
-<p>While building, the current step is shown on one line and cleared when the build succeeds. When it fails, the failed step (<code>[ 50%] Building CXX object ...</code>) is shown in red with the compiler errors under it, and the build stops. Use <code>-v</code> for the full output.</p>
+<p>While building, a progress bar (<code>[=====&gt;    ] [50%]</code>) is shown and cleared when the build succeeds. When it fails, the failed step (<code>[ 50%] Building CXX object ...</code>) is shown in red with the compiler errors under it, and the build stops. Use <code>-v</code> for the full output.</p>
     </article>
   </main>
   <div class="doc-toc-col"><nav class="page-toc"><div class="page-toc-title">On this page</div><ul>
