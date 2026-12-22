@@ -9,6 +9,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -145,12 +146,49 @@ def source_dir(repo: str, commit: str, root: Path | None = None) -> Path:
     return stoke_home() / "src" / repo / commit
 
 
+def _staging_dir(target: Path, root: Path | None) -> tempfile.TemporaryDirectory:
+    """소스를 다 받을 때까지 둘 임시 폴더. 이름 변경으로 옮기므로 target과 같은 드라이브여야 함.
+
+    Windows에서는 프로젝트 밖에 만듦: VS Code가 프로젝트를 열고 있으면 그 안에 새로 생긴 폴더를 계속 잡고 있어
+    이름 변경이 끝까지 거부됨. 밖에서 받은 폴더를 프로젝트 안으로 옮기는 것은 됨.
+    """
+    if sys.platform == "win32" and root is not None and root in target.parents:
+        for base in (stoke_home() / "tmp", root.resolve().parent):   # 홈이 다른 드라이브면 프로젝트 옆
+            try:
+                base.mkdir(parents=True, exist_ok=True)
+                if base.stat().st_dev == target.parent.stat().st_dev:
+                    return tempfile.TemporaryDirectory(prefix=".stoke-", dir=base, ignore_cleanup_errors=True)
+            except OSError:   # 쓸 수 없는 위치
+                continue
+    return tempfile.TemporaryDirectory(dir=target.parent, ignore_cleanup_errors=True)
+
+
+_MOVE_ATTEMPTS = 8
+
+
 def _move_into_place(work: Path, target: Path) -> None:
-    try:
-        work.rename(target)
-    except OSError:
-        if not target.is_dir():   # 다른 프로세스가 먼저 만든 게 아니면 실패
-            raise
+    """work를 target으로 이름 변경.
+
+    Windows는 폴더 안의 파일을 다른 프로세스(바이러스 검사, 편집기)가 열고 있으면 거부하므로
+    최대 14초 동안 재시도. 복사로 대신하지 않음: 중간에 끊기면 덜 복사된 target이 받은 소스로 취급됨.
+    """
+    for attempt in range(1, _MOVE_ATTEMPTS + 1):
+        try:
+            work.rename(target)
+            return
+        except OSError as exc:
+            if target.is_dir():   # 다른 프로세스가 먼저 만듦
+                return
+            if sys.platform != "win32" or not isinstance(exc, PermissionError):
+                raise
+            if attempt == _MOVE_ATTEMPTS:
+                raise RuntimeError(
+                    f"Could not move the downloaded source into place: {exc}\n"
+                    "Another program may have files in this folder open. "
+                    "Close your editor (such as VS Code) and try again.") from exc
+            if attempt == 1:
+                progress.message("Folder is in use by another program, retrying...")
+            time.sleep(0.5 * attempt)
 
 
 def fetch_source(repo: str, commit: str, root: Path | None = None) -> Path:
@@ -166,7 +204,7 @@ def fetch_source(repo: str, commit: str, root: Path | None = None) -> Path:
     shared = stoke_home() / "src" / repo / commit
     if shared != target and shared.is_dir():
         progress.message(f"Copying {repo} ({commit[:12]}) from {shared.parent.parent.parent}...")
-        with tempfile.TemporaryDirectory(dir=target.parent, ignore_cleanup_errors=True) as temp:
+        with _staging_dir(target, root) as temp:
             work = Path(temp) / "source"
             shutil.copytree(shared, work, symlinks=True)
             _move_into_place(work, target)
@@ -174,7 +212,7 @@ def fetch_source(repo: str, commit: str, root: Path | None = None) -> Path:
         return target
 
     progress.message(f"Downloading {repo} ({commit[:12]}) from {url_of(repo)}")
-    with tempfile.TemporaryDirectory(dir=target.parent, ignore_cleanup_errors=True) as temp:
+    with _staging_dir(target, root) as temp:
         work = Path(temp) / "source"
         _git("init", "--quiet", str(work))
         _git_logged("-c", "core.longpaths=true", "fetch", "--progress", "--depth", "1",
