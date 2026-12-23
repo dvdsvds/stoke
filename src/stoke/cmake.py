@@ -9,7 +9,7 @@ import threading
 import time
 from pathlib import Path
 
-from stoke import __version__, lock, progress, project
+from stoke import __version__, lock, progress, project, utf8_make
 from stoke.languages.c.versions import find_compiler
 from stoke.runtime_env import compiler_runtime_env
 from stoke.tool_install import find_local_gcc_bin
@@ -71,6 +71,30 @@ def _toolchain(root: Path, directory: Path) -> tuple[list[str], Path | None]:
         args = ["-G", "MinGW Makefiles", f"-DCMAKE_MAKE_PROGRAM={Path(make).as_posix()}"]
     args += [f"-D{var}={c.executable.as_posix()}" for var, c in found.items()]
     return args, bin_dir
+
+
+def _make_program(directory: Path) -> str | None:
+    """CMakeCache에 기록된 make/ninja."""
+    cache = directory / "CMakeCache.txt"
+    text = cache.read_text(encoding="utf-8", errors="replace") if cache.is_file() else ""
+    match = re.search(r"^CMAKE_MAKE_PROGRAM:[A-Z]+=(.+)$", text, re.MULTILINE)
+    return match.group(1).strip() if match else None
+
+
+def _utf8_make_args(root: Path, directory: Path, toolchain_args: list[str]) -> list[str]:
+    """경로에 한글 등이 있고 MinGW Makefiles를 쓰면 UTF-8 make를 쓰게 하는 인자.
+
+    이미 configure한 빌드 폴더도 CMakeCache에 기록된 make를 바꿈.
+    """
+    if not utf8_make.is_needed(root, directory):
+        return []
+    prefix = "-DCMAKE_MAKE_PROGRAM="
+    make = next((a[len(prefix):] for a in toolchain_args if a.startswith(prefix)), None)
+    if make is None and _generator(directory) == "MinGW Makefiles":
+        make = _make_program(directory)
+    if make is None:
+        return []
+    return [prefix + utf8_make.prepare(Path(make)).as_posix()]
 
 
 def run_env(directory: Path) -> dict | None:
@@ -175,7 +199,9 @@ def configure(root: Path, profile: str = "debug", force: bool = False,
     env = (compiler_runtime_env(bin_dir) if bin_dir else run_env(directory)) or dict(os.environ)
     env["STOKE_COMMAND"] = _stoke_command()
 
-    if reuse and _is_configured(directory):
+    make_args = _utf8_make_args(root, directory, toolchain_args)
+    make_changed = bool(make_args) and make_args[0].split("=", 1)[1] != _make_program(directory)
+    if reuse and not make_changed and _is_configured(directory):
         return subprocess.CompletedProcess([], 0, "", ""), directory, env
     _stamp(directory).unlink(missing_ok=True)
 
@@ -190,9 +216,11 @@ def configure(root: Path, profile: str = "debug", force: bool = False,
         cmake, "-S", str(root), "-B", str(directory),
         f"-DCMAKE_BUILD_TYPE={build_type(profile)}", "-DCMAKE_EXPORT_COMPILE_COMMANDS=ON",
         *toolchain_args,
+        *make_args,
     ]
     started = time.time_ns()
-    proc = _run_configure(command, env)
+    with utf8_make.console(command, root, directory) as (command, options):
+        proc = _run_configure(command, env, options)
     if proc.returncode != 0:
         _drop_unfinished_cache(directory)
     else:
@@ -200,11 +228,11 @@ def configure(root: Path, profile: str = "debug", force: bool = False,
     return proc, directory, env
 
 
-def _run_configure(command: list[str], env: dict) -> subprocess.CompletedProcess:
+def _run_configure(command: list[str] | str, env: dict, options: dict) -> subprocess.CompletedProcess:
     """cmake configure를 실행하며 현재 단계를 한 줄로 보여 줌. 출력은 모아서 반환."""
     env = {**env, progress.PIPE_ENV: "1"}   # cmake가 부르는 stoke cmake-deps의 다운로드 막대를 여기서 그림
     proc = subprocess.Popen(command, env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
-                            text=True, encoding="utf-8", errors="replace")
+                            text=True, encoding="utf-8", errors="replace", **options)
     errors: list[str] = []
     reader = threading.Thread(target=lambda: errors.extend(proc.stderr), daemon=True)
     reader.start()
@@ -245,11 +273,11 @@ def _step_percent(match: re.Match) -> int:
     return int(percent) if percent else 100 * int(done) // max(1, int(total))
 
 
-def _run_build(command: list[str], env: dict) -> bool:
+def _run_build(command: list[str] | str, env: dict, options: dict) -> bool:
     """cmake --build. 진행 막대를 한 줄에 그리고 끝나면 지움.
     실패하면 실패한 단계 줄을 빨간색으로, 그 아래에 오류를 보여 줌."""
     proc = subprocess.Popen(command, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-                            text=True, encoding="utf-8", errors="replace")
+                            text=True, encoding="utf-8", errors="replace", **options)
     status = progress.StatusLine()
     percent = 0
     status.show(progress.bar(percent))
@@ -329,10 +357,11 @@ def build(root: Path, profile: str = "debug", target: str | None = None,
     if verbose:
         command.append("--verbose")
     sys.stdout.flush()
-    if verbose or _generator(directory).startswith("Visual Studio"):
-        ok = subprocess.run(command, env=env).returncode == 0
-    else:
-        ok = _run_build(command, env)
+    with utf8_make.console(command, root, directory) as (command, options):
+        if verbose or _generator(directory).startswith("Visual Studio"):
+            ok = subprocess.run(command, env=env, **options).returncode == 0
+        else:
+            ok = _run_build(command, env, options)
     if not ok:
         raise RuntimeError("cmake build failed")
 
