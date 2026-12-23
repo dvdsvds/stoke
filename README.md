@@ -1,36 +1,55 @@
 <p align="center">
-  <img src="docs/images/logo.png" alt="stoke" width="400">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/logo-dark.png">
+    <img src="docs/images/logo.png" alt="stoke" width="400">
+  </picture>
 </p>
 
-<h2 align="center">C/C++ package manager and build tool.</h2>
+<h2 align="center">C/C++ package manager and build tool</h2>
 
 <p align="center">
   <a href="https://github.com/dvdsvds/stoke/releases/latest"><img src="https://img.shields.io/github/v/release/dvdsvds/stoke" alt="Latest release"></a>
-  <a href="https://github.com/dvdsvds/stoke/actions/workflows/release.yml"><img src="https://img.shields.io/github/actions/workflow/status/dvdsvds/stoke/release.yml?label=build" alt="Build status"></a>
   <a href="https://github.com/dvdsvds/stoke/blob/main/LICENSE"><img src="https://img.shields.io/github/license/dvdsvds/stoke" alt="License"></a>
 </p>
 
 <p align="center"><b>English</b> · <a href="docs/README_ko.md">한국어</a></p>
 
-Create a CMake project, add a library with one command and build with the compiler you already have. No include or link paths to set up.
+stoke is a C/C++ package manager and build tool that creates CMake projects, adds libraries from GitHub repositories, and builds, runs and tests the result. It handles library source downloads, include paths and link settings automatically.
 
-```bash
-stoke init myapp      # new C++20 project
-cd myapp
-stoke add spdlog      # pick a version, fetched from GitHub
-stoke build
-stoke run
-```
+stoke is at an early stage (alpha).
 
-> **Early stage.** stoke builds CMake projects. Libraries come straight from their GitHub repositories. See the [documentation site](https://dvdsvds.github.io/stoke/).
+## Features
+
+- **Project creation:** `stoke init` creates a C or C++ CMake project. The default standard is C++20.
+- **Libraries:** `stoke add` downloads a library from GitHub, builds it with your project and links it. The repository must contain a `CMakeLists.txt`.
+- **Dependencies:** libraries that a library requests through `stoke_add_package()` or `find_package()` are added with it. If the repository is not in the [package list](packages/packages.toml), stoke asks for it.
+- **Pinned versions:** `stoke.lock` records the tag and commit of each library.
+- **Build, run, test:** `stoke build`, `stoke run` and `stoke test` call CMake and CTest. `stoke watch` builds and runs again when a file changes.
+- **Project-local GCC (Windows only):** `stoke install cpp` downloads GCC into the project.
+
+stoke does not provide prebuilt library binaries.
+
+## Requirements
+
+| Item | Requirement |
+| --- | --- |
+| Operating system | Windows x64, macOS arm64, Linux x86_64 (glibc 2.35 or later) for the release files |
+| CMake | 3.20 or later |
+| Compiler | GCC, Clang or MSVC with support for the standard your project uses |
+| Git | Required to add libraries |
+| Python | Not required for the release files. 3.11 or later to install from source |
+
+stoke does not check for a minimum compiler version.
 
 ## Installation
 
 ### Windows
-Download the installer from [Releases](https://github.com/dvdsvds/stoke/releases/latest). Python is bundled, so there are no prerequisites.
 
-### macOS / Linux
-Download `stoke-X.Y.Z-macos-<arch>.tar.gz` or `stoke-X.Y.Z-linux-<arch>.tar.gz` from [Releases](https://github.com/dvdsvds/stoke/releases/latest), extract it to a fixed location, and add that to your `PATH` permanently. Python is bundled.
+Run `stoke-setup-X.Y.Z.exe` from the [latest release](https://github.com/dvdsvds/stoke/releases/latest) and select **Add stoke to PATH environment variable**. The default location is `%LOCALAPPDATA%\Programs\stoke`.
+
+### macOS and Linux
+
+Download the `.tar.gz` file for your system from the [latest release](https://github.com/dvdsvds/stoke/releases/latest) and run the following commands in the download folder. stoke is installed in `~/.local/share/stoke`.
 
 ```bash
 mkdir -p ~/.local/share
@@ -38,21 +57,9 @@ tar xzf stoke-*.tar.gz -C ~/.local/share
 echo 'export PATH="$HOME/.local/share/stoke:$PATH"' >> ~/.bashrc   # zsh: ~/.zshrc
 ```
 
-Open a new terminal (or `source ~/.bashrc`) and `stoke --version` should work. The binaries are not code-signed: on macOS, Gatekeeper blocks the first run. Right-click (or Ctrl-click) the `stoke` binary, choose "Open", and confirm once.
-
-You also need [CMake](https://cmake.org/download/) 3.20+ and a C/C++ compiler: gcc, clang or MSVC. Adding libraries also needs git.
-
-### Verifying a download (optional)
-
-Every release asset is built by GitHub Actions and has a [build provenance attestation](https://docs.github.com/en/actions/security-guides/using-artifact-attestations-to-establish-provenance-for-builds). Verify a downloaded file with the [GitHub CLI](https://cli.github.com):
-
-```bash
-gh attestation verify stoke-1.0.0-linux-x86_64.tar.gz --owner dvdsvds
-```
+The release files are not code-signed. If macOS blocks the first run, Control-click the `stoke` file and choose **Open**.
 
 ### From source
-
-Requires Python 3.11+.
 
 ```bash
 git clone https://github.com/dvdsvds/stoke.git
@@ -60,59 +67,113 @@ cd stoke
 pip install -e .
 ```
 
-## Projects
+### Check the installation
 
-`stoke init [name] [standard]` creates a project. The standard can be `20`, `c++23`, `c17`, and so on. With no arguments it asks for the location (the current directory by default) and the project name, and creates a folder with that name there. With options but no name, it initializes the current directory.
-
-```
-myapp/
-  CMakeLists.txt
-  include/
-  src/
-  tests/
-```
-
-It is an ordinary CMake project, so IDEs and plain `cmake` work too, as long as `stoke` is on `PATH` when the project uses packages.
-
-## Libraries
+Open a new terminal and run the following command.
 
 ```bash
-stoke add fmt                     # pick from the list of tags
-stoke add fmt@12.2.1              # a tag, branch or commit
-stoke add owner/repo              # any GitHub repository
-stoke add gabime/spdlog@v1.17.0 -D SPDLOG_FMT_EXTERNAL=ON   # pass a CMake option
-stoke remove spdlog
+stoke --version
 ```
 
-```cmake
-stoke_add_package(fmtlib/fmt 12.2.1)
-stoke_add_package(gabime/spdlog v1.17.0 OPTIONS SPDLOG_FMT_EXTERNAL=ON)
+## Usage
+
+Create a project and add a library.
+
+```bash
+stoke init myapp
+cd myapp
+stoke add fmtlib/fmt@12.2.1
 ```
 
-- Short names come from [`packages/packages.toml`](packages/packages.toml). Any GitHub repository with a `CMakeLists.txt` can be added by `owner/repo`. A library is linked to every target declared after its line.
-- If stoke can't tell which target to link, name it with `--target <name>`.
-- **Dependencies:** `stoke_add_package()` lines in a library's `CMakeLists.txt` are downloaded with it. When a library needs another one through `find_package()`, `stoke add` adds it too: the repository comes from `packages.toml`, or stoke asks for it once.
-- `stoke.lock` records the tag and commit, so a moved tag doesn't change your build.
-- Downloaded code runs as part of your build. Add only repositories you trust.
+Replace `src/main.cpp` with the following code.
 
-## Commands
+```cpp
+#include <fmt/core.h>
 
-| Command | What it does |
+int main() {
+    fmt::print("Hello {}\n", 42);
+}
+```
+
+Build and run it.
+
+```bash
+stoke build
+stoke run
+```
+
+The program prints `Hello 42`. Build results are stored in `.stoke/build/`.
+
+| Command | Action |
 | --- | --- |
-| `stoke init` | Create a project |
-| `stoke add` / `stoke remove` | Manage libraries |
-| `stoke check` / `stoke update` | List and apply new library versions |
-| `stoke build` / `stoke run` / `stoke test` | Configure and build with CMake, run, test with ctest |
-| `stoke clean` | Delete the build directories |
-| `stoke change packages project\|global` | Keep library sources in this project or share them in `~/.stoke` |
+| `stoke init [name] [standard]` | Create a project |
+| `stoke add <name>[@tag]`, `stoke remove <name>` | Add or remove a library |
+| `stoke check`, `stoke update` | List or apply new library versions |
+| `stoke build`, `stoke run`, `stoke test` | Build, run, test |
 | `stoke watch` | Build and run again on every change |
-| `stoke install cpp` | Install a project-local gcc (Windows downloads only for now) |
+| `stoke clean` | Delete the build results |
+| `stoke change packages project\|global` | Choose where library sources are stored |
+| `stoke install cpp`, `stoke uninstall cpp` | Manage the project-local GCC |
 | `stoke self-update` | Update stoke |
 
-Run `stoke --help` for the full list.
+`stoke build --release` creates a Release build. Compiler options and targets are set in `CMakeLists.txt`. Run `stoke <command> --help` for the options of a command.
 
-Build settings (standard, flags, targets) live in `CMakeLists.txt`. `--release` and `--profile <type>` select the CMake build type, and `CC`, `CXX` and `CMAKE_GENERATOR` are respected. On Windows stoke picks gcc if it is installed.
+Library code runs as part of your build. Add only repositories you trust.
+
+## Documentation
+
+- [Documentation site](https://dvdsvds.github.io/stoke/): commands, `CMakeLists.txt` functions, `stoke.lock`, compilers
+- [User guide (Korean)](docs/HOW_TO_USE_KO.md)
+
+## Project structure
+
+| Path | Contents |
+| --- | --- |
+| `src/stoke/cli/` | Command definitions |
+| `src/stoke/` | Project files, package download, CMake calls |
+| `packages/packages.toml` | Short library names and their repositories |
+| `docs/` | Korean README and user guide |
+| `website/docs/` | Documentation site |
+| `scripts/`, `.github/workflows/` | Release and deployment |
+
+The public interface is the `stoke` command and the CMake functions `stoke_add_package()` and `stoke_project()`. The Python modules are internal.
+
+## Testing
+
+`stoke test` runs the tests of a project created with stoke. Each file in `tests/` is one test program, and exit code 0 is a pass.
+
+stoke itself has no automated test suite. The release workflow that raises the version runs `init`, `add`, `build` and `run` on Ubuntu first.
+
+## Troubleshooting
+
+| Symptom | Solution |
+| --- | --- |
+| `cmake not found in PATH` | Install CMake and open a new terminal. |
+| `no CMakeLists.txt with project()` | Run the command in the project folder. |
+| `cmake configure failed` | Check that a compiler is installed and in `PATH`. |
+| `Version conflict` | Choose one tag with `stoke add owner/repo@<tag>`. |
+| A changed compiler is not used | Run `stoke build --force`. |
+
+Known limitations:
+
+- On Windows with MinGW, stoke 1.2.3 and earlier cannot build a project whose path contains non-ASCII characters such as Korean.
+- On Windows with MinGW, source file names in `src/` must be ASCII.
+- File names in `tests/` must be ASCII on every operating system, because they become CMake target names.
+
+Submit bug reports to [GitHub Issues](https://github.com/dvdsvds/stoke/issues) with the operating system, the output of `stoke --version`, the command and its full output, and `CMakeLists.txt`.
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for the development setup, bug reports, feature requests and pull requests.
+
+## Versions and compatibility
+
+Changes in each version are listed in [Releases](https://github.com/dvdsvds/stoke/releases). There is no formal compatibility policy yet.
+
+`stoke build` updates unmodified build rules created by an earlier `stoke init`. stoke does not read `stoke.toml` from older versions; run `stoke init` in the project folder to create `CMakeLists.txt`.
 
 ## License
 
-MIT
+stoke is released under the [MIT License](LICENSE). Libraries added with `stoke add` keep their own licenses.
+
+stoke uses [watchdog](https://pypi.org/project/watchdog/) (Apache-2.0), [py7zr](https://pypi.org/project/py7zr/) (LGPL-2.1-or-later) and [questionary](https://pypi.org/project/questionary/) (MIT).

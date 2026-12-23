@@ -1,114 +1,97 @@
-document.querySelectorAll(".side-group").forEach(function (group) {
-  var btn = group.querySelector(".side-group-toggle");
-  var list = group.querySelector(".side-group-list");
-  if (!btn || !list) return;
-
-  // Set an exact starting max-height (instead of the CSS default's generous
-  // 1000px cap) so the very first toggle animates over the real distance,
-  // not however much of the 1000px range happens to matter.
-  list.style.maxHeight = group.classList.contains("expanded")
-    ? list.scrollHeight + "px"
-    : "0px";
-
-  btn.addEventListener("click", function () {
-    var expanding = !group.classList.contains("expanded");
-    if (expanding) {
-      group.classList.add("expanded");
-      list.style.maxHeight = list.scrollHeight + "px";
-    } else {
-      // Force the current (measured) height first so the transition has a
-      // real starting point instead of jumping from "auto"/1000px.
-      list.style.maxHeight = list.scrollHeight + "px";
-      requestAnimationFrame(function () {
-        requestAnimationFrame(function () {
-          list.style.maxHeight = "0px";
-        });
-      });
-      group.classList.remove("expanded");
-    }
-  });
-});
-
 (function () {
+  var box = document.querySelector(".search");
   var input = document.getElementById("site-search");
-  var resultsBox = document.getElementById("search-results");
-  if (!input || !resultsBox) return;
+  var results = document.getElementById("search-results");
+  if (!box || !input || !results) return;
 
   var root = document.body.dataset.root || "";
-  var lang = document.body.dataset.lang || "en";
+  var ko = document.documentElement.lang === "ko";
   var index = null;
 
-  function escapeHtml(s) {
-    return s.replace(/[&<>"']/g, function (c) {
-      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
-    });
-  }
-
-  function loadIndex() {
-    if (index) return Promise.resolve(index);
-    return fetch(root + "assets/search-index." + lang + ".json")
-      .then(function (r) { return r.json(); })
-      .then(function (data) { index = data; return data; });
-  }
-
-  function render(matches) {
-    if (!matches.length) {
-      resultsBox.innerHTML = '<div class="search-empty">' + (lang === "ko" ? "결과 없음" : "No results") + "</div>";
-      resultsBox.hidden = false;
-      return;
-    }
-    resultsBox.innerHTML = matches
-      .slice(0, 8)
-      .map(function (m) {
-        return (
-          '<a href="' + root + m.url + '">' +
-          '<span class="sr-title">' + escapeHtml(m.title) + "</span>" +
-          '<span class="sr-excerpt">' + escapeHtml(m.excerpt) + "</span>" +
-          "</a>"
-        );
-      })
-      .join("");
-    resultsBox.hidden = false;
-  }
-
-  input.addEventListener("input", function () {
-    var q = input.value.trim().toLowerCase();
-    if (!q) {
-      resultsBox.hidden = true;
-      return;
-    }
-    loadIndex().then(function (data) {
-      var matches = data.filter(function (item) {
-        return (
-          item.title.toLowerCase().indexOf(q) !== -1 ||
-          item.excerpt.toLowerCase().indexOf(q) !== -1
-        );
+  function load() {
+    if (!index) {
+      index = fetch(root + "assets/search-index." + (ko ? "ko" : "en") + ".json").then(function (r) {
+        if (!r.ok) throw new Error(r.status);
+        return r.json();
       });
-      render(matches);
+      index.catch(function () { index = null; });
+    }
+    return index;
+  }
+
+  function message(text) {
+    var p = document.createElement("p");
+    p.textContent = text;
+    results.replaceChildren(p);
+    results.hidden = false;
+  }
+
+  // Title matches come first, then the description, then the page text.
+  function rank(page, q) {
+    if (page.title.toLowerCase().includes(q)) return 0;
+    if (page.excerpt.toLowerCase().includes(q)) return 1;
+    return page.text.toLowerCase().includes(q) ? 2 : 3;
+  }
+
+  function show(pages, q) {
+    var found = pages
+      .map(function (page) { return { page: page, rank: rank(page, q) }; })
+      .filter(function (m) { return m.rank < 3; })
+      .sort(function (a, b) { return a.rank - b.rank; })
+      .slice(0, 8);
+    if (!found.length) return message(ko ? "검색 결과가 없습니다." : "No results.");
+    results.replaceChildren.apply(results, found.map(function (m) {
+      var a = document.createElement("a");
+      var title = document.createElement("b");
+      var excerpt = document.createElement("span");
+      a.href = root + m.page.url;
+      title.textContent = m.page.title;
+      excerpt.textContent = m.page.excerpt;
+      a.append(title, excerpt);
+      return a;
+    }));
+    results.hidden = false;
+  }
+
+  function search() {
+    var q = input.value.trim().toLowerCase();
+    if (!q) { results.hidden = true; return; }
+    load().then(function (pages) {
+      if (input.value.trim().toLowerCase() === q) show(pages, q);
+    }, function () {
+      message(ko ? "검색 목록을 불러오지 못했습니다." : "Could not load the search index.");
     });
-  });
+  }
 
-  input.addEventListener("focus", function () {
-    if (input.value.trim()) input.dispatchEvent(new Event("input"));
-  });
+  input.addEventListener("input", search);
+  input.addEventListener("focus", search);
 
-  input.addEventListener("keydown", function (e) {
+  box.addEventListener("keydown", function (e) {
     if (e.key === "Escape") {
-      resultsBox.hidden = true;
+      results.hidden = true;
       input.blur();
+      return;
+    }
+    if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
+    var items = [input].concat(Array.from(results.querySelectorAll("a")));
+    var next = items[items.indexOf(document.activeElement) + (e.key === "ArrowDown" ? 1 : -1)];
+    if (next && !results.hidden) {
+      e.preventDefault();
+      next.focus();
     }
   });
 
   document.addEventListener("click", function (e) {
-    if (!e.target.closest(".nav-search")) resultsBox.hidden = true;
+    if (!box.contains(e.target)) results.hidden = true;
+  });
+  box.addEventListener("focusout", function (e) {
+    if (e.relatedTarget && !box.contains(e.relatedTarget)) results.hidden = true;
   });
 
   document.addEventListener("keydown", function (e) {
-    if (e.key === "/" && document.activeElement !== input) {
-      var tag = (document.activeElement && document.activeElement.tagName) || "";
-      if (tag === "INPUT" || tag === "TEXTAREA") return;
-      e.preventDefault();
-      input.focus();
-    }
+    if (e.key !== "/" || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (/^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName)) return;
+    e.preventDefault();
+    input.focus();
   });
 })();

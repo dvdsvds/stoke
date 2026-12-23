@@ -1,1 +1,128 @@
-[{"title": "stoke", "url": "", "excerpt": "Add a C/C++ library from GitHub with one command. stoke builds with CMake."}, {"title": "Installation", "url": "getting-started/installation/", "excerpt": "stoke runs on Windows, macOS and Linux. Release builds include Python, so you do not install Python separately."}, {"title": "Quick Start", "url": "getting-started/quick-start/", "excerpt": "Create a project, add a library and run it."}, {"title": "Using libraries", "url": "libraries/using/", "excerpt": "stoke add downloads a library with git and adds a line to CMakeLists.txt."}, {"title": "Library names", "url": "libraries/packages/", "excerpt": "Short names accepted by stoke add. The list is packages/packages.toml; stoke reads it from the main branch."}, {"title": "Commands", "url": "commands/overview/", "excerpt": "stoke <command> --help shows the options of a command."}, {"title": "stoke init", "url": "commands/init/", "excerpt": "Create a C or C++ project."}, {"title": "stoke add / remove", "url": "commands/add/", "excerpt": "Add a library from GitHub, or remove it."}, {"title": "stoke build", "url": "commands/build/", "excerpt": "Configure with CMake and build."}, {"title": "stoke run", "url": "commands/run/", "excerpt": "Build and run an executable."}, {"title": "stoke test", "url": "commands/test/", "excerpt": "Build the project and run its tests with ctest."}, {"title": "stoke watch", "url": "commands/watch/", "excerpt": "Build and run, and do it again whenever the code changes."}, {"title": "stoke clean", "url": "commands/clean/", "excerpt": "Delete .stoke/build/ and compile_commands.json."}, {"title": "stoke install / uninstall", "url": "commands/install/", "excerpt": "Download a GCC toolchain into the project. Downloads are provided for Windows."}, {"title": "stoke self-update", "url": "commands/self-update/", "excerpt": "Update the standalone stoke binary to the latest release."}, {"title": "CMakeLists.txt", "url": "configuration/cmakelists/", "excerpt": "The project is an ordinary CMake project. The main part of the generated file:"}, {"title": "Profiles", "url": "configuration/profiles/", "excerpt": "A profile is a CMake build type. Each one has its own build directory."}, {"title": "Lock file", "url": "configuration/lock-file/", "excerpt": "stoke.lock records the tag and commit of every library. Commit it to get the same sources elsewhere."}, {"title": "Compilers", "url": "advanced/compilers/", "excerpt": "On Windows stoke picks GCC when it finds one. Elsewhere CMake chooses."}, {"title": "Troubleshooting", "url": "troubleshooting/", "excerpt": "Open an issue with the output of stoke build -v."}, {"title": "FAQ", "url": "faq/", "excerpt": "No. stoke creates a CMake project, adds libraries to it and runs CMake and ctest."}]
+[
+ {
+  "title": "stoke",
+  "url": "",
+  "excerpt": "stoke is a C/C++ package manager and build tool that adds libraries from GitHub and builds your project.",
+  "text": ""
+ },
+ {
+  "title": "Installation",
+  "url": "getting-started/installation/",
+  "excerpt": "Release files are provided for Windows x64, macOS arm64 and Linux x86_64 (glibc 2.35 or later). They include Python, so a separate Python installation is not required.",
+  "text": "Release files are provided for Windows x64, macOS arm64 and Linux x86_64 (glibc 2.35 or later). They include Python, so a separate Python installation is not required. Requirements CMake 3.20 or later GCC, Clang or MSVC. On Windows, stoke install cpp downloads GCC into a project. Git, used to download libraries Windows Download stoke-setup-X.Y.Z.exe from the latest release and run it. Select Add stoke to PATH environment variable . No administrator rights are needed. macOS and Linux Download the .tar.gz file for your system from the latest release . Run these commands in the download folder: mkdir -p ~/.local/share tar xzf stoke-*.tar.gz -C ~/.local/share echo 'export PATH=\"$HOME/.local/share/stoke:$PATH\"' >> ~/.bashrc For zsh, use ~/.zshrc instead of ~/.bashrc . The release files are not code-signed. If macOS blocks the first run, Control-click the stoke file and choose Open . Check the installation Run this in a new terminal: stoke --version If a different version is shown, another stoke comes first in your PATH . On Windows, where.exe stoke shows where it is. Updating stoke self-update --check # only check stoke self-update # update When a new version is available, stoke shows a notice after a command, at most once a day. Set STOKE_NO_UPDATE_CHECK=1 to turn it off. From source Python 3.11 or later is required. git clone https://github.com/dvdsvds/stoke.git cd stoke pip install -e . Verify a download (optional) GitHub Actions builds the release files and attaches a build provenance attestation. The GitHub CLI can check it: gh attestation verify <downloaded file> --owner dvdsvds"
+ },
+ {
+  "title": "Quick Start",
+  "url": "getting-started/quick-start/",
+  "excerpt": "Create a project, add a library and run it.",
+  "text": "Create a project, add a library and run it. Create a project stoke init hello cd hello stoke run The program prints Hello from stoke! . Add a library stoke add fmt # pick a tag from the list Replace src/main.cpp : #include <fmt/core.h> int main() { fmt::print(\"Hello {}\\n\", 42); } Run it stoke run"
+ },
+ {
+  "title": "Using libraries",
+  "url": "libraries/using/",
+  "excerpt": "stoke add downloads a library with Git and adds a line to CMakeLists.txt.",
+  "text": "stoke add downloads a library with Git and adds a line to CMakeLists.txt . Adding stoke add spdlog # pick from the list of tags stoke add spdlog@v1.17.0 # a tag, branch or commit stoke add owner/repo # any GitHub repository stoke remove spdlog stoke_add_package(gabime/spdlog v1.17.0) Libraries are linked to every target declared after that line. A target is an executable or library that CMake builds. Options and targets stoke add spdlog -D SPDLOG_FMT_EXTERNAL=ON stoke add owner/repo@v1.0.0 --target mylib -D passes a CMake option to the library. Use --target when stoke cannot tell which target to link. Dependencies stoke_add_package() lines in a library's own CMakeLists.txt are also downloaded. When a library needs another one through find_package() , stoke add adds it too. The repository comes from the list of names , or is entered when stoke asks for it. Libraries that are not built with CMake have to be installed on the system. If two libraries need different tags of one repository, stoke shows an error and stops. Choose the tag with stoke add owner/repo@<tag> . Updating The commits in stoke.lock stay the same when a repository changes. New versions are listed with stoke check and applied with stoke update . stoke check # list libraries with a new version stoke update # apply them all stoke update fmt # apply one A library given by tag moves to the highest tag of the same form: for release-3.4.22 , only tags starting with release- , and no pre-releases like -rc1 . A library given by branch moves to the newest commit of that branch. A library given by commit hash does not change. Where files go Sources go where the packages setting in stoke.lock says. stoke.lock also records the tag and commit. packages Location Notes project .stoke/packages/ Used by this project only. The default of stoke init global ~/.stoke/src/ (or STOKE_HOME ) Shared by every project; each commit is downloaded once stoke change # show the setting stoke change packages global # share sources between projects The next build uses the new location. With project , a commit already in the global folder is copied instead of downloaded. Projects without the setting use global ."
+ },
+ {
+  "title": "Library names",
+  "url": "libraries/packages/",
+  "excerpt": "Short library names accepted by stoke add.",
+  "text": "Short names accepted by stoke add . The list is packages/packages.toml ; stoke reads it from the main branch. Names Name Repository fmt fmtlib/fmt spdlog gabime/spdlog nlohmann_json nlohmann/json Catch2 catchorg/Catch2 CLI11 CLIUtils/CLI11 doctest doctest/doctest glm g-truc/glm yaml-cpp jbeder/yaml-cpp GTest google/googletest benchmark google/benchmark Adding a name Add one line to the file. The name is the one used with find_package() . fmt = \"fmtlib/fmt\" GTest = { repo = \"google/googletest\", targets = [\"gtest\", \"gtest_main\"] } targets and options are optional defaults."
+ },
+ {
+  "title": "Commands",
+  "url": "commands/overview/",
+  "excerpt": "All stoke commands.",
+  "text": "stoke <command> --help shows the options of a command. Command Function init Create a project add Add or remove a library check , update List and apply new library versions build Configure and build run Build and run test Build and run the tests watch Build and run again when the code changes clean Delete build output change Show or change project settings install Install or remove a GCC self-update Update stoke"
+ },
+ {
+  "title": "stoke init",
+  "url": "commands/init/",
+  "excerpt": "Create a C or C++ project.",
+  "text": "Create a C or C++ project. Usage stoke init # interactive stoke init myapp # C++20 project in ./myapp stoke init myapp 23 # C++23 stoke init mylib c17 # C17 Interactive mode asks for the location and the project name, and creates the project in <location>/<project name>/ . The location defaults to the current directory. With options but no name (stoke init --yes ), the current directory is initialized. Options Option Meaning -l c , -l cpp Language. C++ by default; a standard like c17 means C --yes Overwrite an existing CMakeLists.txt without asking --editor vscode , vim Create editor settings: .vscode/ or .clangd . Asked in interactive mode --packages project , global Where library sources go: .stoke/packages/ (default) or ~/.stoke/src/ . Asked in interactive mode What is created CMakeLists.txt , include/ , src/ , tests/ , .gitignore and stoke.lock . Example sources are not written when src/ already has files."
+ },
+ {
+  "title": "stoke add / remove",
+  "url": "commands/add/",
+  "excerpt": "Add a library from GitHub, or remove it.",
+  "text": "Add a library from GitHub, or remove it. Usage stoke add <name>[@tag] [-D NAME=VALUE] [--target TARGET] stoke remove <name> Arguments Argument Meaning name A library name or owner/repo @tag A tag, branch or commit. Without it stoke lists the newest tags -D CMake option for the library, repeatable --target Target to link, repeatable See Using libraries for dependencies."
+ },
+ {
+  "title": "stoke build",
+  "url": "commands/build/",
+  "excerpt": "Configure with CMake and build.",
+  "text": "Configure with CMake and build. Usage stoke build # Debug stoke build --release stoke build <target> stoke build --force # delete the build directory first stoke build -v # detailed output Output goes to .stoke/build/<profile>/ , and compile_commands.json is copied to the project root. While building, a progress bar ([=====> ] [50%] ) is shown. If the build fails, the failed step ([ 50%] Building CXX object ... ) and the compiler errors are shown and the build stops. Use -v for the full output."
+ },
+ {
+  "title": "stoke run",
+  "url": "commands/run/",
+  "excerpt": "Build and run an executable.",
+  "text": "Build and run an executable. Usage stoke run # the target named after the project stoke run <target> stoke run --release stoke run -- font.ttf # arguments after -- go to the program On Windows, the build copies the library DLLs an executable uses (SDL3.dll and so on) next to it. This applies to the executables and tests that stoke_project() creates."
+ },
+ {
+  "title": "stoke test",
+  "url": "commands/test/",
+  "excerpt": "Build the project and run its tests with CTest.",
+  "text": "Build the project and run its tests with CTest. Usage stoke test stoke test math # tests whose name matches Writing tests Each file in tests/ is one test program. It passes when it exits with 0. File names in tests/ must be ASCII, because they become CMake target names. Tests link everything in src/ except main . int main() { return 1 + 1 == 2 ? 0 : 1; }"
+ },
+ {
+  "title": "stoke watch",
+  "url": "commands/watch/",
+  "excerpt": "Build and run the program. When the code changes, stoke builds and runs it again.",
+  "text": "Build and run the program. When the code changes, stoke builds and runs it again. Usage stoke watch stoke watch <target> stoke watch --release A program that is still running is stopped and started again. Press Ctrl+C to quit."
+ },
+ {
+  "title": "stoke clean",
+  "url": "commands/clean/",
+  "excerpt": "Delete .stoke/build/ and compile_commands.json.",
+  "text": "Delete .stoke/build/ and compile_commands.json . Usage stoke clean stoke clean --all # also clear the libraries in stoke.lock"
+ },
+ {
+  "title": "stoke install / uninstall",
+  "url": "commands/install/",
+  "excerpt": "Download GCC into the project. Only Windows is currently supported.",
+  "text": "Download GCC into the project. Only Windows is currently supported. Usage Run inside a project folder. stoke install cpp --list stoke install cpp --version=15.2.0 stoke uninstall cpp --version=15.2.0 GCC is stored in .stoke/toolchains/ and PATH is not changed. Run stoke build --force to use it in an existing build directory."
+ },
+ {
+  "title": "stoke self-update",
+  "url": "commands/self-update/",
+  "excerpt": "Update the installed stoke to the latest release.",
+  "text": "Update the installed stoke to the latest release. Usage stoke self-update stoke self-update --check # only check stoke self-update --yes # do not ask If STOKE_NO_UPDATE_CHECK=1 is set, the update notice is not shown."
+ },
+ {
+  "title": "CMakeLists.txt",
+  "url": "configuration/cmakelists/",
+  "excerpt": "The CMakeLists.txt that stoke creates, and the stoke_project() and stoke_add_package() functions.",
+  "text": "The project is an ordinary CMake project. The main part of the generated file: include(.stoke/stoke.cmake) stoke_add_package(fmtlib/fmt 12.2.1) stoke_project() stoke_project() builds src/main.* as the program, the rest of src/ as the myapp_core library, and each file in tests/ as a test. Adding or removing files does not change CMakeLists.txt . stoke build replaces the build rules written by older versions of stoke init with this line, unless they were edited. stoke_add_package stoke_add_package(<owner>/<repo> <tag> [TARGETS <name>...] [PROVIDES <name>...] [OPTIONS <NAME=VALUE>...]) Keyword Meaning TARGETS Targets to link PROVIDES find_package() names this library satisfies OPTIONS CMake options for the library Keep these lines before the targets that use them, and write them without variables. Building without the stoke commands stoke writes .stoke/stoke.cmake when it builds; it is not committed. After a fresh clone, run stoke build once before using cmake or an IDE."
+ },
+ {
+  "title": "Profiles",
+  "url": "configuration/profiles/",
+  "excerpt": "A profile is a CMake build type. Each one has its own build directory.",
+  "text": "A profile is a CMake build type. Each one has its own build directory. Usage stoke build # Debug stoke build --release # Release stoke build --profile RelWithDebInfo --profile works with build , run , test and watch ."
+ },
+ {
+  "title": "Lock file",
+  "url": "configuration/lock-file/",
+  "excerpt": "stoke.lock records the tag and commit of every library. Commit it to get the same sources elsewhere.",
+  "text": "stoke.lock records the tag and commit of every library. Commit it to get the same sources elsewhere. Example packages = \"project\" [dependencies.\"fmtlib/fmt\"] tag = \"12.2.1\" commit = \"<commit hash>\" packages Where library sources go: project for .stoke/packages/ in this project, global for ~/.stoke/src/ shared by every project. Change it with stoke change packages project|global ."
+ },
+ {
+  "title": "Compilers",
+  "url": "advanced/compilers/",
+  "excerpt": "On Windows stoke picks GCC when it finds one. Elsewhere CMake chooses.",
+  "text": "Selection On Windows stoke picks GCC when it finds one. Elsewhere CMake chooses. Choosing another Set CC , CXX , CMAKE_GENERATOR or CMAKE_TOOLCHAIN_FILE , then run stoke build --force . Project-local GCC Installed with stoke install . Only Windows is currently supported."
+ },
+ {
+  "title": "Troubleshooting",
+  "url": "troubleshooting/",
+  "excerpt": "Error messages, known limitations and how to report a problem.",
+  "text": "Error messages Message What to check no CMakeLists.txt with project() Run the command inside the project folder cmake not found in PATH Install CMake and open a new terminal cmake configure failed The compiler installation and PATH Version conflict Choose a tag with stoke add owner/repo@<tag> can't tell which target Pass --target to stoke add Wrong build output stoke build --force or stoke clean Known limitations With MinGW on Windows, stoke 1.2.3 and earlier cannot build a project whose path has non-ASCII characters. With MinGW on Windows, source file names in src/ must be ASCII. File names in tests/ must be ASCII on every operating system. Bug reports Submit a report to GitHub Issues with your operating system, the output of stoke --version and stoke build -v , and your CMakeLists.txt ."
+ },
+ {
+  "title": "FAQ",
+  "url": "faq/",
+  "excerpt": "Common questions about stoke: CMake, vcpkg, Conan and supported platforms.",
+  "text": "Relationship to CMake stoke does not replace CMake. It creates a CMake project, adds libraries to it, and runs CMake and CTest. stoke.toml support stoke.toml is not supported. Project settings are written in CMakeLists.txt . vcpkg and Conan vcpkg and Conan are not required. Libraries are downloaded from their GitHub repositories. Supported platforms Release files are provided for Windows x64, macOS arm64 and Linux x86_64 (glibc 2.35 or later)."
+ }
+]

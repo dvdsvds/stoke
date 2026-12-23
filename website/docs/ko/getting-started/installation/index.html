@@ -3,152 +3,130 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>설치 — stoke</title>
-<link rel="icon" href="../../../assets/favicon-src.png">
+<title>설치 · stoke</title>
+<meta name="description" content="Windows x64, macOS arm64, Linux x86_64(glibc 2.35 이상)용 배포 파일을 제공합니다. 배포 파일에 Python이 포함되어 있으므로 Python을 별도로 설치하지 않아도 됩니다.">
+<link rel="alternate" hreflang="en" href="https://dvdsvds.github.io/stoke/getting-started/installation/">
+<link rel="alternate" hreflang="ko" href="https://dvdsvds.github.io/stoke/ko/getting-started/installation/">
+<link rel="icon" href="../../../assets/favicon.ico" sizes="32x32">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../../../assets/home.css">
-<link rel="stylesheet" href="../../../assets/docs.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&amp;family=IBM+Plex+Sans+KR:wght@400;600;700&amp;display=swap">
+<link rel="stylesheet" href="../../../assets/site.css">
+<script src="../../../assets/site.js" defer></script>
 </head>
-<body data-root="../../../" data-lang="ko">
-<nav class="nav">
-  <div class="wrap">
-    <a class="nav-brand" href="../../"><img src="../../../assets/logo-mark.png" alt="stoke">stoke</a>
-    <div class="nav-search">
-      <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
-      <input type="search" id="site-search" placeholder="문서 검색..." autocomplete="off" spellcheck="false">
-      <div id="search-results" class="search-results" hidden></div>
-    </div>
-    <div class="nav-links">
-      <div class="lang-switch"><a href="../../../getting-started/installation/">영어</a><span class="sep">|</span><a class="active" href="../../../ko/getting-started/installation/">한국어</a></div>
-      <a class="nav-gh" href="https://github.com/dvdsvds/stoke"><svg viewBox="0 0 16 16"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>dvdsvds/stoke</a>
-    </div>
-  </div>
+<body data-root="../../../">
+<a class="skip" href="#content">본문으로 건너뛰기</a>
+<header class="top"><div class="wrap">
+<a class="brand" href="../../../ko/"><img src="../../../assets/icon.svg" alt="" width="30" height="30">stoke</a>
+<a href="../../../ko/getting-started/installation/">문서</a>
+<div class="search" role="search"><input type="search" id="site-search" placeholder="문서 검색" aria-label="문서 검색" autocomplete="off" spellcheck="false"><div class="results" id="search-results" aria-live="polite" hidden></div></div>
+<nav class="lang" aria-label="언어"><a href="../../../getting-started/installation/" lang="en" hreflang="en">English</a><a href="../../../ko/getting-started/installation/" lang="ko" hreflang="ko" aria-current="true">한국어</a></nav>
+<a class="gh" href="https://github.com/dvdsvds/stoke">GitHub</a>
+</div></header>
+<div class="wrap doc">
+<details class="menu"><summary>문서 메뉴</summary>
+<nav class="side" aria-label="문서">
+<b>시작하기</b>
+<a href="../../getting-started/installation/" aria-current="page">설치</a>
+<a href="../../getting-started/quick-start/">빠른 시작</a>
+<b>라이브러리</b>
+<a href="../../libraries/using/">라이브러리 사용</a>
+<a href="../../libraries/packages/">라이브러리 이름</a>
+<b>명령어</b>
+<a href="../../commands/overview/">개요</a>
+<a href="../../commands/init/">init</a>
+<a href="../../commands/add/">add / remove</a>
+<a href="../../commands/build/">build</a>
+<a href="../../commands/run/">run</a>
+<a href="../../commands/test/">test</a>
+<a href="../../commands/watch/">watch</a>
+<a href="../../commands/clean/">clean</a>
+<a href="../../commands/install/">install</a>
+<a href="../../commands/self-update/">self-update</a>
+<b>설정</b>
+<a href="../../configuration/cmakelists/">CMakeLists.txt</a>
+<a href="../../configuration/profiles/">프로파일</a>
+<a href="../../configuration/lock-file/">lock 파일</a>
+<b>고급</b>
+<a href="../../advanced/compilers/">컴파일러</a>
+<b>도움말</b>
+<a href="../../troubleshooting/">문제 해결</a>
+<a href="../../faq/">자주 묻는 질문</a>
+</nav></details>
+<nav class="side" aria-label="문서">
+<b>시작하기</b>
+<a href="../../getting-started/installation/" aria-current="page">설치</a>
+<a href="../../getting-started/quick-start/">빠른 시작</a>
+<b>라이브러리</b>
+<a href="../../libraries/using/">라이브러리 사용</a>
+<a href="../../libraries/packages/">라이브러리 이름</a>
+<b>명령어</b>
+<a href="../../commands/overview/">개요</a>
+<a href="../../commands/init/">init</a>
+<a href="../../commands/add/">add / remove</a>
+<a href="../../commands/build/">build</a>
+<a href="../../commands/run/">run</a>
+<a href="../../commands/test/">test</a>
+<a href="../../commands/watch/">watch</a>
+<a href="../../commands/clean/">clean</a>
+<a href="../../commands/install/">install</a>
+<a href="../../commands/self-update/">self-update</a>
+<b>설정</b>
+<a href="../../configuration/cmakelists/">CMakeLists.txt</a>
+<a href="../../configuration/profiles/">프로파일</a>
+<a href="../../configuration/lock-file/">lock 파일</a>
+<b>고급</b>
+<a href="../../advanced/compilers/">컴파일러</a>
+<b>도움말</b>
+<a href="../../troubleshooting/">문제 해결</a>
+<a href="../../faq/">자주 묻는 질문</a>
 </nav>
-<div class="doc-layout">
-  <div class="doc-sidebar-col"><nav class="side-nav">
-<div class="side-group expanded">
-<button class="side-group-toggle" type="button">시작하기<svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></button>
-<ul class="side-group-list">
-<li><a class="active" href="../../getting-started/installation/">설치</a></li>
-<li><a class="" href="../../getting-started/quick-start/">빠른 시작</a></li>
-</ul></div>
-<div class="side-group">
-<button class="side-group-toggle" type="button">라이브러리<svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></button>
-<ul class="side-group-list">
-<li><a class="" href="../../libraries/using/">라이브러리 사용</a></li>
-<li><a class="" href="../../libraries/packages/">라이브러리 이름</a></li>
-</ul></div>
-<div class="side-group">
-<button class="side-group-toggle" type="button">명령어<svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></button>
-<ul class="side-group-list">
-<li><a class="" href="../../commands/overview/">개요</a></li>
-<li><a class="" href="../../commands/init/">init</a></li>
-<li><a class="" href="../../commands/add/">add / remove</a></li>
-<li><a class="" href="../../commands/build/">build</a></li>
-<li><a class="" href="../../commands/run/">run</a></li>
-<li><a class="" href="../../commands/test/">test</a></li>
-<li><a class="" href="../../commands/watch/">watch</a></li>
-<li><a class="" href="../../commands/clean/">clean</a></li>
-<li><a class="" href="../../commands/install/">install</a></li>
-<li><a class="" href="../../commands/self-update/">self-update</a></li>
-</ul></div>
-<div class="side-group">
-<button class="side-group-toggle" type="button">설정<svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></button>
-<ul class="side-group-list">
-<li><a class="" href="../../configuration/cmakelists/">CMakeLists.txt</a></li>
-<li><a class="" href="../../configuration/profiles/">프로파일</a></li>
-<li><a class="" href="../../configuration/lock-file/">lock 파일</a></li>
-</ul></div>
-<div class="side-group">
-<button class="side-group-toggle" type="button">고급<svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></button>
-<ul class="side-group-list">
-<li><a class="" href="../../advanced/compilers/">컴파일러</a></li>
-</ul></div>
-<div class="side-group"><a class="side-top" href="../../troubleshooting/">문제 해결</a></div>
-<div class="side-group"><a class="side-top" href="../../faq/">FAQ</a></div>
-</nav></div>
-  <main class="doc-content">
-    <article>
-<h1 id="설치">설치</h1>
-<p>stoke는 Windows, macOS, Linux를 지원합니다.</p>
-<p>배포 파일에 Python이 포함되어 있으므로 Python은 따로 설치하지 않아도 됩니다.</p>
-<h2 id="windows">Windows</h2>
-<ol>
-<li><a href="https://github.com/dvdsvds/stoke/releases/latest">최신 릴리스</a>에서 <code>stoke-setup-X.Y.Z.exe</code>를 내려받아 실행합니다.</li>
-<li>설치 중 <strong>stoke를 PATH 환경 변수에 추가</strong>를 선택합니다.</li>
-</ol>
-<p>관리자 권한 없이 설치할 수 있습니다.</p>
-<h2 id="macos-linux">macOS, Linux</h2>
-<p><a href="https://github.com/dvdsvds/stoke/releases/latest">최신 릴리스</a>에서 <code>stoke-X.Y.Z-macos-&lt;arch&gt;.tar.gz</code> 또는 <code>stoke-X.Y.Z-linux-&lt;arch&gt;.tar.gz</code>를 내려받습니다.</p>
-<p>다음 명령어를 실행합니다.</p>
-<div class="highlight"><pre><span></span><code>mkdir<span class="w"> </span>-p<span class="w"> </span>~/.local/share
-tar<span class="w"> </span>xzf<span class="w"> </span>stoke-*.tar.gz<span class="w"> </span>-C<span class="w"> </span>~/.local/share
-<span class="nb">echo</span><span class="w"> </span><span class="s1">'export PATH="$HOME/.local/share/stoke:$PATH"'</span><span class="w"> </span>&gt;&gt;<span class="w"> </span>~/.bashrc
-</code></pre></div>
-
-<p>zsh는 <code>~/.bashrc</code> 대신 <code>~/.zshrc</code>를 사용합니다.</p>
-<p>실행 파일에는 코드 서명이 없습니다. macOS의 Gatekeeper가 실행을 차단하면 <code>stoke</code> 파일을 Ctrl+클릭하고 <strong>열기</strong>를 선택합니다.</p>
-<h2 id="cc-컴파일러">C/C++ 컴파일러</h2>
-<p>C/C++ 프로젝트를 빌드하려면 GCC, Clang 또는 MSVC가 필요합니다.</p>
-<p>Windows에서는 프로젝트 전용 GCC를 설치할 수 있습니다. 프로젝트 폴더에서 다음 명령어를 실행합니다.</p>
-<div class="highlight"><pre><span></span><code>stoke<span class="w"> </span>install<span class="w"> </span>cpp
-</code></pre></div>
-
-<h2 id="설치-확인">설치 확인</h2>
-<p>새 터미널에서 다음 명령어를 실행합니다.</p>
-<div class="highlight"><pre><span></span><code>stoke<span class="w"> </span>--version
-</code></pre></div>
-
-<p>설치한 버전과 다른 버전이 표시되면 <code>PATH</code>에서 다른 <code>stoke</code> 실행 파일이 먼저 검색된 것입니다.</p>
-<p>Windows에서 실행 파일의 위치를 확인하려면 다음 명령어를 실행합니다.</p>
-<div class="highlight"><pre><span></span><code><span class="n">where</span><span class="p">.</span><span class="n">exe</span> <span class="n">stoke</span>
-</code></pre></div>
-
-<h2 id="다운로드-파일-검증-선택">다운로드 파일 검증 (선택)</h2>
-<p>릴리스 파일은 GitHub Actions에서 빌드되며 빌드 출처 증명(attestation)이 제공됩니다.</p>
-<p>GitHub CLI로 검증하려면 다음 명령어를 실행합니다.</p>
-<div class="highlight"><pre><span></span><code>gh<span class="w"> </span>attestation<span class="w"> </span>verify<span class="w"> </span>&lt;받은<span class="w"> </span>파일&gt;<span class="w"> </span>--owner<span class="w"> </span>dvdsvds
-</code></pre></div>
-
-<h2 id="a-cc-compiler">CMake, git, C/C++ 컴파일러</h2>
-<p>다음 도구가 필요합니다.</p>
+<main id="content"><article>
+<h1 id="installation">설치</h1>
+<p>Windows x64, macOS arm64, Linux x86_64(glibc 2.35 이상)용 배포 파일을 제공합니다. 배포 파일에 Python이 포함되어 있으므로 Python을 별도로 설치하지 않아도 됩니다.</p>
+<h2 id="requirements">요구 사항</h2>
 <ul>
 <li>CMake 3.20 이상</li>
-<li>git (라이브러리 다운로드에 사용)</li>
-<li>GCC, Clang, MSVC 중 하나. Windows에서는 <a href="../../commands/install/"><code>stoke install cpp</code></a>로 프로젝트에 GCC를 내려받을 수 있습니다.</li>
+<li>GCC, Clang 또는 MSVC. Windows에서는 <a href="../../commands/install/"><code>stoke install cpp</code></a>로 프로젝트에 GCC를 다운로드할 수 있습니다.</li>
+<li>Git. 라이브러리를 다운로드할 때 사용합니다.</li>
 </ul>
-<h2 id="업데이트">업데이트</h2>
-<p>다음 명령어를 실행합니다.</p>
-<div class="highlight"><pre><span></span><code>stoke<span class="w"> </span>self-update<span class="w"> </span>--check<span class="w">   </span><span class="c1"># 업데이트 확인</span>
-stoke<span class="w"> </span>self-update<span class="w">           </span><span class="c1"># 업데이트 실행</span>
-</code></pre></div>
-
-<p>새 버전이 있으면 명령어 실행 후 하루에 한 번 알림이 표시됩니다.</p>
-<p>알림을 끄려면 환경 변수 <code>STOKE_NO_UPDATE_CHECK=1</code>을 설정합니다.</p>
-    </article>
-  </main>
-  <div class="doc-toc-col"><nav class="page-toc"><div class="page-toc-title">이 페이지</div><ul>
-<li class=""><a href="#windows">Windows</a></li>
-<li class=""><a href="#macos-linux">macOS, Linux</a></li>
-<li class=""><a href="#cc-컴파일러">C/C++ 컴파일러</a></li>
-<li class=""><a href="#설치-확인">설치 확인</a></li>
-<li class=""><a href="#다운로드-파일-검증-선택">다운로드 파일 검증 (선택)</a></li>
-<li class=""><a href="#a-cc-compiler">CMake, git, C/C++ 컴파일러</a></li>
-<li class=""><a href="#업데이트">업데이트</a></li>
-</ul></nav></div>
+<h2 id="windows">Windows</h2>
+<p><a href="https://github.com/dvdsvds/stoke/releases/latest">최신 릴리스</a>에서 <code>stoke-setup-X.Y.Z.exe</code>를 다운로드하고 실행합니다. <strong>stoke를 PATH 환경 변수에 추가</strong>를 선택합니다. 관리자 권한은 필요하지 않습니다.</p>
+<h2 id="macos-and-linux">macOS와 Linux</h2>
+<p><a href="https://github.com/dvdsvds/stoke/releases/latest">최신 릴리스</a>에서 시스템에 맞는 <code>.tar.gz</code> 파일을 다운로드합니다. 다운로드한 폴더에서 다음 명령어를 실행합니다.</p>
+<pre><code>mkdir -p ~/.local/share
+tar xzf stoke-*.tar.gz -C ~/.local/share
+echo 'export PATH="$HOME/.local/share/stoke:$PATH"' &gt;&gt; ~/.bashrc</code></pre>
+<p>zsh에서는 <code>~/.bashrc</code> 대신 <code>~/.zshrc</code>를 사용합니다.</p>
+<p>배포 파일에는 코드 서명이 없습니다. macOS가 첫 실행을 차단하면 <code>stoke</code> 파일을 Control-클릭하고 <strong>열기</strong>를 선택합니다.</p>
+<h2 id="check-the-installation">설치 확인</h2>
+<p>새 터미널에서 다음 명령어를 실행합니다.</p>
+<pre><code>stoke --version</code></pre>
+<p>다른 버전이 표시되면 <code>PATH</code>에서 다른 <code>stoke</code>가 먼저 검색된 것입니다. Windows에서는 <code>where.exe stoke</code>로 위치를 확인합니다.</p>
+<h2 id="updating">업데이트</h2>
+<pre><code>stoke self-update --check   <span class="c1"># 확인만</span>
+stoke self-update           <span class="c1"># 업데이트</span></code></pre>
+<p>새 버전이 있으면 명령어 실행 후 알림을 표시합니다. 알림은 하루에 한 번까지 표시됩니다. <code>STOKE_NO_UPDATE_CHECK=1</code>을 설정하면 표시하지 않습니다.</p>
+<h2 id="from-source">소스에서 설치</h2>
+<p>Python 3.11 이상이 필요합니다.</p>
+<pre><code>git clone https://github.com/dvdsvds/stoke.git
+cd stoke
+pip install -e .</code></pre>
+<h2 id="verify-a-download-optional">다운로드 파일 검증(선택)</h2>
+<p>배포 파일은 GitHub Actions에서 빌드하며 빌드 출처 증명(attestation)을 제공합니다. GitHub CLI로 확인합니다.</p>
+<pre><code>gh attestation verify &lt;다운로드한 파일&gt; --owner dvdsvds</code></pre>
+</article></main>
+<aside class="toc"><nav aria-label="이 페이지"><b>이 페이지</b>
+<a href="#requirements">요구 사항</a>
+<a href="#windows">Windows</a>
+<a href="#macos-and-linux">macOS와 Linux</a>
+<a href="#check-the-installation">설치 확인</a>
+<a href="#updating">업데이트</a>
+<a href="#from-source">소스에서 설치</a>
+<a href="#verify-a-download-optional">다운로드 파일 검증(선택)</a>
+</nav></aside>
 </div>
-<footer class="footer doc-footer">
-  <div class="wrap">
-    <span>© stoke — MIT License</span>
-    <div class="footer-links">
-      <a href="../../getting-started/installation/">Docs</a>
-      <a href="https://github.com/dvdsvds/stoke">GitHub</a>
-      <a href="https://github.com/dvdsvds/stoke/releases">Releases</a>
-      <a href="../../faq/">FAQ</a>
-    </div>
-  </div>
-</footer>
-<script src="../../../assets/site.js" defer></script>
+<footer><div class="wrap"><span>stoke, MIT 라이선스</span><a href="../../../ko/getting-started/installation/">문서</a><a href="https://github.com/dvdsvds/stoke">GitHub</a><a href="https://github.com/dvdsvds/stoke/releases">릴리스</a><a href="https://github.com/dvdsvds/stoke/issues">버그 제보</a></div></footer>
 </body>
 </html>
