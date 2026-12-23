@@ -1,4 +1,5 @@
-"""stoke watch: 빌드해서 실행 결과를 보여주고, 파일이 바뀌면 다시 빌드해서 실행."""
+"""stoke watch: 빌드해서 실행 결과를 보여주고, 파일이 바뀌면 다시 빌드해서 실행. assets/만 바뀌면 복사만 함."""
+import re
 import subprocess
 import sys
 import threading
@@ -27,28 +28,64 @@ def _is_source(root: Path, path: str) -> bool:
     return p.suffix in _EXTENSIONS or p.name == "CMakeLists.txt"
 
 
+def _asset_scripts(directory: Path, profile: str) -> dict[Path, Path]:
+    """assets/ 폴더 -> 그 폴더를 복사하는 스크립트 (stoke_copy_assets가 빌드 폴더에 만듦)."""
+    found = {}
+    for script in (directory / "stoke" / "assets").glob(f"*-{cmake.build_type(profile)}.cmake"):
+        try:
+            text = script.read_text(encoding="utf-8")
+        except OSError:   # configure가 바꾸는 중
+            continue
+        match = re.search(r"^_stoke_sync_assets\(\[==\[(.+?)\]==\]", text, re.MULTILINE)
+        if match:
+            found[Path(match.group(1))] = script
+    return found
+
+
+def _is_new_assets(root: Path, path: Path) -> bool:
+    """아직 복사 단계가 없는 assets/ 안의 파일인지 (watch 중에 assets/를 처음 만든 경우)."""
+    for folder in path.parents:
+        if folder.name != "assets" or root not in folder.parents:
+            continue
+        cmakelists = folder.parent / "CMakeLists.txt"
+        if _IGNORED_DIRS.isdisjoint(folder.relative_to(root).parts) and cmakelists.is_file():
+            text = cmakelists.read_text(encoding="utf-8", errors="replace")
+            return re.search(r"^[ \t]*stoke_(project|copy_assets)[ \t]*\(", text, re.MULTILINE) is not None
+    return False
+
+
 class _DebouncedHandler(FileSystemEventHandler):
     """에디터 저장 시의 다중 이벤트를 모아 콜백 한 번으로."""
 
-    def __init__(self, root: Path, callback):
+    def __init__(self, root: Path, callback, is_asset, assets_callback):
         super().__init__()
         self._root = root
         self._callback = callback
-        self._timer: threading.Timer | None = None
+        self._is_asset = is_asset
+        self._assets_callback = assets_callback
+        self._timers: dict = {}
         self._lock = threading.Lock()
 
     def on_any_event(self, event):
-        if event.is_directory or event.event_type not in ("modified", "created", "deleted", "moved"):
+        if event.event_type not in ("modified", "created", "deleted", "moved"):
             return
-        path = getattr(event, "dest_path", "") or event.src_path
-        if not _is_source(self._root, path):
+        if event.is_directory and event.event_type == "modified":
             return
+        paths = [p for p in (event.src_path, getattr(event, "dest_path", "")) if p]
+        assets = [p for p in paths if self._is_asset(Path(p))]
+        if assets:
+            self._start(self._assets_callback)
+        if not event.is_directory and paths[-1] not in assets and _is_source(self._root, paths[-1]):
+            self._start(self._callback)
+
+    def _start(self, callback) -> None:
         with self._lock:
-            if self._timer is not None:
-                self._timer.cancel()
-            self._timer = threading.Timer(DEBOUNCE_SECONDS, self._callback)
-            self._timer.daemon = True
-            self._timer.start()
+            if callback in self._timers:
+                self._timers[callback].cancel()
+            timer = threading.Timer(DEBOUNCE_SECONDS, callback)
+            timer.daemon = True
+            self._timers[callback] = timer
+            timer.start()
 
 
 def _stop(process: subprocess.Popen | None) -> None:
@@ -88,9 +125,31 @@ def watch(root: Path, profile: str = "debug", target: str | None = None, verbose
             except (RuntimeError, OSError) as e:
                 print(f"\n[watch] {e}\n[watch] Waiting for changes... (Ctrl+C to stop)", file=sys.stderr, flush=True)
 
+    directory = cmake.build_dir(root, profile)
+
+    def is_asset(path: Path) -> bool:
+        folders = _asset_scripts(directory, profile)
+        return any(folder == path or folder in path.parents for folder in folders) or _is_new_assets(root, path)
+
+    def copy_assets() -> None:
+        """실행 중인 프로그램은 그대로 두고 assets/만 복사."""
+        with lock:
+            try:
+                scripts = _asset_scripts(directory, profile)
+                if not scripts:   # 복사 단계를 만들려면 configure가 필요함
+                    cmake.build(root, profile, verbose=verbose)
+                for script in scripts.values():
+                    proc = subprocess.run([cmake._require("cmake"), "-P", str(script)], capture_output=True,
+                                          text=True, encoding="utf-8", errors="replace")
+                    if proc.returncode != 0:
+                        raise RuntimeError(proc.stderr.strip())
+                print("\n[watch] Copied assets", flush=True)
+            except (RuntimeError, OSError) as e:
+                print(f"\n[watch] warning: could not copy assets: {e}", file=sys.stderr, flush=True)
+
     rebuild()
     observer = Observer()
-    observer.schedule(_DebouncedHandler(root, rebuild), str(root), recursive=True)
+    observer.schedule(_DebouncedHandler(root, rebuild, is_asset, copy_assets), str(root), recursive=True)
     observer.start()
     try:
         while True:

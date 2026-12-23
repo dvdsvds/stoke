@@ -89,7 +89,7 @@
 <pre><code>stoke test
 stoke test math             <span class="c1"># tests whose name matches</span></code></pre>
 <h2 id="writing-tests">Writing tests</h2>
-<p>Each file in <code>tests/</code> is one test program. It passes when it exits with 0. File names in <code>tests/</code> must be ASCII, because they become CMake target names. Tests link everything in <code>src/</code> except <code>main</code>.</p>
+<p>Each file in <code>tests/</code> is one test program. It passes when it exits with 0. File names in <code>tests/</code> must be ASCII, because they become CMake target names. Tests link everything in <code>src/</code> except <code>main</code>. Tests can read files in <a href="../../configuration/cmakelists/#assets"><code>assets/</code></a>.</p>
 <pre><code>int main() {
     return 1 + 1 == 2 ? 0 : 1;
 }</code></pre>

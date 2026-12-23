@@ -101,11 +101,33 @@ stoke_project()</code></pre>
 </tbody>
 </table></div>
 <p>Keep these lines before the targets that use them, and write them without variables.</p>
+<h2 id="assets">assets/ folder</h2>
+<p>Files that the program reads while it runs, such as settings, images and fonts, are stored in <code>assets/</code> in the project folder.</p>
+<pre><code>myapp/
+  assets/
+    style.css
+    images/logo.png
+  src/main.cpp</code></pre>
+<p>Every build copies the folder next to the program, for example to <code>.stoke/build/debug/assets/style.css</code>. Test programs use the same files. Only changed files are copied. Projects that use <code>stoke_project()</code> need no change to <code>CMakeLists.txt</code>.</p>
+<ul>
+<li>When the program is moved to another folder, <code>assets/</code> must be moved with it.</li>
+<li>Debug and Release builds each have their own copy, which uses additional disk space.</li>
+<li>Changes made directly to a copied file are overwritten by the next build. Edit the file in the project's <code>assets/</code>.</li>
+<li>Files deleted from <code>assets/</code> are also deleted next to the program. Files created by the program are kept.</li>
+<li>File names cannot contain a semicolon (<code>;</code>), a backslash or a line break. The build stops with an error.</li>
+</ul>
+<p>A relative path such as <code>assets/style.css</code> is resolved from the folder where the program is started, not from the folder of the program.</p>
+<h2 id="stoke-copy-assets">stoke_copy_assets</h2>
+<p>For targets that are not built by <code>stoke_project()</code>, call <code>stoke_copy_assets(&lt;target&gt;)</code> after the target. It copies the <code>assets/</code> folder next to that <code>CMakeLists.txt</code>.</p>
+<pre><code>add_executable(viewer tools/viewer.cpp)
+stoke_copy_assets(viewer)</code></pre>
 <h2 id="building-without-the-stoke-commands">Building without the stoke commands</h2>
 <p>stoke writes <code>.stoke/stoke.cmake</code> when it builds; it is not committed. After a fresh clone, run <code>stoke build</code> once before using <code>cmake</code> or an IDE.</p>
 </article></main>
 <aside class="toc"><nav aria-label="On this page"><b>On this page</b>
 <a href="#stoke-add-package">stoke_add_package</a>
+<a href="#assets">assets/ folder</a>
+<a href="#stoke-copy-assets">stoke_copy_assets</a>
 <a href="#building-without-the-stoke-commands">Building without the stoke commands</a>
 </nav></aside>
 </div>

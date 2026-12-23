@@ -51,7 +51,7 @@
   "title": "stoke build",
   "url": "ko/commands/build/",
   "excerpt": "CMake로 프로젝트를 구성(configure)하고 빌드합니다.",
-  "text": "CMake로 프로젝트를 구성(configure)하고 빌드합니다. 사용 방법 stoke build # Debug stoke build --release stoke build <target> stoke build --force # 빌드 폴더를 삭제하고 빌드 stoke build -v # 자세한 출력 결과는 .stoke/build/<profile>/ 에 저장되며 compile_commands.json 은 프로젝트 루트에 복사됩니다. 빌드 중에는 진행 막대([=====> ] [50%] )를 표시합니다. 빌드가 실패하면 실패한 단계([ 50%] Building CXX object ... )와 컴파일러 오류를 표시하고 중단합니다. 전체 출력은 -v 로 확인합니다."
+  "text": "CMake로 프로젝트를 구성(configure)하고 빌드합니다. 사용 방법 stoke build # Debug stoke build --release stoke build <target> stoke build --force # 빌드 폴더를 삭제하고 빌드 stoke build -v # 자세한 출력 결과는 .stoke/build/<profile>/ 에 저장되며 compile_commands.json 은 프로젝트 루트에 복사됩니다. 프로젝트에 assets/ 폴더가 있으면 실행 파일 옆에 복사합니다. 빌드 중에는 진행 막대([=====> ] [50%] )를 표시합니다. 빌드가 실패하면 실패한 단계([ 50%] Building CXX object ... )와 컴파일러 오류를 표시하고 중단합니다. 전체 출력은 -v 로 확인합니다."
  },
  {
   "title": "stoke run",
@@ -63,13 +63,13 @@
   "title": "stoke test",
   "url": "ko/commands/test/",
   "excerpt": "프로젝트를 빌드하고 CTest로 테스트를 실행합니다.",
-  "text": "프로젝트를 빌드하고 CTest로 테스트를 실행합니다. 사용 방법 stoke test stoke test math # 이름이 일치하는 테스트 테스트 작성 tests/ 의 파일 하나가 테스트 프로그램 하나입니다. 종료 코드가 0이면 통과합니다. 파일 이름은 CMake 타겟 이름이 되므로 ASCII 문자여야 합니다. 테스트는 src/ 에서 main 을 제외한 코드와 링크됩니다. int main() { return 1 + 1 == 2 ? 0 : 1; }"
+  "text": "프로젝트를 빌드하고 CTest로 테스트를 실행합니다. 사용 방법 stoke test stoke test math # 이름이 일치하는 테스트 테스트 작성 tests/ 의 파일 하나가 테스트 프로그램 하나입니다. 종료 코드가 0이면 통과합니다. 파일 이름은 CMake 타겟 이름이 되므로 ASCII 문자여야 합니다. 테스트는 src/ 에서 main 을 제외한 코드와 링크됩니다. 테스트에서 assets/ 의 파일을 읽을 수 있습니다. int main() { return 1 + 1 == 2 ? 0 : 1; }"
  },
  {
   "title": "stoke watch",
   "url": "ko/commands/watch/",
   "excerpt": "프로그램을 빌드하고 실행합니다. 코드가 변경되면 다시 빌드하고 실행합니다.",
-  "text": "프로그램을 빌드하고 실행합니다. 코드가 변경되면 다시 빌드하고 실행합니다. 사용 방법 stoke watch stoke watch <target> stoke watch --release 실행 중인 프로그램은 종료한 뒤 다시 시작합니다. 종료하려면 Ctrl+C를 누릅니다."
+  "text": "프로그램을 빌드하고 실행합니다. 코드가 변경되면 다시 빌드하고 실행합니다. 사용 방법 stoke watch stoke watch <target> stoke watch --release 실행 중인 프로그램은 종료한 뒤 다시 시작합니다. 종료하려면 Ctrl+C를 누릅니다. assets/ 의 파일만 변경되면 프로그램을 다시 시작하지 않고 파일만 복사합니다. 복사에 실패하면 경고를 표시하고 프로그램은 계속 실행합니다."
  },
  {
   "title": "stoke clean",
@@ -93,7 +93,7 @@
   "title": "CMakeLists.txt",
   "url": "ko/configuration/cmakelists/",
   "excerpt": "stoke가 생성하는 CMakeLists.txt와 stoke_project(), stoke_add_package() 함수입니다.",
-  "text": "프로젝트는 일반 CMake 프로젝트입니다. 생성된 파일의 주요 부분입니다. include(.stoke/stoke.cmake) stoke_add_package(fmtlib/fmt 12.2.1) stoke_project() stoke_project() 는 src/main.* 을 프로그램으로, 나머지 src/ 파일을 myapp_core 라이브러리로, tests/ 의 파일을 각각 테스트로 빌드합니다. 파일을 추가하거나 삭제해도 CMakeLists.txt 는 변경되지 않습니다. 이전 버전 stoke init 이 생성한 빌드 규칙은 stoke build 가 이 한 줄로 변경합니다. 직접 수정한 규칙은 변경하지 않습니다. stoke_add_package stoke_add_package(<owner>/<repo> <tag> [TARGETS <name>...] [PROVIDES <name>...] [OPTIONS <NAME=VALUE>...]) 키워드 의미 TARGETS 링크할 타겟 PROVIDES 이 라이브러리로 충족되는 find_package() 이름 OPTIONS 라이브러리에 전달할 CMake 옵션 이 줄은 라이브러리를 사용하는 타겟보다 앞에 두고, 변수 없이 직접 작성합니다. stoke 명령어 없이 빌드 .stoke/stoke.cmake 는 stoke가 빌드할 때 생성하며 Git 저장소에 커밋하지 않습니다. 새로 복제(clone)한 프로젝트에서는 stoke build 를 한 번 실행해야 cmake 명령과 IDE에서 프로젝트를 구성(configure)할 수 있습니다."
+  "text": "프로젝트는 일반 CMake 프로젝트입니다. 생성된 파일의 주요 부분입니다. include(.stoke/stoke.cmake) stoke_add_package(fmtlib/fmt 12.2.1) stoke_project() stoke_project() 는 src/main.* 을 프로그램으로, 나머지 src/ 파일을 myapp_core 라이브러리로, tests/ 의 파일을 각각 테스트로 빌드합니다. 파일을 추가하거나 삭제해도 CMakeLists.txt 는 변경되지 않습니다. 이전 버전 stoke init 이 생성한 빌드 규칙은 stoke build 가 이 한 줄로 변경합니다. 직접 수정한 규칙은 변경하지 않습니다. stoke_add_package stoke_add_package(<owner>/<repo> <tag> [TARGETS <name>...] [PROVIDES <name>...] [OPTIONS <NAME=VALUE>...]) 키워드 의미 TARGETS 링크할 타겟 PROVIDES 이 라이브러리로 충족되는 find_package() 이름 OPTIONS 라이브러리에 전달할 CMake 옵션 이 줄은 라이브러리를 사용하는 타겟보다 앞에 두고, 변수 없이 직접 작성합니다. assets/ 폴더 설정, 이미지, 폰트처럼 프로그램이 실행 중에 읽는 파일은 프로젝트 폴더의 assets/ 에 저장합니다. myapp/ assets/ style.css images/logo.png src/main.cpp 빌드할 때마다 이 폴더를 실행 파일 옆에 복사합니다. 예를 들어 .stoke/build/debug/assets/style.css 에 복사합니다. 테스트 프로그램도 같은 파일을 사용합니다. 변경된 파일만 복사합니다. stoke_project() 를 사용하는 프로젝트는 CMakeLists.txt 를 수정하지 않아도 됩니다. 실행 파일을 다른 폴더로 옮길 때는 assets/ 도 함께 옮겨야 합니다. Debug와 Release 빌드에 각각 복사되므로 디스크 공간을 추가로 사용합니다. 복사된 파일을 직접 수정하면 다음 빌드에서 덮어씁니다. 프로젝트의 assets/ 에 있는 파일을 수정합니다. assets/ 에서 삭제한 파일은 실행 파일 옆에서도 삭제합니다. 프로그램이 생성한 파일은 유지합니다. 파일 이름에는 세미콜론(; ), 백슬래시, 줄바꿈을 사용할 수 없습니다. 사용하면 오류를 표시하고 빌드를 중단합니다. assets/style.css 같은 상대 경로는 실행 파일의 폴더가 아니라 프로그램을 실행한 폴더를 기준으로 합니다. stoke_copy_assets stoke_project() 로 빌드하지 않는 타겟에는 타겟 선언 뒤에 stoke_copy_assets(<target>) 를 작성합니다. 해당 CMakeLists.txt 와 같은 폴더의 assets/ 를 복사합니다. add_executable(viewer tools/viewer.cpp) stoke_copy_assets(viewer) stoke 명령어 없이 빌드 .stoke/stoke.cmake 는 stoke가 빌드할 때 생성하며 Git 저장소에 커밋하지 않습니다. 새로 복제(clone)한 프로젝트에서는 stoke build 를 한 번 실행해야 cmake 명령과 IDE에서 프로젝트를 구성(configure)할 수 있습니다."
  },
  {
   "title": "프로파일",

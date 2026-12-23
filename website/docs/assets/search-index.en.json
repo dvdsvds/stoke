@@ -51,7 +51,7 @@
   "title": "stoke build",
   "url": "commands/build/",
   "excerpt": "Configure with CMake and build.",
-  "text": "Configure with CMake and build. Usage stoke build # Debug stoke build --release stoke build <target> stoke build --force # delete the build directory first stoke build -v # detailed output Output goes to .stoke/build/<profile>/ , and compile_commands.json is copied to the project root. While building, a progress bar ([=====> ] [50%] ) is shown. If the build fails, the failed step ([ 50%] Building CXX object ... ) and the compiler errors are shown and the build stops. Use -v for the full output."
+  "text": "Configure with CMake and build. Usage stoke build # Debug stoke build --release stoke build <target> stoke build --force # delete the build directory first stoke build -v # detailed output Output goes to .stoke/build/<profile>/ , and compile_commands.json is copied to the project root. If the project has an assets/ folder, it is copied next to the program. While building, a progress bar ([=====> ] [50%] ) is shown. If the build fails, the failed step ([ 50%] Building CXX object ... ) and the compiler errors are shown and the build stops. Use -v for the full output."
  },
  {
   "title": "stoke run",
@@ -63,13 +63,13 @@
   "title": "stoke test",
   "url": "commands/test/",
   "excerpt": "Build the project and run its tests with CTest.",
-  "text": "Build the project and run its tests with CTest. Usage stoke test stoke test math # tests whose name matches Writing tests Each file in tests/ is one test program. It passes when it exits with 0. File names in tests/ must be ASCII, because they become CMake target names. Tests link everything in src/ except main . int main() { return 1 + 1 == 2 ? 0 : 1; }"
+  "text": "Build the project and run its tests with CTest. Usage stoke test stoke test math # tests whose name matches Writing tests Each file in tests/ is one test program. It passes when it exits with 0. File names in tests/ must be ASCII, because they become CMake target names. Tests link everything in src/ except main . Tests can read files in assets/ . int main() { return 1 + 1 == 2 ? 0 : 1; }"
  },
  {
   "title": "stoke watch",
   "url": "commands/watch/",
   "excerpt": "Build and run the program. When the code changes, stoke builds and runs it again.",
-  "text": "Build and run the program. When the code changes, stoke builds and runs it again. Usage stoke watch stoke watch <target> stoke watch --release A program that is still running is stopped and started again. Press Ctrl+C to quit."
+  "text": "Build and run the program. When the code changes, stoke builds and runs it again. Usage stoke watch stoke watch <target> stoke watch --release A program that is still running is stopped and started again. Press Ctrl+C to quit. When only files in assets/ change, stoke copies them without restarting the program. If copying fails, a warning is shown and the program keeps running."
  },
  {
   "title": "stoke clean",
@@ -93,7 +93,7 @@
   "title": "CMakeLists.txt",
   "url": "configuration/cmakelists/",
   "excerpt": "The CMakeLists.txt that stoke creates, and the stoke_project() and stoke_add_package() functions.",
-  "text": "The project is an ordinary CMake project. The main part of the generated file: include(.stoke/stoke.cmake) stoke_add_package(fmtlib/fmt 12.2.1) stoke_project() stoke_project() builds src/main.* as the program, the rest of src/ as the myapp_core library, and each file in tests/ as a test. Adding or removing files does not change CMakeLists.txt . stoke build replaces the build rules written by older versions of stoke init with this line, unless they were edited. stoke_add_package stoke_add_package(<owner>/<repo> <tag> [TARGETS <name>...] [PROVIDES <name>...] [OPTIONS <NAME=VALUE>...]) Keyword Meaning TARGETS Targets to link PROVIDES find_package() names this library satisfies OPTIONS CMake options for the library Keep these lines before the targets that use them, and write them without variables. Building without the stoke commands stoke writes .stoke/stoke.cmake when it builds; it is not committed. After a fresh clone, run stoke build once before using cmake or an IDE."
+  "text": "The project is an ordinary CMake project. The main part of the generated file: include(.stoke/stoke.cmake) stoke_add_package(fmtlib/fmt 12.2.1) stoke_project() stoke_project() builds src/main.* as the program, the rest of src/ as the myapp_core library, and each file in tests/ as a test. Adding or removing files does not change CMakeLists.txt . stoke build replaces the build rules written by older versions of stoke init with this line, unless they were edited. stoke_add_package stoke_add_package(<owner>/<repo> <tag> [TARGETS <name>...] [PROVIDES <name>...] [OPTIONS <NAME=VALUE>...]) Keyword Meaning TARGETS Targets to link PROVIDES find_package() names this library satisfies OPTIONS CMake options for the library Keep these lines before the targets that use them, and write them without variables. assets/ folder Files that the program reads while it runs, such as settings, images and fonts, are stored in assets/ in the project folder. myapp/ assets/ style.css images/logo.png src/main.cpp Every build copies the folder next to the program, for example to .stoke/build/debug/assets/style.css . Test programs use the same files. Only changed files are copied. Projects that use stoke_project() need no change to CMakeLists.txt . When the program is moved to another folder, assets/ must be moved with it. Debug and Release builds each have their own copy, which uses additional disk space. Changes made directly to a copied file are overwritten by the next build. Edit the file in the project's assets/ . Files deleted from assets/ are also deleted next to the program. Files created by the program are kept. File names cannot contain a semicolon (; ), a backslash or a line break. The build stops with an error. A relative path such as assets/style.css is resolved from the folder where the program is started, not from the folder of the program. stoke_copy_assets For targets that are not built by stoke_project() , call stoke_copy_assets(<target>) after the target. It copies the assets/ folder next to that CMakeLists.txt . add_executable(viewer tools/viewer.cpp) stoke_copy_assets(viewer) Building without the stoke commands stoke writes .stoke/stoke.cmake when it builds; it is not committed. After a fresh clone, run stoke build once before using cmake or an IDE."
  },
  {
   "title": "Profiles",

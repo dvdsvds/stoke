@@ -91,7 +91,7 @@ stoke build --release
 stoke build &lt;target&gt;
 stoke build --force         <span class="c1"># delete the build directory first</span>
 stoke build -v              <span class="c1"># detailed output</span></code></pre>
-<p>Output goes to <code>.stoke/build/&lt;profile&gt;/</code>, and <code>compile_commands.json</code> is copied to the project root.</p>
+<p>Output goes to <code>.stoke/build/&lt;profile&gt;/</code>, and <code>compile_commands.json</code> is copied to the project root. If the project has an <a href="../../configuration/cmakelists/#assets"><code>assets/</code></a> folder, it is copied next to the program.</p>
 <p>While building, a progress bar (<code>[=====&gt;    ] [50%]</code>) is shown. If the build fails, the failed step (<code>[ 50%] Building CXX object ...</code>) and the compiler errors are shown and the build stops. Use <code>-v</code> for the full output.</p>
 </article></main>
 

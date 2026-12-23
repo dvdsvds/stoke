@@ -25,6 +25,7 @@ stoke는 CMake 프로젝트를 생성하고, GitHub 저장소의 라이브러리
 - **의존성:** 라이브러리가 `stoke_add_package()`나 `find_package()`로 요구하는 다른 라이브러리를 함께 추가합니다. [패키지 목록](../packages/packages.toml)에 없는 저장소는 입력받습니다.
 - **버전 고정:** `stoke.lock`에 라이브러리의 태그와 커밋을 기록합니다.
 - **빌드, 실행, 테스트:** `stoke build`, `stoke run`, `stoke test`는 CMake와 CTest를 호출합니다. `stoke watch`는 파일이 변경되면 다시 빌드하고 실행합니다.
+- **실행 중에 사용하는 파일:** 빌드할 때마다 `assets/`의 파일을 실행 파일 옆에 복사합니다.
 - **프로젝트 전용 GCC (Windows만 지원):** `stoke install cpp`는 프로젝트 안에 GCC를 다운로드합니다.
 
 미리 빌드된 라이브러리 바이너리는 제공하지 않습니다.
@@ -110,13 +111,25 @@ stoke run
 | `stoke add <name>[@tag]`, `stoke remove <name>` | 라이브러리 추가, 제거 |
 | `stoke check`, `stoke update` | 라이브러리의 새 버전 확인, 적용 |
 | `stoke build`, `stoke run`, `stoke test` | 빌드, 실행, 테스트 |
-| `stoke watch` | 파일이 변경될 때마다 다시 빌드하고 실행 |
+| `stoke watch` | 파일이 변경될 때마다 다시 빌드하고 실행. `assets/`의 변경은 복사만 실행 |
 | `stoke clean` | 빌드 결과 삭제 |
 | `stoke change packages project\|global` | 라이브러리 소스의 저장 위치 선택 |
 | `stoke install cpp`, `stoke uninstall cpp` | 프로젝트 전용 GCC 관리 |
 | `stoke self-update` | stoke 업데이트 |
 
 `stoke build --release`는 Release 빌드를 생성합니다. 컴파일 옵션과 타겟은 `CMakeLists.txt`에서 설정합니다. 명령어별 옵션은 `stoke <명령어> --help`로 확인합니다.
+
+### 실행 중에 사용하는 파일
+
+설정, 이미지, 폰트처럼 프로그램이 실행 중에 읽는 파일은 프로젝트 폴더의 `assets/`에 저장합니다. 빌드할 때마다 이 폴더를 실행 파일 옆에 복사합니다. 예를 들어 `.stoke/build/debug/assets/style.css`에 복사합니다.
+
+- 실행 파일을 다른 폴더로 옮길 때는 `assets/`도 함께 옮겨야 합니다.
+- Debug와 Release 빌드에 각각 복사되므로 디스크 공간을 추가로 사용합니다.
+- 복사된 파일을 직접 수정하면 다음 빌드에서 덮어씁니다.
+
+`stoke_project()`로 빌드하지 않는 타겟에는 [`stoke_copy_assets(<target>)`](https://dvdsvds.github.io/stoke/ko/configuration/cmakelists/#assets)를 사용합니다.
+
+### 라이브러리 코드
 
 라이브러리의 코드는 빌드 과정에서 실행됩니다. 신뢰할 수 있는 저장소만 추가합니다.
 
@@ -136,7 +149,7 @@ stoke run
 | `website/docs/` | 문서 사이트 |
 | `scripts/`, `.github/workflows/` | 릴리스와 배포 |
 
-공개 인터페이스는 `stoke` 명령어와 CMake 함수 `stoke_add_package()`, `stoke_project()`입니다. Python 모듈은 내부 구현입니다.
+공개 인터페이스는 `stoke` 명령어와 CMake 함수 `stoke_add_package()`, `stoke_project()`, `stoke_copy_assets()`입니다. Python 모듈은 내부 구현입니다.
 
 ## 테스트
 
@@ -159,6 +172,7 @@ stoke 자체의 자동화된 테스트는 없습니다. 버전을 올리는 릴�
 - Windows의 MinGW 환경에서 stoke 1.2.3 이하는 경로에 한글 등 ASCII가 아닌 문자가 있는 프로젝트를 빌드하지 못합니다.
 - Windows의 MinGW 환경에서 `src/`의 소스 파일 이름은 ASCII 문자여야 합니다.
 - `tests/`의 파일 이름은 CMake 타겟 이름이 되므로 모든 운영체제에서 ASCII 문자여야 합니다.
+- `assets/`의 파일 이름에는 세미콜론(`;`), 백슬래시, 줄바꿈을 사용할 수 없습니다.
 
 버그는 운영체제, `stoke --version`의 출력, 실행한 명령어와 전체 출력, `CMakeLists.txt`를 첨부해 [GitHub Issues](https://github.com/dvdsvds/stoke/issues)에 등록합니다.
 

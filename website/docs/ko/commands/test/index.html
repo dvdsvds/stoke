@@ -89,7 +89,7 @@
 <pre><code>stoke test
 stoke test math             <span class="c1"># 이름이 일치하는 테스트</span></code></pre>
 <h2 id="writing-tests">테스트 작성</h2>
-<p><code>tests/</code>의 파일 하나가 테스트 프로그램 하나입니다. 종료 코드가 0이면 통과합니다. 파일 이름은 CMake 타겟 이름이 되므로 ASCII 문자여야 합니다. 테스트는 <code>src/</code>에서 <code>main</code>을 제외한 코드와 링크됩니다.</p>
+<p><code>tests/</code>의 파일 하나가 테스트 프로그램 하나입니다. 종료 코드가 0이면 통과합니다. 파일 이름은 CMake 타겟 이름이 되므로 ASCII 문자여야 합니다. 테스트는 <code>src/</code>에서 <code>main</code>을 제외한 코드와 링크됩니다. 테스트에서 <a href="../../configuration/cmakelists/#assets"><code>assets/</code></a>의 파일을 읽을 수 있습니다.</p>
 <pre><code>int main() {
     return 1 + 1 == 2 ? 0 : 1;
 }</code></pre>

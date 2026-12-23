@@ -25,6 +25,7 @@ stoke is at an early stage (alpha).
 - **Dependencies:** libraries that a library requests through `stoke_add_package()` or `find_package()` are added with it. If the repository is not in the [package list](packages/packages.toml), stoke asks for it.
 - **Pinned versions:** `stoke.lock` records the tag and commit of each library.
 - **Build, run, test:** `stoke build`, `stoke run` and `stoke test` call CMake and CTest. `stoke watch` builds and runs again when a file changes.
+- **Run-time files:** files in `assets/` are copied next to the program in every build.
 - **Project-local GCC (Windows only):** `stoke install cpp` downloads GCC into the project.
 
 stoke does not provide prebuilt library binaries.
@@ -110,13 +111,25 @@ The program prints `Hello 42`. Build results are stored in `.stoke/build/`.
 | `stoke add <name>[@tag]`, `stoke remove <name>` | Add or remove a library |
 | `stoke check`, `stoke update` | List or apply new library versions |
 | `stoke build`, `stoke run`, `stoke test` | Build, run, test |
-| `stoke watch` | Build and run again on every change |
+| `stoke watch` | Build and run again on every change. Changes in `assets/` are only copied |
 | `stoke clean` | Delete the build results |
 | `stoke change packages project\|global` | Choose where library sources are stored |
 | `stoke install cpp`, `stoke uninstall cpp` | Manage the project-local GCC |
 | `stoke self-update` | Update stoke |
 
 `stoke build --release` creates a Release build. Compiler options and targets are set in `CMakeLists.txt`. Run `stoke <command> --help` for the options of a command.
+
+### Files used at run time
+
+Files that the program reads while it runs, such as settings, images and fonts, are stored in `assets/` in the project folder. Every build copies the folder next to the program, for example to `.stoke/build/debug/assets/style.css`.
+
+- When the program is moved to another folder, `assets/` must be moved with it.
+- Debug and Release builds each have their own copy, which uses additional disk space.
+- Changes made directly to a copied file are overwritten by the next build.
+
+Targets that are not built by `stoke_project()` use [`stoke_copy_assets(<target>)`](https://dvdsvds.github.io/stoke/configuration/cmakelists/#assets).
+
+### Library code
 
 Library code runs as part of your build. Add only repositories you trust.
 
@@ -136,7 +149,7 @@ Library code runs as part of your build. Add only repositories you trust.
 | `website/docs/` | Documentation site |
 | `scripts/`, `.github/workflows/` | Release and deployment |
 
-The public interface is the `stoke` command and the CMake functions `stoke_add_package()` and `stoke_project()`. The Python modules are internal.
+The public interface is the `stoke` command and the CMake functions `stoke_add_package()`, `stoke_project()` and `stoke_copy_assets()`. The Python modules are internal.
 
 ## Testing
 
@@ -159,6 +172,7 @@ Known limitations:
 - On Windows with MinGW, stoke 1.2.3 and earlier cannot build a project whose path contains non-ASCII characters such as Korean.
 - On Windows with MinGW, source file names in `src/` must be ASCII.
 - File names in `tests/` must be ASCII on every operating system, because they become CMake target names.
+- File names in `assets/` cannot contain a semicolon (`;`), a backslash or a line break.
 
 Submit bug reports to [GitHub Issues](https://github.com/dvdsvds/stoke/issues) with the operating system, the output of `stoke --version`, the command and its full output, and `CMakeLists.txt`.
 
