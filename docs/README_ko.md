@@ -24,7 +24,7 @@ stoke는 CMake 프로젝트를 생성하고, GitHub 저장소의 라이브러리
 - **라이브러리:** `stoke add`는 GitHub에서 라이브러리를 다운로드하고 프로젝트와 함께 빌드하고 링크합니다. 저장소에 `CMakeLists.txt`가 있어야 합니다.
 - **의존성:** 라이브러리가 `stoke_add_package()`나 `find_package()`로 요구하는 다른 라이브러리를 함께 추가합니다. [패키지 목록](../packages/packages.toml)에 없는 저장소는 입력받습니다.
 - **버전 고정:** `stoke.lock`에 라이브러리의 태그와 커밋을 기록합니다.
-- **빌드, 실행, 테스트:** `stoke build`, `stoke run`, `stoke test`는 CMake와 CTest를 호출합니다. `stoke watch`는 파일이 변경되면 다시 빌드하고 실행합니다.
+- **빌드, 실행, 테스트:** `stoke build`, `stoke run`, `stoke test`는 CMake와 CTest를 호출합니다. `stoke watch`는 소스 파일이 저장되면 다시 빌드하고 실행합니다.
 - **실행 중에 사용하는 파일:** 빌드할 때마다 `assets/`의 파일을 실행 파일 옆에 복사합니다.
 - **프로젝트 전용 GCC (Windows만 지원):** `stoke install cpp`는 프로젝트 안에 GCC를 다운로드합니다.
 
@@ -111,7 +111,7 @@ stoke run
 | `stoke add <name>[@tag]`, `stoke remove <name>` | 라이브러리 추가, 제거 |
 | `stoke check`, `stoke update` | 라이브러리의 새 버전 확인, 적용 |
 | `stoke build`, `stoke run`, `stoke test` | 빌드, 실행, 테스트 |
-| `stoke watch` | 파일이 변경될 때마다 다시 빌드하고 실행. `assets/`의 변경은 복사만 실행 |
+| `stoke watch` | 소스 파일이 저장될 때마다 다시 빌드하고 실행. `assets/`의 변경은 복사만 실행 |
 | `stoke clean` | 빌드 결과 삭제 |
 | `stoke change packages project\|global` | 라이브러리 소스의 저장 위치 선택 |
 | `stoke install cpp`, `stoke uninstall cpp` | 프로젝트 전용 GCC 관리 |

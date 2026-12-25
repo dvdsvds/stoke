@@ -24,7 +24,7 @@ stoke is at an early stage (alpha).
 - **Libraries:** `stoke add` downloads a library from GitHub, builds it with your project and links it. The repository must contain a `CMakeLists.txt`.
 - **Dependencies:** libraries that a library requests through `stoke_add_package()` or `find_package()` are added with it. If the repository is not in the [package list](packages/packages.toml), stoke asks for it.
 - **Pinned versions:** `stoke.lock` records the tag and commit of each library.
-- **Build, run, test:** `stoke build`, `stoke run` and `stoke test` call CMake and CTest. `stoke watch` builds and runs again when a file changes.
+- **Build, run, test:** `stoke build`, `stoke run` and `stoke test` call CMake and CTest. `stoke watch` builds and runs again when a source file is saved.
 - **Run-time files:** files in `assets/` are copied next to the program in every build.
 - **Project-local GCC (Windows only):** `stoke install cpp` downloads GCC into the project.
 
@@ -111,7 +111,7 @@ The program prints `Hello 42`. Build results are stored in `.stoke/build/`.
 | `stoke add <name>[@tag]`, `stoke remove <name>` | Add or remove a library |
 | `stoke check`, `stoke update` | List or apply new library versions |
 | `stoke build`, `stoke run`, `stoke test` | Build, run, test |
-| `stoke watch` | Build and run again on every change. Changes in `assets/` are only copied |
+| `stoke watch` | Build and run again whenever a source file is saved. Changes in `assets/` are only copied |
 | `stoke clean` | Delete the build results |
 | `stoke change packages project\|global` | Choose where library sources are stored |
 | `stoke install cpp`, `stoke uninstall cpp` | Manage the project-local GCC |

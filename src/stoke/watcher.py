@@ -1,4 +1,5 @@
-"""stoke watch: 빌드해서 실행 결과를 보여주고, 파일이 바뀌면 다시 빌드해서 실행. assets/만 바뀌면 복사만 함."""
+"""stoke watch: 빌드해서 실행 결과를 보여주고, 소스 파일이 저장되면 다시 빌드해서 실행. assets/만 바뀌면 복사만 함."""
+import os
 import re
 import subprocess
 import sys
@@ -26,6 +27,21 @@ def _is_source(root: Path, path: str) -> bool:
     if _IGNORED_DIRS.intersection(parts[:-1]):
         return False
     return p.suffix in _EXTENSIONS or p.name == "CMakeLists.txt"
+
+
+def _source_mtimes(root: Path) -> dict[str, int]:
+    """지금 있는 소스 파일의 수정 시각. 저장인지 가릴 때의 기준."""
+    mtimes = {}
+    for folder, dirs, files in os.walk(root):
+        dirs[:] = [d for d in dirs if d not in _IGNORED_DIRS]
+        for name in files:
+            path = os.path.join(folder, name)
+            if _is_source(root, path):
+                try:
+                    mtimes[path] = os.stat(path).st_mtime_ns
+                except OSError:
+                    continue
+    return mtimes
 
 
 def _asset_scripts(directory: Path, profile: str) -> dict[Path, Path]:
@@ -65,6 +81,18 @@ class _DebouncedHandler(FileSystemEventHandler):
         self._assets_callback = assets_callback
         self._timers: dict = {}
         self._lock = threading.Lock()
+        self._mtimes = _source_mtimes(root)
+
+    def _is_saved(self, path: str) -> bool:
+        """내용이 새로 쓰였는지. 삭제, 이름 변경, 속성 변경, 빈 파일 생성은 저장이 아님."""
+        try:
+            stat = os.stat(path)
+        except OSError:
+            return False
+        # 이름을 바꾼 파일은 수정 시각이 그대로라 이미 본 값임
+        saved = stat.st_mtime_ns not in self._mtimes.values() and (stat.st_size > 0 or path in self._mtimes)
+        self._mtimes[path] = stat.st_mtime_ns
+        return saved
 
     def on_any_event(self, event):
         if event.event_type not in ("modified", "created", "deleted", "moved"):
@@ -75,7 +103,8 @@ class _DebouncedHandler(FileSystemEventHandler):
         assets = [p for p in paths if self._is_asset(Path(p))]
         if assets:
             self._start(self._assets_callback)
-        if not event.is_directory and paths[-1] not in assets and _is_source(self._root, paths[-1]):
+        if not event.is_directory and paths[-1] not in assets and _is_source(self._root, paths[-1]) \
+                and self._is_saved(paths[-1]):
             self._start(self._callback)
 
     def _start(self, callback) -> None:

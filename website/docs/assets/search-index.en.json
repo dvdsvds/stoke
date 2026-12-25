@@ -33,7 +33,7 @@
   "title": "Commands",
   "url": "commands/overview/",
   "excerpt": "All stoke commands.",
-  "text": "stoke <command> --help shows the options of a command. Command Function init Create a project add Add or remove a library check , update List and apply new library versions build Configure and build run Build and run test Build and run the tests watch Build and run again when the code changes clean Delete build output change Show or change project settings install Install or remove a GCC self-update Update stoke"
+  "text": "stoke <command> --help shows the options of a command. Command Function init Create a project add Add or remove a library check , update List and apply new library versions build Configure and build run Build and run test Build and run the tests watch Build and run again when a source file is saved clean Delete build output change Show or change project settings install Install or remove a GCC self-update Update stoke"
  },
  {
   "title": "stoke init",
@@ -68,8 +68,8 @@
  {
   "title": "stoke watch",
   "url": "commands/watch/",
-  "excerpt": "Build and run the program. When the code changes, stoke builds and runs it again.",
-  "text": "Build and run the program. When the code changes, stoke builds and runs it again. Usage stoke watch stoke watch <target> stoke watch --release A program that is still running is stopped and started again. Press Ctrl+C to quit. When only files in assets/ change, stoke copies them without restarting the program. If copying fails, a warning is shown and the program keeps running."
+  "excerpt": "Build and run the program. When a source file is saved, stoke builds and runs it again.",
+  "text": "Build and run the program. When a source file is saved, stoke builds and runs it again. Usage stoke watch stoke watch <target> stoke watch --release A program that is still running is stopped and started again. Press Ctrl+C to quit. When only files in assets/ change, stoke copies them without restarting the program. If copying fails, a warning is shown and the program keeps running."
  },
  {
   "title": "stoke clean",

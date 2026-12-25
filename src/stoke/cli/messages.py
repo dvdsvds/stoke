@@ -46,7 +46,7 @@ MESSAGES = {
         "change.value": "New value. packages: 'project' (.stoke/packages) or 'global' (~/.stoke/src, shared)",
 
         # watch
-        "watch.help": "Build and run, and do it again whenever the code changes",
+        "watch.help": "Build and run, and do it again whenever a source file is saved",
         "watch.target": "Executable target (default: the one named after the project)",
         "watch.debug": "Debug build (default)",
         "watch.release": "Release build",
@@ -117,7 +117,7 @@ MESSAGES = {
         "change.value": "바꿀 값. packages: 'project'(.stoke/packages) 또는 'global'(~/.stoke/src, 공유)",
 
         # watch
-        "watch.help": "빌드해 실행하고, 코드가 바뀌면 다시 빌드해 실행",
+        "watch.help": "빌드해 실행하고, 소스 파일이 저장되면 다시 빌드해 실행",
         "watch.target": "실행 파일 타겟 (기본: 프로젝트 이름과 같은 것)",
         "watch.debug": "Debug 빌드 (기본)",
         "watch.release": "Release 빌드",
