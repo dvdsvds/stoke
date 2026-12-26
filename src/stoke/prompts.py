@@ -1,4 +1,6 @@
 """대화형 입력 프롬프트 공통 헬퍼. TTY면 questionary TUI, 아니면(CI 등) 번호 입력으로 폴백."""
+from __future__ import annotations
+
 import re
 import sys
 from pathlib import Path
