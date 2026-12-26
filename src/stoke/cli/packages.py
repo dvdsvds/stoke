@@ -172,3 +172,10 @@ def cmd_remove(name: str) -> None:
     except (RuntimeError, ValueError, OSError) as e:
         fail(e)
     print(f"Removed {repo}")
+    if shutil.which("cmake"):   # 에디터 설정에서 지운 라이브러리의 경로를 뺌
+        try:
+            proc, _, _ = cmake.configure(root)
+        except (RuntimeError, ValueError, OSError) as e:
+            fail(e)
+        if proc.returncode != 0:
+            print(f"Warning: cmake configure failed:\n{proc.stderr.strip()[-2000:]}", file=sys.stderr)
