@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>stoke init · stoke</title>
+<meta name="description" content="C 또는 C++ 프로젝트를 생성합니다.">
+<link rel="alternate" hreflang="en" href="https://dvdsvds.github.io/stoke/commands/init/">
+<link rel="alternate" hreflang="ko" href="https://dvdsvds.github.io/stoke/ko/commands/init/">
+<link rel="icon" href="../../../assets/favicon.ico" sizes="32x32">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&amp;family=IBM+Plex+Sans+KR:wght@400;600;700&amp;display=swap">
+<link rel="stylesheet" href="../../../assets/site.css">
+<script src="../../../assets/site.js" defer></script>
+</head>
+<body data-root="../../../">
+<a class="skip" href="#content">본문으로 건너뛰기</a>
+<header class="top"><div class="wrap">
+<a class="brand" href="../../../ko/"><img src="../../../assets/icon.svg" alt="" width="30" height="30">stoke</a>
+<a href="../../../ko/getting-started/installation/">문서</a>
+<div class="search" role="search"><input type="search" id="site-search" placeholder="문서 검색" aria-label="문서 검색" autocomplete="off" spellcheck="false"><div class="results" id="search-results" aria-live="polite" hidden></div></div>
+<nav class="lang" aria-label="언어"><a href="../../../commands/init/" lang="en" hreflang="en">English</a><a href="../../../ko/commands/init/" lang="ko" hreflang="ko" aria-current="true">한국어</a></nav>
+<a class="gh" href="https://github.com/dvdsvds/stoke">GitHub</a>
+</div></header>
+<div class="wrap doc">
+<details class="menu"><summary>문서 메뉴</summary>
+<nav class="side" aria-label="문서">
+<b>시작하기</b>
+<a href="../../getting-started/installation/">설치</a>
+<a href="../../getting-started/quick-start/">빠른 시작</a>
+<b>라이브러리</b>
+<a href="../../libraries/using/">라이브러리 사용</a>
+<a href="../../libraries/packages/">라이브러리 이름</a>
+<b>명령어</b>
+<a href="../../commands/overview/">개요</a>
+<a href="../../commands/init/" aria-current="page">init</a>
+<a href="../../commands/add/">add / remove</a>
+<a href="../../commands/build/">build</a>
+<a href="../../commands/run/">run</a>
+<a href="../../commands/test/">test</a>
+<a href="../../commands/watch/">watch</a>
+<a href="../../commands/clean/">clean</a>
+<a href="../../commands/reload/">reload</a>
+<a href="../../commands/install/">install</a>
+<a href="../../commands/self-update/">self-update</a>
+<b>설정</b>
+<a href="../../configuration/cmakelists/">CMakeLists.txt</a>
+<a href="../../configuration/profiles/">프로파일</a>
+<a href="../../configuration/lock-file/">lock 파일</a>
+<b>고급</b>
+<a href="../../advanced/compilers/">컴파일러</a>
+<b>도움말</b>
+<a href="../../troubleshooting/">문제 해결</a>
+<a href="../../faq/">자주 묻는 질문</a>
+</nav></details>
+<nav class="side" aria-label="문서">
+<b>시작하기</b>
+<a href="../../getting-started/installation/">설치</a>
+<a href="../../getting-started/quick-start/">빠른 시작</a>
+<b>라이브러리</b>
+<a href="../../libraries/using/">라이브러리 사용</a>
+<a href="../../libraries/packages/">라이브러리 이름</a>
+<b>명령어</b>
+<a href="../../commands/overview/">개요</a>
+<a href="../../commands/init/" aria-current="page">init</a>
+<a href="../../commands/add/">add / remove</a>
+<a href="../../commands/build/">build</a>
+<a href="../../commands/run/">run</a>
+<a href="../../commands/test/">test</a>
+<a href="../../commands/watch/">watch</a>
+<a href="../../commands/clean/">clean</a>
+<a href="../../commands/reload/">reload</a>
+<a href="../../commands/install/">install</a>
+<a href="../../commands/self-update/">self-update</a>
+<b>설정</b>
+<a href="../../configuration/cmakelists/">CMakeLists.txt</a>
+<a href="../../configuration/profiles/">프로파일</a>
+<a href="../../configuration/lock-file/">lock 파일</a>
+<b>고급</b>
+<a href="../../advanced/compilers/">컴파일러</a>
+<b>도움말</b>
+<a href="../../troubleshooting/">문제 해결</a>
+<a href="../../faq/">자주 묻는 질문</a>
+</nav>
+<main id="content"><article>
+<h1 id="stoke-init">stoke init</h1>
+<p>C 또는 C++ 프로젝트를 생성합니다.</p>
+<h2 id="usage">사용 방법</h2>
+<pre><code>stoke init                      <span class="c1"># 대화형</span>
+stoke init myapp                <span class="c1"># ./myapp에 C++20 프로젝트</span>
+stoke init myapp 23             <span class="c1"># C++23</span>
+stoke init mylib c17            <span class="c1"># C17</span></code></pre>
+<p>대화형에서는 위치와 프로젝트 이름을 입력받아 <code>&lt;위치&gt;/&lt;프로젝트 이름&gt;/</code> 폴더를 생성합니다. 위치의 기본값은 현재 폴더입니다. 이름 없이 옵션만 지정하면(<code>stoke init --yes</code>) 현재 폴더를 초기화합니다.</p>
+<h2 id="options">옵션</h2>
+<div class="scroll"><table>
+<thead><tr><th>옵션</th><th>의미</th></tr></thead>
+<tbody>
+<tr><td><code>-l c</code>, <code>-l cpp</code></td><td>언어. 기본값은 C++이며 <code>c17</code> 형식의 표준은 C</td></tr>
+<tr><td><code>--yes</code></td><td>기존 <code>CMakeLists.txt</code>를 확인 없이 덮어쓰기</td></tr>
+<tr><td><code>--editor vscode</code>, <code>vim</code></td><td>에디터 설정 생성: <code>.vscode/</code> 또는 <code>.clangd</code>. 대화형에서는 선택</td></tr>
+<tr><td><code>--packages project</code>, <code>global</code></td><td>라이브러리 소스의 저장 위치: <code>.stoke/packages/</code>(기본값) 또는 <code>~/.stoke/src/</code>. 대화형에서는 선택</td></tr>
+</tbody>
+</table></div>
+<h2 id="what-is-created">생성 파일</h2>
+<p><code>CMakeLists.txt</code>, <code>include/</code>, <code>src/</code>, <code>tests/</code>, <code>.gitignore</code>, <code>stoke.lock</code>을 생성합니다. <code>src/</code>에 파일이 있으면 예시 소스는 생성하지 않습니다.</p>
+</article></main>
+<aside class="toc"><nav aria-label="이 페이지"><b>이 페이지</b>
+<a href="#usage">사용 방법</a>
+<a href="#options">옵션</a>
+<a href="#what-is-created">생성 파일</a>
+</nav></aside>
+</div>
+<footer><div class="wrap"><span>stoke, MIT 라이선스</span><a href="../../../ko/getting-started/installation/">문서</a><a href="https://github.com/dvdsvds/stoke">GitHub</a><a href="https://github.com/dvdsvds/stoke/releases">릴리스</a><a href="https://github.com/dvdsvds/stoke/issues">버그 제보</a></div></footer>
+</body>
+</html>
