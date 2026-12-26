@@ -33,7 +33,7 @@
   "title": "Commands",
   "url": "commands/overview/",
   "excerpt": "All stoke commands.",
-  "text": "stoke <command> --help shows the options of a command. Command Function init Create a project add Add or remove a library check , update List and apply new library versions build Configure and build run Build and run test Build and run the tests watch Build and run again when a source file is saved clean Delete build output change Show or change project settings install Install or remove a GCC self-update Update stoke"
+  "text": "stoke <command> --help shows the options of a command. Command Function init Create a project add Add or remove a library check , update List and apply new library versions build Configure and build run Build and run test Build and run the tests watch Build and run again when a source file is saved reload Update project files after upgrading stoke clean Delete build output change Show or change project settings install Install or remove a GCC self-update Update stoke"
  },
  {
   "title": "stoke init",
@@ -51,7 +51,7 @@
   "title": "stoke build",
   "url": "commands/build/",
   "excerpt": "Configure with CMake and build.",
-  "text": "Configure with CMake and build. Usage stoke build # Debug stoke build --release stoke build <target> stoke build --force # delete the build directory first stoke build -v # detailed output Output goes to .stoke/build/<profile>/ , and compile_commands.json is copied to the project root. If the project has an assets/ folder, it is copied next to the program. While building, a progress bar ([=====> ] [50%] ) is shown. If the build fails, the failed step ([ 50%] Building CXX object ... ) and the compiler errors are shown and the build stops. Use -v for the full output."
+  "text": "Configure with CMake and build. Usage stoke build # Debug stoke build --release stoke build <target> stoke build --force # delete the build directory first stoke build -v # detailed output Output goes to .stoke/build/<profile>/ , and compile_commands.json is copied to the project root. When CMake is configured (by stoke build, add or remove), the editor settings are updated: the include paths of the project and its libraries are written to the stoke configuration in .vscode/c_cpp_properties.json, so headers find them too. A missing c_cpp_properties.json or .clangd is created. Changes made by hand to includePath and defines in that configuration are overwritten. If the project has an assets/ folder, it is copied next to the program. While building, a progress bar ([=====> ] [50%] ) is shown. If the build fails, the failed step ([ 50%] Building CXX object ... ) and the compiler errors are shown and the build stops. Use -v for the full output."
  },
  {
   "title": "stoke run",
@@ -70,6 +70,12 @@
   "url": "commands/watch/",
   "excerpt": "Build and run the program. When a source file is saved, stoke builds and runs it again.",
   "text": "Build and run the program. When a source file is saved, stoke builds and runs it again. Usage stoke watch stoke watch <target> stoke watch --release A program that is still running is stopped and started again. Press Ctrl+C to quit. When only files in assets/ change, stoke copies them without restarting the program. If copying fails, a warning is shown and the program keeps running."
+ },
+ {
+  "title": "stoke reload",
+  "url": "commands/reload/",
+  "excerpt": "Update a project's stoke files after upgrading stoke.",
+  "text": "Update a project's stoke files after upgrading stoke. Usage stoke reload Run it in a project after upgrading stoke. It does not build. stoke reload runs the CMake configure step and brings these up to date: build rules in CMakeLists.txt written by an older version, .stoke/stoke.cmake, .gitignore, compile_commands.json and the editor settings. Build rules you edited are not changed. Projects that have only stoke.toml are not converted; run stoke init there."
  },
  {
   "title": "stoke clean",

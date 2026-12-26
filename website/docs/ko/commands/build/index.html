@@ -42,6 +42,7 @@
 <a href="../../commands/test/">test</a>
 <a href="../../commands/watch/">watch</a>
 <a href="../../commands/clean/">clean</a>
+<a href="../../commands/reload/">reload</a>
 <a href="../../commands/install/">install</a>
 <a href="../../commands/self-update/">self-update</a>
 <b>설정</b>
@@ -70,6 +71,7 @@
 <a href="../../commands/test/">test</a>
 <a href="../../commands/watch/">watch</a>
 <a href="../../commands/clean/">clean</a>
+<a href="../../commands/reload/">reload</a>
 <a href="../../commands/install/">install</a>
 <a href="../../commands/self-update/">self-update</a>
 <b>설정</b>
@@ -92,6 +94,7 @@ stoke build &lt;target&gt;
 stoke build --force         <span class="c1"># 빌드 폴더를 삭제하고 빌드</span>
 stoke build -v              <span class="c1"># 자세한 출력</span></code></pre>
 <p>결과는 <code>.stoke/build/&lt;profile&gt;/</code>에 저장되며 <code>compile_commands.json</code>은 프로젝트 루트에 복사됩니다. 프로젝트에 <a href="../../configuration/cmakelists/#assets"><code>assets/</code></a> 폴더가 있으면 실행 파일 옆에 복사합니다.</p>
+<p>CMake 구성(configure)이 실행되면(<code>stoke build</code>, <code>add</code>, <code>remove</code>) 에디터 설정을 갱신합니다. 프로젝트와 라이브러리의 include 경로를 <code>.vscode/c_cpp_properties.json</code>의 <code>stoke</code> 구성에 기록하므로 헤더 파일에서도 라이브러리 헤더를 찾습니다. <code>c_cpp_properties.json</code>이나 <code>.clangd</code>가 없으면 생성합니다. 이 구성의 <code>includePath</code>와 <code>defines</code>는 직접 수정해도 덮어씁니다.</p>
 <p>빌드 중에는 진행 막대(<code>[=====&gt;    ] [50%]</code>)를 표시합니다. 빌드가 실패하면 실패한 단계(<code>[ 50%] Building CXX object ...</code>)와 컴파일러 오류를 표시하고 중단합니다. 전체 출력은 <code>-v</code>로 확인합니다.</p>
 </article></main>
 

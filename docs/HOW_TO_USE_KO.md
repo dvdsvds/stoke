@@ -109,6 +109,10 @@ stoke watch                   # 빌드 후 실행, 소스 파일이 저장되면
 
 직접 작성한 타겟에는 타겟 선언 뒤에 `stoke_copy_assets(<target>)`를 작성합니다.
 
+`stoke build`·`add`·`remove`로 CMake 구성이 실행되면 프로젝트와 라이브러리의 include 경로를 `.vscode/c_cpp_properties.json`의 `stoke` 구성에 기록합니다. `c_cpp_properties.json`이나 `.clangd`가 없으면 생성합니다. 이 구성의 `includePath`와 `defines`는 직접 수정해도 덮어씁니다.
+
+stoke를 업데이트한 뒤에는 프로젝트 폴더에서 `stoke reload`를 실행합니다. 이전 버전이 만든 `CMakeLists.txt`의 빌드 규칙, `.stoke/stoke.cmake`, `.gitignore`, 에디터 설정을 현재 버전에 맞춥니다. 직접 수정한 빌드 규칙은 바꾸지 않습니다. 빌드는 하지 않습니다.
+
 ## 라이브러리
 
 [`packages/packages.toml`](../packages/packages.toml)에 있는 이름 또는 GitHub 저장소(`owner/repo`)를 지정합니다. Git이 필요합니다.

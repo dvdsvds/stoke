@@ -33,7 +33,7 @@
   "title": "명령어",
   "url": "ko/commands/overview/",
   "excerpt": "stoke의 모든 명령어입니다.",
-  "text": "stoke <command> --help 는 명령어의 옵션을 표시합니다. 명령어 기능 init 프로젝트 생성 add 라이브러리 추가와 제거 check , update 라이브러리 새 버전 확인과 적용 build 프로젝트 구성과 빌드 run 빌드 후 실행 test 테스트 빌드와 실행 watch 소스 파일 저장 시 다시 빌드하고 실행 clean 빌드 결과 삭제 change 프로젝트 설정 확인·변경 install GCC 설치와 제거 self-update stoke 업데이트"
+  "text": "stoke <command> --help 는 명령어의 옵션을 표시합니다. 명령어 기능 init 프로젝트 생성 add 라이브러리 추가와 제거 check , update 라이브러리 새 버전 확인과 적용 build 프로젝트 구성과 빌드 run 빌드 후 실행 test 테스트 빌드와 실행 watch 소스 파일 저장 시 다시 빌드하고 실행 reload stoke 업데이트 후 프로젝트 파일 갱신 clean 빌드 결과 삭제 change 프로젝트 설정 확인·변경 install GCC 설치와 제거 self-update stoke 업데이트"
  },
  {
   "title": "stoke init",
@@ -51,7 +51,7 @@
   "title": "stoke build",
   "url": "ko/commands/build/",
   "excerpt": "CMake로 프로젝트를 구성(configure)하고 빌드합니다.",
-  "text": "CMake로 프로젝트를 구성(configure)하고 빌드합니다. 사용 방법 stoke build # Debug stoke build --release stoke build <target> stoke build --force # 빌드 폴더를 삭제하고 빌드 stoke build -v # 자세한 출력 결과는 .stoke/build/<profile>/ 에 저장되며 compile_commands.json 은 프로젝트 루트에 복사됩니다. 프로젝트에 assets/ 폴더가 있으면 실행 파일 옆에 복사합니다. 빌드 중에는 진행 막대([=====> ] [50%] )를 표시합니다. 빌드가 실패하면 실패한 단계([ 50%] Building CXX object ... )와 컴파일러 오류를 표시하고 중단합니다. 전체 출력은 -v 로 확인합니다."
+  "text": "CMake로 프로젝트를 구성(configure)하고 빌드합니다. 사용 방법 stoke build # Debug stoke build --release stoke build <target> stoke build --force # 빌드 폴더를 삭제하고 빌드 stoke build -v # 자세한 출력 결과는 .stoke/build/<profile>/ 에 저장되며 compile_commands.json 은 프로젝트 루트에 복사됩니다. CMake 구성(configure)이 실행되면(stoke build, add, remove) 에디터 설정을 갱신합니다. 프로젝트와 라이브러리의 include 경로를 .vscode/c_cpp_properties.json의 stoke 구성에 기록하므로 헤더 파일에서도 라이브러리 헤더를 찾습니다. c_cpp_properties.json이나 .clangd가 없으면 생성합니다. 이 구성의 includePath와 defines는 직접 수정해도 덮어씁니다. 프로젝트에 assets/ 폴더가 있으면 실행 파일 옆에 복사합니다. 빌드 중에는 진행 막대([=====> ] [50%] )를 표시합니다. 빌드가 실패하면 실패한 단계([ 50%] Building CXX object ... )와 컴파일러 오류를 표시하고 중단합니다. 전체 출력은 -v 로 확인합니다."
  },
  {
   "title": "stoke run",
@@ -70,6 +70,12 @@
   "url": "ko/commands/watch/",
   "excerpt": "프로그램을 빌드하고 실행합니다. 소스 파일이 저장되면 다시 빌드하고 실행합니다.",
   "text": "프로그램을 빌드하고 실행합니다. 소스 파일이 저장되면 다시 빌드하고 실행합니다. 사용 방법 stoke watch stoke watch <target> stoke watch --release 실행 중인 프로그램은 종료한 뒤 다시 시작합니다. 종료하려면 Ctrl+C를 누릅니다. assets/ 의 파일만 변경되면 프로그램을 다시 시작하지 않고 파일만 복사합니다. 복사에 실패하면 경고를 표시하고 프로그램은 계속 실행합니다."
+ },
+ {
+  "title": "stoke reload",
+  "url": "ko/commands/reload/",
+  "excerpt": "stoke를 업데이트한 뒤 프로젝트의 stoke 관련 파일을 갱신합니다.",
+  "text": "stoke를 업데이트한 뒤 프로젝트의 stoke 관련 파일을 갱신합니다. 사용 방법 stoke reload stoke를 업데이트한 뒤 프로젝트에서 실행합니다. 빌드는 하지 않습니다. stoke reload는 CMake 구성(configure)을 실행하고 다음을 현재 버전에 맞춥니다: 이전 버전이 만든 CMakeLists.txt의 빌드 규칙, .stoke/stoke.cmake, .gitignore, compile_commands.json, 에디터 설정. 직접 수정한 빌드 규칙은 바꾸지 않습니다. stoke.toml만 있는 프로젝트는 변환하지 않으므로 stoke init을 실행합니다."
  },
  {
   "title": "stoke clean",

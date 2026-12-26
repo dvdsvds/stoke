@@ -42,6 +42,7 @@
 <a href="../../commands/test/">test</a>
 <a href="../../commands/watch/">watch</a>
 <a href="../../commands/clean/">clean</a>
+<a href="../../commands/reload/">reload</a>
 <a href="../../commands/install/">install</a>
 <a href="../../commands/self-update/">self-update</a>
 <b>Configuration</b>
@@ -70,6 +71,7 @@
 <a href="../../commands/test/">test</a>
 <a href="../../commands/watch/">watch</a>
 <a href="../../commands/clean/">clean</a>
+<a href="../../commands/reload/">reload</a>
 <a href="../../commands/install/">install</a>
 <a href="../../commands/self-update/">self-update</a>
 <b>Configuration</b>
@@ -92,6 +94,7 @@ stoke build &lt;target&gt;
 stoke build --force         <span class="c1"># delete the build directory first</span>
 stoke build -v              <span class="c1"># detailed output</span></code></pre>
 <p>Output goes to <code>.stoke/build/&lt;profile&gt;/</code>, and <code>compile_commands.json</code> is copied to the project root. If the project has an <a href="../../configuration/cmakelists/#assets"><code>assets/</code></a> folder, it is copied next to the program.</p>
+<p>When CMake is configured (by <code>stoke build</code>, <code>add</code> or <code>remove</code>), the editor settings are updated: the include paths of the project and its libraries are written to the <code>stoke</code> configuration in <code>.vscode/c_cpp_properties.json</code>, so headers find them too. A missing <code>c_cpp_properties.json</code> or <code>.clangd</code> is created. Changes made by hand to <code>includePath</code> and <code>defines</code> in that configuration are overwritten.</p>
 <p>While building, a progress bar (<code>[=====&gt;    ] [50%]</code>) is shown. If the build fails, the failed step (<code>[ 50%] Building CXX object ...</code>) and the compiler errors are shown and the build stops. Use <code>-v</code> for the full output.</p>
 </article></main>
 

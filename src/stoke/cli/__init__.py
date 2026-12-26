@@ -11,7 +11,7 @@ from stoke.cli.packages import cmd_add, cmd_remove
 from stoke.cli.messages import get_message as _
 
 from stoke.cli.utils import resolve_profile_from_args, add_debug_release_profile_args
-from stoke.cli.build import cmd_build, cmd_run, cmd_watch, cmd_test
+from stoke.cli.build import cmd_build, cmd_run, cmd_watch, cmd_test, cmd_reload
 from stoke.cli.clean import cmd_clean
 from stoke.cli.change import cmd_change
 from stoke.cli.update import cmd_check, cmd_update
@@ -93,6 +93,9 @@ def _build_parser():
     check_parser.add_argument("package", nargs="?", help=_("update.package"), metavar="<name>")
     update_parser = subparsers.add_parser("update", help=_("update.help"), formatter_class=_help_formatter)
     update_parser.add_argument("package", nargs="?", help=_("update.package"), metavar="<name>")
+
+    # stoke reload
+    subparsers.add_parser("reload", help=_("reload.help"), formatter_class=_help_formatter)
 
     # stoke clean
     clean_parser = subparsers.add_parser("clean", help=_("clean.help"), formatter_class=_help_formatter)
@@ -182,6 +185,8 @@ def _dispatch(args):
         cmd_add(args.package, args.option, args.target)
     elif args.command == "remove":
         cmd_remove(args.package)
+    elif args.command == "reload":
+        cmd_reload()
     elif args.command == "clean":
         cmd_clean(delete_lock=args.all)
     elif args.command == "install":

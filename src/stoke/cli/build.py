@@ -2,7 +2,7 @@
 import subprocess
 import sys
 
-from stoke import cmake
+from stoke import cmake, project
 from stoke.cli.utils import fail, find_root_or_exit
 
 
@@ -47,3 +47,17 @@ def cmd_watch(target: str | None, profile: str = "debug", verbose: bool = False)
     from stoke.watcher import watch
 
     watch(find_root_or_exit(), profile=profile, target=target, verbose=verbose)
+
+
+def cmd_reload():
+    """stoke를 업데이트한 뒤, 프로젝트의 stoke 관련 파일을 현재 버전에 맞춤."""
+    root = find_root_or_exit()
+    try:
+        project.ensure_gitignore(root)
+        # CMakeLists.txt의 이전 규칙, .stoke/stoke.cmake, 에디터 설정은 configure가 갱신
+        proc, _, _ = cmake.configure(root)
+    except (RuntimeError, ValueError, OSError) as e:
+        fail(e)
+    if proc.returncode != 0:
+        fail(f"cmake configure failed:\n{proc.stderr.strip() or proc.stdout.strip()}")
+    print(f"Reloaded {project.project_name(root)}")

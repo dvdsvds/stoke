@@ -31,6 +31,7 @@ MESSAGES = {
         "uninstall.tool": "'c' or 'cpp'",
 
         # clean
+        "reload.help": "Update this project's stoke files after upgrading stoke",
         "clean.help": "Delete the build directories",
         "clean.all": "Also delete lock file (full reset)",
 
@@ -102,6 +103,7 @@ MESSAGES = {
         "uninstall.tool": "'c' 또는 'cpp'",
 
         # clean
+        "reload.help": "stoke를 업데이트한 뒤 프로젝트의 stoke 관련 파일 갱신",
         "clean.help": "빌드 폴더 삭제",
         "clean.all": "lock 파일도 삭제 (전체 초기화)",
 

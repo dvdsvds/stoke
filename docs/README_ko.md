@@ -112,6 +112,7 @@ stoke run
 | `stoke check`, `stoke update` | 라이브러리의 새 버전 확인, 적용 |
 | `stoke build`, `stoke run`, `stoke test` | 빌드, 실행, 테스트 |
 | `stoke watch` | 소스 파일이 저장될 때마다 다시 빌드하고 실행. `assets/`의 변경은 복사만 실행 |
+| `stoke reload` | stoke 업데이트 후 프로젝트의 stoke 관련 파일 갱신 |
 | `stoke clean` | 빌드 결과 삭제 |
 | `stoke change packages project\|global` | 라이브러리 소스의 저장 위치 선택 |
 | `stoke install cpp`, `stoke uninstall cpp` | 프로젝트 전용 GCC 관리 |

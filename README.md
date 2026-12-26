@@ -112,6 +112,7 @@ The program prints `Hello 42`. Build results are stored in `.stoke/build/`.
 | `stoke check`, `stoke update` | List or apply new library versions |
 | `stoke build`, `stoke run`, `stoke test` | Build, run, test |
 | `stoke watch` | Build and run again whenever a source file is saved. Changes in `assets/` are only copied |
+| `stoke reload` | Update a project's stoke files after upgrading stoke |
 | `stoke clean` | Delete the build results |
 | `stoke change packages project\|global` | Choose where library sources are stored |
 | `stoke install cpp`, `stoke uninstall cpp` | Manage the project-local GCC |
