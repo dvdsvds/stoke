@@ -14,6 +14,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from stoke import lock, progress
+from stoke.fs import remove_tree
 
 DEFAULT_GIT_BASE = "https://github.com"
 _REPO_RE = re.compile(r"^[A-Za-z0-9_-][A-Za-z0-9_.-]*/[A-Za-z0-9_-][A-Za-z0-9_.-]*$")
@@ -144,6 +145,30 @@ def source_dir(repo: str, commit: str, root: Path | None = None) -> Path:
     if root is not None and lock.packages_mode(root) == lock.PACKAGES_PROJECT:
         return root / ".stoke" / "packages" / repo / commit
     return stoke_home() / "src" / repo / commit
+
+
+def prune_sources(root: Path) -> None:
+    """프로젝트의 .stoke/packages에서 stoke.lock에 없는 커밋의 소스를 지움.
+
+    전역(~/.stoke/src)은 다른 프로젝트가 쓰는지 알 수 없어 지우지 않음.
+    """
+    if lock.packages_mode(root) != lock.PACKAGES_PROJECT:
+        return
+    base = root / ".stoke" / "packages"
+    used = {source_dir(repo, entry.get("commit", ""), root) for repo, entry in lock.load_lock(root).items()}
+    for path in list(base.glob("*/*/*")):
+        if path in used or not re.fullmatch(r"[0-9a-f]{40}", path.name) or not path.is_dir():
+            continue
+        repo = path.parent.relative_to(base).as_posix()
+        try:
+            remove_tree(path)
+            for parent in (path.parent, path.parent.parent):
+                if not any(parent.iterdir()):
+                    parent.rmdir()
+        except OSError as e:   # 편집기 등이 열고 있음. 다음 update/remove 때 다시 지움
+            print(f"Warning: could not delete the unused source {path}: {e}", file=sys.stderr)
+        else:
+            print(f"Deleted unused source: {repo} ({path.name[:12]})")
 
 
 def _staging_dir(target: Path, root: Path | None) -> tempfile.TemporaryDirectory:

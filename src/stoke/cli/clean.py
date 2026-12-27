@@ -1,6 +1,6 @@
 """clean 명령어."""
 from stoke.cli.utils import find_root_or_exit
-from stoke.cmake import remove_tree
+from stoke.fs import remove_tree
 from stoke.lock import load_lock, lock_path, save_lock
 
 

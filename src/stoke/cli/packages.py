@@ -153,6 +153,7 @@ def cmd_add(spec: str, options: list[str], targets: list[str]) -> None:
         _add_dependencies(root)
     except (RuntimeError, ValueError, OSError) as e:
         fail(e)
+    packages.prune_sources(root)   # 버전을 바꾼 경우의 이전 소스
 
 
 def cmd_remove(name: str) -> None:
@@ -172,6 +173,7 @@ def cmd_remove(name: str) -> None:
     except (RuntimeError, ValueError, OSError) as e:
         fail(e)
     print(f"Removed {repo}")
+    packages.prune_sources(root)
     if shutil.which("cmake"):   # 에디터 설정에서 지운 라이브러리의 경로를 뺌
         try:
             proc, _, _ = cmake.configure(root)

@@ -127,5 +127,6 @@ def cmd_update(name: str | None) -> None:
         fail(e)
     print("Updated:")
     _print(updates)
+    packages.prune_sources(root)
     print("\nThe next build uses the new sources.")
     sys.stdout.flush()
