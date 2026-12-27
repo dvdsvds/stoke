@@ -25,7 +25,7 @@ def _vscode_files(name: str) -> dict[str, dict]:
         # 자동완성은 clangd, 디버깅은 C/C++ 확장 (launch.json의 cppdbg)
         ".vscode/settings.json": {
             "C_Cpp.intelliSenseEngine": "disabled",
-            "clangd.arguments": [_QUERY_DRIVER],
+            "clangd.arguments": [_QUERY_DRIVER, "--header-insertion=never"],   # 자동완성 때 #include를 덧붙이지 않음
             "editor.inlayHints.enabled": "off",   # clangd가 코드 사이에 끼워 보여 주는 회색 글자
         },
         ".vscode/extensions.json": {
