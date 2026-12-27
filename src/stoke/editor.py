@@ -26,6 +26,7 @@ def _vscode_files(name: str) -> dict[str, dict]:
         ".vscode/settings.json": {
             "C_Cpp.intelliSenseEngine": "disabled",
             "clangd.arguments": [_QUERY_DRIVER],
+            "editor.inlayHints.enabled": "off",   # clangd가 코드 사이에 끼워 보여 주는 회색 글자
         },
         ".vscode/extensions.json": {
             "recommendations": ["llvm-vs-code-extensions.vscode-clangd", "ms-vscode.cpptools"],
