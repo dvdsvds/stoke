@@ -15,9 +15,9 @@ target_compile_definitions(util INTERFACE UTIL_ENABLED)
 """
 
 
-def configuration(root):
-    data = json.loads((root / ".vscode/c_cpp_properties.json").read_text(encoding="utf-8"))
-    return next(c for c in data["configurations"] if c["name"] == "stoke")
+def commands(root):
+    path = root / "compile_commands.json"
+    return "".join(entry["command"] for entry in json.loads(path.read_text(encoding="utf-8"))) if path.is_file() else ""
 
 
 def main(work):
@@ -31,33 +31,16 @@ def main(work):
 
     process = stoke(root, "build")
     check("build", process.returncode == 0, process.stdout)
-    config = configuration(root)
-    check("include paths", config["includePath"] == ["${workspaceFolder}/include", "${workspaceFolder}/util/headers"],
-          config)
-    check("defines", config["defines"] == ["UTIL_ENABLED"], config)
-    check("compile commands", config["compileCommands"] == "${workspaceFolder}/compile_commands.json"
-          and (root / "compile_commands.json").is_file(), config)
+    check("include paths", "headers" in commands(root), commands(root))
+    check("defines", "UTIL_ENABLED" in commands(root), commands(root))
     check("clangd", (root / ".clangd").is_file())
+    check("no c_cpp_properties", not (root / ".vscode/c_cpp_properties.json").exists())
 
-    process = stoke(root, "build")
-    check("unchanged files are not rewritten", "c_cpp_properties" not in process.text, process.stdout)
-
-    path = root / ".vscode/c_cpp_properties.json"
-    data = json.loads(path.read_text(encoding="utf-8"))
-    data["configurations"][0]["windowsSdkVersion"] = "mine"
-    path.write_text(json.dumps(data), encoding="utf-8")
+    write(root / ".clangd", "# mine\n")
     cmakelists.write_text(original, encoding="utf-8")
     process = stoke(root, "build")
-    config = configuration(root)
-    check("removed library", config["includePath"] == ["${workspaceFolder}/include"] and not config["defines"],
-          process.stdout)
-    check("other keys are kept", config.get("windowsSdkVersion") == "mine", config)
-
-    own = '// mine\n{"configurations": [{"name": "Win32"}], "version": 4}\n'
-    path.write_text(own, encoding="utf-8")
-    process = stoke(root, "build", "--force")
-    check("own file is left as is", process.returncode == 0 and path.read_text(encoding="utf-8") == own
-          and "left as is" in process.text, process.stdout)
+    check("removed library", "UTIL_ENABLED" not in commands(root), process.stdout)
+    check("own file is left as is", (root / ".clangd").read_text(encoding="utf-8") == "# mine\n")
 
     test_reload(new_project(work, "old"))
 
@@ -77,8 +60,7 @@ def test_reload(root):
           and not (root / "cmake").exists(), process.stdout)
     check("helper is rewritten", "stoke_project" in (root / ".stoke/stoke.cmake").read_text(encoding="utf-8"))
     check("gitignore", ".stoke/" in (root / ".gitignore").read_text(encoding="utf-8"))
-    check("editor files", configuration(root)["includePath"] == ["${workspaceFolder}/include"]
-          and (root / "compile_commands.json").is_file(), process.stdout)
+    check("editor files", (root / ".clangd").is_file() and (root / "compile_commands.json").is_file(), process.stdout)
     check("nothing is built", not list((root / ".stoke/build/debug").glob("old*")), process.stdout)
 
 

@@ -109,7 +109,9 @@ stoke watch                   # 빌드 후 실행, 소스 파일이 저장되면
 
 직접 작성한 타겟에는 타겟 선언 뒤에 `stoke_copy_assets(<target>)`를 작성합니다.
 
-`stoke build`·`add`·`remove`로 CMake 구성이 실행되면 프로젝트와 라이브러리의 include 경로를 `.vscode/c_cpp_properties.json`의 `stoke` 구성에 기록합니다. `c_cpp_properties.json`이나 `.clangd`가 없으면 생성합니다. 이 구성의 `includePath`와 `defines`는 직접 수정해도 덮어씁니다.
+코드 분석과 자동완성은 clangd가 맡습니다. `stoke build`·`add`·`remove`로 CMake 구성이 실행되면 `compile_commands.json`을 갱신하고, `.clangd`가 없으면 생성합니다. Visual Studio generator는 `compile_commands.json`을 만들지 않습니다.
+
+`stoke init`에서 VS Code를 선택하면 clangd 확장이 필요합니다. `.vscode/settings.json`에서 C/C++ 확장의 IntelliSense를 끄며, C/C++ 확장은 디버깅에만 사용합니다. 프로젝트를 처음 열 때 VS Code가 두 확장을 권장합니다.
 
 stoke를 업데이트한 뒤에는 프로젝트 폴더에서 `stoke reload`를 실행합니다. 이전 버전이 만든 `CMakeLists.txt`의 빌드 규칙, `.stoke/stoke.cmake`, `.gitignore`, 에디터 설정을 현재 버전에 맞춥니다. 직접 수정한 빌드 규칙은 바꾸지 않습니다. 빌드는 하지 않습니다.
 
@@ -185,6 +187,8 @@ stoke change                  # 현재 설정 확인
 stoke change packages global  # 전역으로 변경
 stoke init myapp --packages global
 ```
+
+`project`일 때는 `stoke add`·`update`·`remove` 뒤에 `stoke.lock`에 없는 이전 소스를 삭제합니다. `global`의 소스는 다른 프로젝트가 사용할 수 있으므로 삭제하지 않습니다.
 
 설정을 변경하면 다음 빌드부터 새 위치를 사용합니다. `project`일 때 전역에 같은 커밋이 있으면 다운로드하지 않고 복사합니다. `packages` 설정이 없는 프로젝트는 `global`로 동작합니다.
 

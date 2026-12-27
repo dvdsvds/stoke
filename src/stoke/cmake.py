@@ -3,7 +3,6 @@ import json
 import os
 import re
 import shutil
-import stat
 import subprocess
 import sys
 import threading
@@ -11,6 +10,7 @@ import time
 from pathlib import Path
 
 from stoke import __version__, editor, lock, progress, project, utf8_make
+from stoke.fs import remove_tree
 from stoke.languages.c.versions import find_compiler
 from stoke.runtime_env import compiler_runtime_env
 from stoke.tool_install import find_local_gcc_bin
@@ -155,21 +155,6 @@ def _mtime(path: str) -> int | None:
         return None
 
 
-def remove_tree(path: Path) -> None:
-    """shutil.rmtree + 읽기 전용 파일. git은 .git/objects를 읽기 전용으로 만들고, Windows는 그런 파일을 못 지움."""
-    def retry(function, failed, error):
-        try:
-            os.chmod(failed, stat.S_IWRITE)
-        except OSError:
-            pass
-        function(failed)   # 다른 이유로 못 지우면 여기서 다시 예외
-
-    if sys.version_info >= (3, 12):
-        shutil.rmtree(path, onexc=retry)
-    else:
-        shutil.rmtree(path, onerror=retry)
-
-
 def _is_configured(directory: Path) -> bool:
     """마지막으로 성공한 configure 뒤에 읽은 파일과 설정이 그대로인지.
 
@@ -218,7 +203,7 @@ def configure(root: Path, profile: str = "debug", force: bool = False,
     make_args = _utf8_make_args(root, directory, toolchain_args)
     make_changed = bool(make_args) and make_args[0].split("=", 1)[1] != _make_program(directory)
     if reuse and not make_changed and _is_configured(directory):
-        _sync_editor(root, directory, profile)
+        _sync_editor(root, directory)
         return subprocess.CompletedProcess([], 0, "", ""), directory, env
     _stamp(directory).unlink(missing_ok=True)
 
@@ -242,48 +227,20 @@ def configure(root: Path, profile: str = "debug", force: bool = False,
         _drop_unfinished_cache(directory)
     else:
         _save_stamp(root, directory, started)
-        _sync_editor(root, directory, profile, notify=True)
+        _sync_editor(root, directory)
     return proc, directory, env
 
 
-def _compile_settings(root: Path, directory: Path, profile: str) -> dict:
-    """프로젝트 타겟을 컴파일할 때 쓰는 include 경로, define, 컴파일러, 언어 표준."""
-    includes, defines, standards = {root / "include": None}, {}, {}   # dict: 순서를 지키는 집합
-    codemodel = _reply(directory, "codemodel")
-    if codemodel is not None:
-        reply = directory / ".cmake" / "api" / "v1" / "reply"
-        configurations = codemodel["configurations"]
-        wanted = build_type(profile)
-        configuration = next((c for c in configurations if c["name"] == wanted), configurations[0])
-        for entry in configuration["targets"]:
-            data = json.loads((reply / entry["jsonFile"]).read_text(encoding="utf-8"))
-            # 라이브러리 자신의 타겟은 제외 (내부용 경로). 프로젝트 타겟이 링크한 것의 경로는 모두 여기에 있음
-            source = Path(data["paths"]["source"])
-            if source.is_absolute() or source.parts[:1] == (".stoke",):
-                continue
-            for group in data.get("compileGroups", []):
-                includes.update((Path(i["path"]), None) for i in group.get("includes", []))
-                defines.update((d["define"], None) for d in group.get("defines", []))
-                if standard := group.get("languageStandard", {}).get("standard"):
-                    standards[group["language"]] = standard
-
-    cache = directory / "CMakeCache.txt"
-    text = cache.read_text(encoding="utf-8", errors="replace") if cache.is_file() else ""
-    compiler = next((m.group(1).strip() for var in ("CMAKE_CXX_COMPILER", "CMAKE_C_COMPILER")
-                     if (m := re.search(rf"^{var}:[A-Z]+=(.+)$", text, re.MULTILINE))), None)
-    return {"includes": list(includes), "defines": list(defines), "standards": standards, "compiler": compiler}
-
-
-def _sync_editor(root: Path, directory: Path, profile: str, notify: bool = False) -> None:
-    """configure 결과를 에디터에 알림. 실패해도 빌드는 계속함."""
+def _sync_editor(root: Path, directory: Path) -> None:
+    """configure 결과를 에디터(clangd)에 알림. 실패해도 빌드는 계속함."""
     try:
         # Visual Studio generator는 compile_commands.json을 만들지 않음
         commands = directory / "compile_commands.json"
         if commands.is_file():
             shutil.copyfile(commands, root / "compile_commands.json")
             project.ensure_gitignore(root)
-        editor.sync_editor_files(root, _compile_settings(root, directory, profile), notify)
-    except (OSError, ValueError, KeyError) as e:
+        editor.ensure_clangd(root)
+    except OSError as e:
         print(f"Warning: could not update the editor settings: {e}", file=sys.stderr)
 
 

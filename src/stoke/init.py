@@ -159,7 +159,7 @@ def _select_standard(language: str) -> str:
 
 def _select_editor() -> str:
     choices = [
-        "VSCode      - .vscode/ (IntelliSense, build and F5 debugging)",
+        "VSCode      - .vscode/ (clangd, build and F5 debugging)",
         "Vim/Neovim  - .clangd",
         "None",
     ]
