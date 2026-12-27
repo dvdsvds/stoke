@@ -357,6 +357,19 @@ def _build_failure(lines: list[str]) -> tuple[str | None, list[str]]:
     return (lines[start] if start is not None else None), details
 
 
+def _drop_empty_objects(directory: Path) -> None:
+    """컴파일이 중간에 끊기면 0바이트 오브젝트가 남고, make는 최신으로 봐서 링크가 계속 실패함."""
+    for folder, _, names in os.walk(directory):
+        for name in names:
+            if name.endswith((".obj", ".o")):
+                path = os.path.join(folder, name)
+                try:
+                    if os.path.getsize(path) == 0:
+                        os.remove(path)
+                except OSError:   # 지우지 못해도 빌드는 시도함
+                    pass
+
+
 def build(root: Path, profile: str = "debug", target: str | None = None,
           force: bool = False, verbose: bool = False) -> Path:
     """configure + build. 빌드 폴더를 반환."""
@@ -373,6 +386,7 @@ def build(root: Path, profile: str = "debug", target: str | None = None,
     if verbose:
         command.append("--verbose")
     sys.stdout.flush()
+    _drop_empty_objects(directory)
     with utf8_make.console(command, root, directory) as (command, options):
         if verbose or _generator(directory).startswith("Visual Studio"):
             ok = subprocess.run(command, env=env, **options).returncode == 0
