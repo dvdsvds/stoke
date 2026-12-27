@@ -1,7 +1,6 @@
 """clean 명령어."""
-import shutil
-
 from stoke.cli.utils import find_root_or_exit
+from stoke.cmake import remove_tree
 from stoke.lock import load_lock, lock_path, save_lock
 
 
@@ -11,7 +10,7 @@ def cmd_clean(delete_lock: bool = False):
 
     build_root = root / ".stoke" / "build"
     if build_root.exists():
-        shutil.rmtree(build_root)
+        remove_tree(build_root)
         print(f"Deleted build dir: {build_root}")
         deleted += 1
 

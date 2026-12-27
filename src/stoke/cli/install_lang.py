@@ -8,6 +8,7 @@ import shutil
 from pathlib import Path
 from stoke.install_versions import fetch_versions, find_version, get_platform_key
 from stoke.http_utils import basic_auth_headers
+from stoke.cmake import remove_tree
 from stoke.project import find_root
 
 # c/cpp 둘 다 같은 gcc 툴체인(MinGW-w64)을 받음
@@ -278,7 +279,7 @@ def cmd_uninstall_language(language: str, version: str = None):
 
     # 삭제
     try:
-        shutil.rmtree(target_dir)
+        remove_tree(target_dir)
     except OSError as e:
         print(f"Error: cannot delete: {e}", file=sys.stderr)
         sys.exit(1)

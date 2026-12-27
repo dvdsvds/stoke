@@ -3,6 +3,7 @@ import json
 import os
 import re
 import shutil
+import stat
 import subprocess
 import sys
 import threading
@@ -154,6 +155,21 @@ def _mtime(path: str) -> int | None:
         return None
 
 
+def remove_tree(path: Path) -> None:
+    """shutil.rmtree + 읽기 전용 파일. git은 .git/objects를 읽기 전용으로 만들고, Windows는 그런 파일을 못 지움."""
+    def retry(function, failed, error):
+        try:
+            os.chmod(failed, stat.S_IWRITE)
+        except OSError:
+            pass
+        function(failed)   # 다른 이유로 못 지우면 여기서 다시 예외
+
+    if sys.version_info >= (3, 12):
+        shutil.rmtree(path, onexc=retry)
+    else:
+        shutil.rmtree(path, onerror=retry)
+
+
 def _is_configured(directory: Path) -> bool:
     """마지막으로 성공한 configure 뒤에 읽은 파일과 설정이 그대로인지.
 
@@ -189,7 +205,7 @@ def configure(root: Path, profile: str = "debug", force: bool = False,
     cmake = _require("cmake")
     directory = build_dir(root, profile)
     if force and directory.exists():
-        shutil.rmtree(directory)
+        remove_tree(directory)
     directory.mkdir(parents=True, exist_ok=True)
     for change in project.migrate(root):   # 이전 버전 stoke init이 만든 CMakeLists.txt
         print(f"Updated CMakeLists.txt: {change}")
