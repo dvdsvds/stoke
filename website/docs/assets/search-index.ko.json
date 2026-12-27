@@ -75,7 +75,7 @@
   "title": "stoke reload",
   "url": "ko/commands/reload/",
   "excerpt": "stoke를 업데이트한 뒤 프로젝트의 stoke 관련 파일을 갱신합니다.",
-  "text": "stoke를 업데이트한 뒤 프로젝트의 stoke 관련 파일을 갱신합니다. 사용 방법 stoke reload stoke를 업데이트한 뒤 프로젝트에서 실행합니다. 빌드는 하지 않습니다. stoke reload는 CMake 구성(configure)을 실행하고 다음을 현재 버전에 맞춥니다: 이전 버전이 만든 CMakeLists.txt의 빌드 규칙, .stoke/stoke.cmake, .gitignore, compile_commands.json, 에디터 설정. 직접 수정한 빌드 규칙은 바꾸지 않습니다. stoke.toml만 있는 프로젝트는 변환하지 않으므로 stoke init을 실행합니다."
+  "text": "stoke를 업데이트한 뒤 프로젝트의 stoke 관련 파일을 갱신합니다. 사용 방법 stoke reload stoke를 업데이트한 뒤 프로젝트에서 실행합니다. 빌드는 하지 않습니다. stoke reload는 CMake 구성(configure)을 실행하고 다음을 현재 버전에 맞춥니다: 이전 버전이 만든 CMakeLists.txt의 빌드 규칙, .stoke/stoke.cmake, .gitignore, compile_commands.json, 에디터 설정. 직접 수정한 빌드 규칙은 바꾸지 않습니다. .vscode/ 폴더가 있으면 settings.json에 빠진 항목을 추가하며, 이미 있는 값은 바꾸지 않습니다. stoke.toml만 있는 프로젝트는 변환하지 않으므로 stoke init을 실행합니다."
  },
  {
   "title": "stoke clean",

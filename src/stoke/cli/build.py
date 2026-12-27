@@ -2,7 +2,7 @@
 import subprocess
 import sys
 
-from stoke import cmake, project
+from stoke import cmake, editor, project
 from stoke.cli.utils import fail, find_root_or_exit
 
 
@@ -60,4 +60,9 @@ def cmd_reload():
         fail(e)
     if proc.returncode != 0:
         fail(f"cmake configure failed:\n{proc.stderr.strip() or proc.stdout.strip()}")
-    print(f"Reloaded {project.project_name(root)}")
+    name = project.project_name(root)
+    try:
+        editor.update_vscode_settings(root, name)
+    except OSError as e:
+        fail(e)
+    print(f"Reloaded {name}")

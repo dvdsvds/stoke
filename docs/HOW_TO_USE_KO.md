@@ -113,7 +113,7 @@ stoke watch                   # 빌드 후 실행, 소스 파일이 저장되면
 
 `stoke init`에서 VS Code를 선택하면 clangd 확장이 필요합니다. `.vscode/settings.json`에서 C/C++ 확장의 IntelliSense를 끄며, C/C++ 확장은 디버깅에만 사용합니다. 프로젝트를 처음 열 때 VS Code가 두 확장을 권장합니다.
 
-stoke를 업데이트한 뒤에는 프로젝트 폴더에서 `stoke reload`를 실행합니다. 이전 버전이 만든 `CMakeLists.txt`의 빌드 규칙, `.stoke/stoke.cmake`, `.gitignore`, 에디터 설정을 현재 버전에 맞춥니다. 직접 수정한 빌드 규칙은 바꾸지 않습니다. 빌드는 하지 않습니다.
+stoke를 업데이트한 뒤에는 프로젝트 폴더에서 `stoke reload`를 실행합니다. 이전 버전이 만든 `CMakeLists.txt`의 빌드 규칙, `.stoke/stoke.cmake`, `.gitignore`, 에디터 설정을 현재 버전에 맞춥니다. `.vscode/` 폴더가 있으면 `settings.json`에 빠진 항목을 추가하며, 이미 있는 값은 바꾸지 않습니다. 직접 수정한 빌드 규칙은 바꾸지 않습니다. 빌드는 하지 않습니다.
 
 ## 라이브러리
 

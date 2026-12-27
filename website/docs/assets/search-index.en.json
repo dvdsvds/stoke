@@ -75,7 +75,7 @@
   "title": "stoke reload",
   "url": "commands/reload/",
   "excerpt": "Update a project's stoke files after upgrading stoke.",
-  "text": "Update a project's stoke files after upgrading stoke. Usage stoke reload Run it in a project after upgrading stoke. It does not build. stoke reload runs the CMake configure step and brings these up to date: build rules in CMakeLists.txt written by an older version, .stoke/stoke.cmake, .gitignore, compile_commands.json and the editor settings. Build rules you edited are not changed. Projects that have only stoke.toml are not converted; run stoke init there."
+  "text": "Update a project's stoke files after upgrading stoke. Usage stoke reload Run it in a project after upgrading stoke. It does not build. stoke reload runs the CMake configure step and brings these up to date: build rules in CMakeLists.txt written by an older version, .stoke/stoke.cmake, .gitignore, compile_commands.json and the editor settings. Build rules you edited are not changed. In a project with a .vscode/ folder, settings missing from settings.json are added and existing values are kept. Projects that have only stoke.toml are not converted; run stoke init there."
  },
  {
   "title": "stoke clean",

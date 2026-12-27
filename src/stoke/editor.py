@@ -64,6 +64,29 @@ def write_editor_files(root: Path, name: str, editor: str) -> None:
             print(f"Created {relative}")
 
 
+def update_vscode_settings(root: Path, name: str) -> None:
+    """stoke reload: .vscode가 있는 프로젝트의 settings.json에 빠진 항목만 추가. 이미 있는 값은 유지."""
+    if not (root / ".vscode").is_dir():
+        return
+    files = _vscode_files(name)
+    path = root / ".vscode/settings.json"
+    if path.is_file():
+        wanted = files[".vscode/settings.json"]
+        try:
+            current = json.loads(path.read_text(encoding="utf-8-sig"))
+            missing = {key: value for key, value in wanted.items() if key not in current}
+        except (ValueError, TypeError):   # 주석이 있는 JSON 등
+            print(f"Note: stoke can't read .vscode/settings.json, so add these by hand: {json.dumps(wanted)}")
+            return
+        if missing:
+            path.write_text(json.dumps({**current, **missing}, indent=4, ensure_ascii=False) + "\n", encoding="utf-8")
+            print("Updated .vscode/settings.json")
+    for relative in (".vscode/settings.json", ".vscode/extensions.json"):
+        if not (root / relative).exists():
+            (root / relative).write_text(json.dumps(files[relative], indent=4) + "\n", encoding="utf-8")
+            print(f"Created {relative}")
+
+
 def ensure_clangd(root: Path) -> None:
     """새로 clone했거나 이전 버전이 만든 프로젝트에 .clangd가 없으면 만듦."""
     clangd = root / ".clangd"

@@ -90,7 +90,7 @@
 <h2 id="usage">Usage</h2>
 <pre><code>stoke reload</code></pre>
 <p>Run it in a project after upgrading stoke. It does not build.</p>
-<p><code>stoke reload</code> runs the CMake configure step and brings these up to date: build rules in <code>CMakeLists.txt</code> written by an older version, <code>.stoke/stoke.cmake</code>, <code>.gitignore</code>, <code>compile_commands.json</code> and the editor settings. Build rules you edited are not changed. Projects that have only <code>stoke.toml</code> are not converted; run <code>stoke init</code> there.</p>
+<p><code>stoke reload</code> runs the CMake configure step and brings these up to date: build rules in <code>CMakeLists.txt</code> written by an older version, <code>.stoke/stoke.cmake</code>, <code>.gitignore</code>, <code>compile_commands.json</code> and the editor settings. Build rules you edited are not changed. In a project with a <code>.vscode/</code> folder, settings missing from <code>settings.json</code> are added and existing values are kept. Projects that have only <code>stoke.toml</code> are not converted; run <code>stoke init</code> there.</p>
 </article></main>
 
 </div>
