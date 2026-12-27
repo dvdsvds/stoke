@@ -5,6 +5,7 @@ CMake configure 중에는 stoke cmake-deps가 CMake의 자식이라 출력이 �
 부모가 그 줄을 읽어 대신 씀 (cmake.configure).
 """
 import os
+import re
 import shutil
 import sys
 
@@ -80,12 +81,47 @@ def status(text: str) -> None:
     print(f"{MARKER}status {text}", flush=True)
 
 
-def red(text: str) -> str:
-    """터미널이면 빨간색."""
-    if not sys.stdout.isatty():
+_RED, _YELLOW, _PURPLE = 31, 33, 35
+
+
+def _color(text: str, code: int) -> str:
+    """터미널이면 색을 입힘."""
+    if not sys.stdout.isatty() or not text:
         return text
     _enable_ansi()
-    return f"\033[31m{text}\033[0m"
+    return f"\033[{code}m{text}\033[0m"
+
+
+def red(text: str) -> str:
+    return _color(text, _RED)
+
+
+def yellow(text: str) -> str:
+    return _color(text, _YELLOW)
+
+
+# "src/a.cpp:3:5: error: ...", MSVC "a.cpp(3,5): warning C4101: ..."
+_DIAGNOSTIC_RE = re.compile(r"^(.*?(?::\d+(?::\d+)?|\(\d+(?:,\d+)?\)))(\s*:\s*)((?:fatal )?error|warning)\b(.*)$")
+# 링커: "a.cpp:154:(.text+0x37): undefined reference to ..."
+_LINKER_RE = re.compile(r"^(.*?:\d+)(:\(.*?\): )(undefined reference.*|multiple definition.*)$")
+# 소스 발췌 아래의 표시 줄: "      |   ~~^~"
+_CARET_RE = re.compile(r"^(\s*\|)(\s*[\^~][\^~ ]*)$")
+
+
+def diagnostic(line: str) -> str:
+    """컴파일러 출력 한 줄: 위치는 보라색, warning은 노란색, error는 빨간색."""
+    if match := _DIAGNOSTIC_RE.match(line):
+        location, separator, kind, rest = match.groups()
+        paint = yellow if kind == "warning" else red
+        return _color(location, _PURPLE) + separator + paint(kind + rest)
+    if match := _LINKER_RE.match(line):
+        location, separator, message = match.groups()
+        return _color(location, _PURPLE) + separator + red(message)
+    if match := _CARET_RE.match(line):
+        return match.group(1) + _color(match.group(2), _PURPLE)
+    if "undefined reference" in line or "error:" in line:
+        return red(line)
+    return line
 
 
 _ansi_enabled = False

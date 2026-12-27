@@ -40,6 +40,11 @@ def _safe_print(text: str) -> None:
     print(text.encode(encoding, errors="replace").decode(encoding), end="" if text.endswith("\n") else "\n")
 
 
+def _print_diagnostics(lines: list[str]) -> None:
+    for line in lines:
+        _safe_print(progress.diagnostic(line) or "\n")
+
+
 def _toolchain(root: Path, directory: Path) -> tuple[list[str], Path | None]:
     """첫 configure에 넘길 generator/컴파일러 인자와 컴파일러 bin 폴더.
 
@@ -284,6 +289,25 @@ _NOISE_RE = re.compile(r"^\S*make(?:\.exe)?(?:\[\d+\])?: |^ninja: build stopped"
 _WARNING_RE = re.compile(r":\d+(?::\d+)?: warning:|: warning [A-Z]+\d+:")
 
 
+# GCC/Clang이 경고 아래에 붙이는 소스 줄과 ^ 표시: "   12 |     int x;", "      |         ^"
+_EXCERPT_RE = re.compile(r"^\s*\d*\s*\|")
+
+
+def _warnings(lines: list[str]) -> list[str]:
+    """경고마다 그 줄과 소스 발췌. 여러 파일이 include한 헤더의 같은 경고는 한 번만."""
+    found: dict[str, None] = {}   # 순서를 지키는 집합
+    for index, line in enumerate(lines):
+        if not _WARNING_RE.search(line):
+            continue
+        block = [line]
+        for following in lines[index + 1:]:
+            if not _EXCERPT_RE.match(following):
+                break
+            block.append(following)
+        found["\n".join(block)] = None
+    return list(found)
+
+
 def _step_percent(match: re.Match) -> int:
     percent, done, total = match.groups()
     return int(percent) if percent else 100 * int(done) // max(1, int(total))
@@ -307,16 +331,14 @@ def _run_build(command: list[str] | str, env: dict, options: dict) -> bool:
     proc.wait()
     status.clear()
     if proc.returncode == 0:
-        warnings = sum(1 for line in lines if _WARNING_RE.search(line))
-        if warnings:
-            print(f"{warnings} compiler warning{'s' if warnings != 1 else ''}. "
-                  "See them with 'stoke build --force -v'.", flush=True)
+        if warnings := _warnings(lines):
+            _print_diagnostics("\n".join(warnings).split("\n"))
+            print(progress.yellow(f"{len(warnings)} compiler warning{'s' if len(warnings) != 1 else ''}."), flush=True)
         return True
     step, details = _build_failure(lines)
     if step:
         print(progress.red(step))
-    for line in details:
-        print(line)
+    _print_diagnostics(details)
     sys.stdout.flush()
     return False
 
