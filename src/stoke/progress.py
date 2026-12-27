@@ -11,15 +11,21 @@ import sys
 
 PIPE_ENV = "STOKE_PROGRESS_PIPE"
 MARKER = "@@stoke-progress "
-_BAR_WIDTH = 30
+_ANSI_RE = re.compile(r"\033\[[0-9;]*m")
+
+
+def _line_width() -> int:
+    """한 줄에 쓸 수 있는 칸 수. 마지막 칸까지 쓰면 줄이 넘어가는 콘솔이 있어 하나 뺌."""
+    return max(20, shutil.get_terminal_size((80, 20)).columns - 1)
 
 
 def bar(percent: int) -> str:
-    """'[=======>      ] [25%]'"""
+    """'초록색 박스      25%'. 터미널 너비를 꽉 채움. 박스는 배경색을 입힌 공백이라 어느 글꼴과 인코딩에서도 나옴."""
     percent = max(0, min(100, percent))
-    filled = _BAR_WIDTH * percent // 100
-    inner = ("=" * filled + (">" if filled < _BAR_WIDTH else "")).ljust(_BAR_WIDTH)
-    return f"[{inner}] [{percent}%]"
+    width = _line_width() - len(" 100%")
+    filled = width * percent // 100
+    box = _color(" " * filled, _ON_GREEN)
+    return f"{box}{' ' * (width - filled)} {percent:>3}%"
 
 
 class StatusLine:
@@ -29,24 +35,23 @@ class StatusLine:
         self.enabled = sys.stdout.isatty()
         self.shown = False
 
-    def _width(self) -> int:
-        return max(20, shutil.get_terminal_size((80, 20)).columns - 1)
-
     def show(self, text: str) -> None:
         if not self.enabled:
             return
-        width = self._width()
+        width = _line_width()
         text = text.replace("\t", " ")
-        if len(text) > width:
-            text = text[:width - 3] + "..."
+        visible = len(_ANSI_RE.sub("", text))   # 색 코드는 화면에서 자리를 차지하지 않음
+        if visible > width:
+            text = _ANSI_RE.sub("", text)[:width - 3] + "..."
+            visible = width
         # ANSI 지우기 코드 대신 공백으로 덮음 (오래된 Windows 콘솔)
-        sys.stdout.write("\r" + text.ljust(width))
+        sys.stdout.write("\r" + text + " " * (width - visible))
         sys.stdout.flush()
         self.shown = True
 
     def clear(self) -> None:
         if self.shown:
-            sys.stdout.write("\r" + " " * self._width() + "\r")
+            sys.stdout.write("\r" + " " * _line_width() + "\r")
             sys.stdout.flush()
             self.shown = False
 
@@ -81,7 +86,7 @@ def status(text: str) -> None:
     print(f"{MARKER}status {text}", flush=True)
 
 
-_RED, _YELLOW, _PURPLE = 31, 33, 35
+_RED, _YELLOW, _PURPLE, _ON_GREEN = 31, 33, 35, 42
 
 
 def _color(text: str, code: int) -> str:
